@@ -1,5 +1,5 @@
 /* Products page: menu, live CheckAm numbers, Threat Brief sign-up, anonymous visit count.
-   Talks only to the CheckAm database through public, rate-limited functions that return totals, never rows. */
+   Talks only to the CheckAm database through public, rate-limited functions that return totals, plus the public news headlines feed. */
 (function () {
   'use strict';
   // Refuse to run inside another site's frame (clickjacking protection; GitHub Pages cannot send frame headers).
@@ -31,6 +31,26 @@
     if (Number(s.reports) >= 100) put(2, s.reports, 'Scam reports received'); else put(2, s.alerts_tracked, 'Scam and cyber alerts tracked');
     if (Number(s.multi_reported) >= 25) put(3, s.multi_reported, 'Accounts reported by 2 or more people');
   }).catch(function () { $('n-note').textContent = 'Live numbers could not load right now.'; });
+
+  // Latest scam alerts: public news headlines (title, link, short summary) from the CheckAm news feed.
+  var al = $('alert-list');
+  if (al) {
+    var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var ago = function (d) { var h = Math.round((Date.now() - new Date(d)) / 36e5); return h < 1 ? 'Just now' : h < 24 ? h + 'h ago' : Math.round(h / 24) + 'd ago'; };
+    fetch('https://ifbkvqazedhghtguanjf.supabase.co/rest/v1/scam_news?select=title,url,summary,source,published_at,categories,region&hidden=is.false&order=published_at.desc&limit=6',
+      { headers: { apikey: K, Authorization: 'Bearer ' + K }, credentials: 'omit' })
+      .then(function (r) { if (!r.ok) throw new Error('news'); return r.json(); })
+      .then(function (rows) {
+        if (!rows.length) { al.innerHTML = '<p class="alerts-note">No alerts yet. Check back soon.</p>'; return; }
+        al.innerHTML = rows.map(function (n) {
+          var url = /^https?:\/\//.test(n.url || '') ? n.url : '/checkam/news/';
+          return '<article class="alert"><div class="meta"><b>' + esc(n.source) + '</b><span>' + ago(n.published_at) + '</span></div>' +
+            '<h3><a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(n.title) + '</a></h3>' + (n.summary ? '<p>' + esc(n.summary) + '</p>' : '') +
+            '<div class="tags">' + (n.region && n.region !== 'Global' ? '<span class="ng">' + esc(n.region) + '</span>' : '') + (n.categories || []).slice(0, 2).map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</div></article>';
+        }).join('');
+      })
+      .catch(function () { al.innerHTML = '<p class="alerts-note">Alerts could not load right now. <a href="/checkam/news/">Open the scam alerts page</a>.</p>'; });
+  }
 
   // Threat Brief sign-up (double opt-in: a confirmation email is sent first)
   var f = $('brief-form');
