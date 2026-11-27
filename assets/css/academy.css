@@ -1852,3 +1852,31 @@ body.is-console .adm-top { padding-top: 28px; }
     .lp-path::before { left: 14px; right: auto; top: 14px; bottom: 14px; width: 2px; height: auto; }
     .lp-path li { padding: 0 0 0 3rem; }
 }
+
+/* ---------- Certificate refresh (2026-11) ---------- */
+.cx-band { overflow: hidden; }
+.cx-band__arcs { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cx-band__logo, .cx-band__org, .cx-seal { position: relative; z-index: 1; }
+.cx-band__logo { box-shadow: 0 0 0 3px rgba(201,162,75,.75), 0 0 0 9px rgba(201,162,75,.12); }
+.cx-seal { width: 78%; }
+.cx-body::before { border-color: #D9C48E; }
+.cx-body::after { content: ""; position: absolute; inset: 4.1% 4.1% 4.1% 0; border: 1px solid #F1E7CC; border-left: 0; pointer-events: none; }
+.cx-corner { position: absolute; width: 3.2cqi; height: 3.2cqi; border: 2.5px solid #C9A24B; pointer-events: none; z-index: 1; }
+.cx-corner--tr { top: 3.2%; right: 3.2%; border-left: 0; border-bottom: 0; }
+.cx-corner--br { bottom: 3.2%; right: 3.2%; border-left: 0; border-top: 0; }
+.cx-kicker { margin: 0 0 .9cqi; font: 600 clamp(.6rem, 1.15cqi, .8rem)/1.2 var(--font); letter-spacing: .28em; text-transform: uppercase; color: #9A7A2E; }
+.cx-title { margin-bottom: 1.1cqi; font-size: clamp(1.5rem, 4.4cqi, 3.2rem); }
+.cx-orn { display: flex; align-items: center; gap: .8cqi; width: 22cqi; margin: 0 0 1.7cqi; }
+.cx-orn span { flex: 1; height: 1.5px; background: #C9A24B; }
+.cx-orn b { width: .9cqi; height: .9cqi; background: #C9A24B; transform: rotate(45deg); flex: none; }
+.cx-name { color: #14307F; border-bottom-color: #C9A24B; }
+.cx-meta div { border-top: 1.5px solid #C9A24B; }
+.cx-meta dt { letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
+@media (max-width: 720px) { .cx:not(.cx-fixed) .cx-corner, .cx:not(.cx-fixed) .cx-band__arcs, .cx:not(.cx-fixed) .cx-body::after { display: none; } .cx:not(.cx-fixed) .cx-orn { width: 140px; margin-bottom: 14px; } }
+.cx-fixed .cx-kicker { margin-bottom: .7cqi; }
+.cx-fixed .cx-title { font-size: 3.9cqi; line-height: 1.15; margin-bottom: .4cqi; }
+.cx-fixed .cx-orn { margin: .9cqi 0 1.3cqi; }
+.cx-fixed .cx-skills { margin: 1.3cqi 0 .8cqi; padding-top: 1.1cqi; }
+.cx-body::after { display: none; }
+.cx-fixed .cx-orn { margin: 1.9cqi 0 1.2cqi; }
+.cx-fixed .cx-title { font-size: 3.7cqi; }
