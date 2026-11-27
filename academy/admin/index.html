@@ -31,6 +31,42 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/academy.css?v=20261016b">
+    <style>
+        /* Staff dashboard: grouped menu with drop-downs, page finder and section trail */
+        .adm-find__wrap{padding:0 2px 10px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:8px}
+        .adm-find{width:100%;box-sizing:border-box;min-height:38px;padding:.45rem .7rem;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#fff;font:500 .88rem var(--font)}
+        .adm-find::placeholder{color:#8FA0BD}
+        .adm-find:focus{outline:2px solid #8FA3FF;outline-offset:1px;background:rgba(255,255,255,.12)}
+        .adm-find__none{margin:6px 10px;color:#8FA0BD;font-size:.86rem}
+        .adm-rail .adm-rail__grp + .adm-rail__grp{margin-top:2px;padding-top:0;border-top:0}
+        .adm-rail__head{display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px;border:0;border-radius:9px;background:transparent;color:#E8EEFB;font:600 .92rem/1.25 var(--font);text-align:left;cursor:pointer;transition:background-color .12s}
+        .adm-rail__head:hover{background:rgba(255,255,255,.07)}
+        .adm-rail__head:focus-visible{outline:2px solid #8FA3FF;outline-offset:1px}
+        .adm-rail__ic{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:rgba(255,255,255,.08);font-size:.9rem}
+        .adm-rail__name{flex:1;min-width:0}
+        .adm-rail__chev{flex:none;color:#8FA0BD;font-size:1.15rem;line-height:1;transition:transform .15s}
+        .adm-rail__grp.is-open > .adm-rail__head .adm-rail__chev{transform:rotate(90deg)}
+        .adm-rail__grp.is-solo .adm-rail__chev{visibility:hidden}
+        .adm-rail__grp.has-on > .adm-rail__head{color:#fff}
+        .adm-rail__grp.has-on > .adm-rail__head .adm-rail__ic{background:#2453E6}
+        .adm-rail__grp.is-solo.has-on > .adm-rail__head{background:#2453E6}
+        .adm-rail__grp.is-solo.has-on > .adm-rail__head .adm-rail__ic{background:rgba(255,255,255,.2)}
+        .adm-rail .adm-rail__grp > ul{display:none;margin:2px 0 6px 22px;padding-left:10px;border-left:1px solid rgba(255,255,255,.12)}
+        .adm-rail .adm-rail__grp.is-open > ul,.adm-rail.is-finding .adm-rail__grp > ul{display:grid}
+        .adm-rail .adm-rail__grp.is-solo > ul{display:none}
+        .adm-rail.is-finding .adm-rail__grp.is-solo > ul{display:grid}
+        .adm-rail__grp.is-open > .adm-rail__head .adm-badge--grp,.adm-rail.is-finding .adm-badge--grp{display:none}
+        .adm-rail [hidden]{display:none!important}
+        .adm-crumb{margin:0 0 4px!important;font-size:.8rem!important;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
+        .adm-crumb b{color:var(--blue-ink)}
+        .adm-crumb:empty{display:none}
+        .adm-jump__wrap{display:none}
+        @media(max-width:900px){
+            body.is-console .adm-rail,.adm-rail{display:none!important}
+            .adm-jump__wrap{position:sticky;top:60px;z-index:6;display:flex;align-items:center;gap:.6rem;margin:0 -16px;padding:8px 16px;background:#0E1A2B;color:#C9D4EA;font-weight:600;font-size:.88rem}
+            .adm-jump{flex:1;min-width:0;min-height:42px;margin:0;padding:.45rem .7rem;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#18294A;color:#fff;font:600 .95rem var(--font)}
+        }
+    </style>
 </head>
 <body>
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WGCFJFHR" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -57,7 +93,7 @@
             <aside class="adm-rail" id="adm-rail" aria-label="Staff dashboard sections" hidden></aside>
             <div class="adm-main">
             <div class="adm-top">
-                <div><h1 id="adm-title">Staff dashboard</h1>
+                <div><p class="adm-crumb" id="adm-crumb"></p><h1 id="adm-title">Staff dashboard</h1>
                 <p class="ac-muted" id="admin-sub">Live figures from the learning database.</p></div>
                 <div class="adm-top__links" id="adm-links"><a class="ac-btn ac-btn--secondary ac-btn--sm" href="/academy/team/">Team calendar</a><a class="ac-btn ac-btn--secondary ac-btn--sm" href="/verify/?sample=1" target="_blank" rel="noopener">Certificate preview</a></div>
                 <div id="msg"></div>
@@ -462,35 +498,71 @@
                     } catch (x) { nx.textContent = ''; }
                 })();
                 var GROUPS = [
-                    ['Today', [['overview-sec', 'Overview']]],
-                    ['Founding Cohort', [['prog-sec', 'Cohort progress'], ['app-sec', 'Applications'], ['inc-sec', 'Signed up, not applied']]],
-                    ['Cohort 2', [['link:/academy/admin/invites/', 'Invitations and applications', 'manage_invites'], ['link:/academy/admin/referrals/', 'Referrals', 'manage_invites']]],
-                    ['Learners', [['link:/academy/admin/meetings/', '1-to-1 meetings', 'manage_tutoring'], ['learners-sec', 'Learners'], ['reviews-sec', 'Project reviews'], ['sch-sec', 'Scholarships']]],
-                    ['Content', [['courses-sec', 'Courses and lessons'], ['doc-sec', 'Documents']]],
-                    ['Insights', [['funnel-sec', 'Lesson funnel'], ['who-sec', 'Who is learning']]],
-                    ['Team', [['link:/academy/admin/positions/', 'Positions (careers page)', 'manage_applications'], ['roles-sec', 'Internship applications'], ['staff-sec', 'Staff and roles'], ['link:/academy/staff/review/', 'Staff checklists', 'manage_checklists'], ['link:/academy/admin/rewards/', 'Rewards', 'manage_rewards'], ['link:/academy/admin/pay/', 'Staff pay and leave', 'pay_or_leave'], ['link:/academy/team/', 'Team calendar']]],
-                    ['Messages', [['link:/academy/admin/messages/', 'Email learners', 'send_messages'], ['link:/academy/chat/', 'Learner chat']]],
-                    ['Money', [['finance-sec', 'Finance']]],
-                    ['Products', [['link:/checkam/admin/', 'CheckAm scam checker', 'manage_roles']]]];
+                    ['Home', '\uD83C\uDFE0', [['overview-sec', 'Overview']]],
+                    ['Admissions', '\uD83D\uDCE5', [['link:/academy/admin/invites/', 'Cohort 2 invitations and applications', 'manage_invites'], ['link:/academy/admin/referrals/', 'Cohort 2 referrals', 'manage_invites'], ['app-sec', 'Founding Cohort applications'], ['inc-sec', 'Signed up, not applied']]],
+                    ['Learners', '\uD83C\uDF93', [['learners-sec', 'All learners'], ['prog-sec', 'Cohort progress'], ['reviews-sec', 'Project reviews'], ['link:/academy/admin/meetings/', '1-to-1 meetings', 'manage_tutoring'], ['sch-sec', 'Scholarships']]],
+                    ['Courses and content', '\uD83D\uDCDA', [['courses-sec', 'Courses and lessons'], ['doc-sec', 'Documents']]],
+                    ['Hiring and team', '\uD83D\uDC65', [['roles-sec', 'Internship applications'], ['link:/academy/admin/positions/', 'Positions (careers page)', 'manage_applications'], ['staff-sec', 'Staff and roles'], ['link:/academy/admin/pay/', 'Staff pay and leave', 'pay_or_leave'], ['link:/academy/staff/review/', 'Staff checklists', 'manage_checklists'], ['link:/academy/admin/rewards/', 'Rewards', 'manage_rewards'], ['link:/academy/team/', 'Team calendar']]],
+                    ['Messages', '\u2709\uFE0F', [['link:/academy/admin/messages/', 'Email learners', 'send_messages'], ['link:/academy/chat/', 'Learner chat']]],
+                    ['Reports and money', '\uD83D\uDCCA', [['funnel-sec', 'Lesson funnel'], ['who-sec', 'Who is learning'], ['finance-sec', 'Finance']]],
+                    ['Products', '\uD83D\uDEE1\uFE0F', [['link:/checkam/admin/', 'CheckAm scam checker', 'manage_roles']]]];
                 var act = document.getElementById('activity-sec'), ovs = document.getElementById('overview-sec');
                 if (act && ovs && !act.hidden) { ovs.appendChild(act); act.classList.add('adm-embed'); }
                 ['mail-sec', 'pay-sec'].forEach(function (id) { var s = document.getElementById(id); if (s) s.hidden = true; });
-                var first = null;
+                var first = null, WHERE = {}, openState = {};
+                try { openState = JSON.parse(localStorage.getItem('ofl-adm-open') || '{}') || {}; } catch (e) { openState = {}; }
+                function saveOpen() { try { localStorage.setItem('ofl-adm-open', JSON.stringify(openState)); } catch (e) {} }
+                function setOpen(grp, open, remember) { grp.classList.toggle('is-open', open); grp.querySelector('.adm-rail__head').setAttribute('aria-expanded', String(open)); if (remember) { openState[grp.getAttribute('data-grp')] = open; saveOpen(); } }
+                var find = el('input', { type: 'search', class: 'adm-find', placeholder: 'Find a page\u2026  ( / )', 'aria-label': 'Find a page in the staff dashboard', autocomplete: 'off' });
+                var none = el('p', { class: 'adm-find__none', hidden: true, text: 'No page matches that.' });
+                rail.appendChild(el('div', { class: 'adm-find__wrap' }, find)); rail.appendChild(none);
+                var jump = el('select', { class: 'adm-jump', 'aria-label': 'Go to a section' });
                 GROUPS.forEach(function (g) {
-                    var items = g[1].filter(function (it) {
+                    var items = g[2].filter(function (it) {
                         if (it[0].indexOf('link:') === 0) return !it[2] || can(it[2]);
                         var s = document.getElementById(it[0]); return s && !s.hidden;
                     });
                     if (!items.length) return;
-                    var ul = el('ul');
+                    var ul = el('ul'), og = el('optgroup', { label: g[0] });
                     items.forEach(function (it) {
                         var isLink = it[0].indexOf('link:') === 0;
                         if (!isLink && !first) first = it[0];
+                        if (!isLink) WHERE[it[0]] = [g[0], it[1]];
                         ul.appendChild(el('li', {}, el('a', { href: isLink ? it[0].slice(5) : '#' + it[0], 'data-sec': isLink ? null : it[0], class: 'adm-rail__item' + (isLink ? ' is-ext' : '') },
                             el('span', { text: it[1] }), el('b', { class: 'adm-badge', 'data-badge': it[0], hidden: true }))));
+                        og.appendChild(el('option', { value: isLink ? it[0].slice(5) : '#' + it[0], text: it[1] }));
                     });
-                    rail.appendChild(el('div', { class: 'adm-rail__grp' }, el('p', { text: g[0] }), ul));
+                    jump.appendChild(og);
+                    var solo = items.length === 1;
+                    var head = el('button', { type: 'button', class: 'adm-rail__head', 'aria-expanded': 'false' },
+                        el('span', { class: 'adm-rail__ic', 'aria-hidden': 'true', text: g[1] }), el('span', { class: 'adm-rail__name', text: g[0] }),
+                        el('b', { class: 'adm-badge adm-badge--grp', hidden: true }), el('span', { class: 'adm-rail__chev', 'aria-hidden': 'true', text: '\u203A' }));
+                    var grp = el('div', { class: 'adm-rail__grp' + (solo ? ' is-solo' : ''), 'data-grp': g[0] }, head, ul);
+                    head.addEventListener('click', function () {
+                        if (solo) { var a = ul.querySelector('a'); if (a.getAttribute('data-sec')) location.hash = a.getAttribute('href'); else location.href = a.href; return; }
+                        setOpen(grp, !grp.classList.contains('is-open'), true);
+                    });
+                    rail.appendChild(grp);
+                    if (openState[g[0]]) setOpen(grp, true);
                 });
+                jump.addEventListener('change', function () { var v = jump.value; if (v.charAt(0) === '#') location.hash = v; else location.href = v; });
+                document.querySelector('.adm-main').insertBefore(el('div', { class: 'adm-jump__wrap' }, el('span', { text: 'Go to' }), jump), document.querySelector('.adm-main').firstChild);
+                function filter() {
+                    var q = find.value.trim().toLowerCase(), any = false;
+                    rail.classList.toggle('is-finding', !!q);
+                    rail.querySelectorAll('.adm-rail__grp').forEach(function (grp) {
+                        var hit = 0, gname = grp.getAttribute('data-grp').toLowerCase();
+                        grp.querySelectorAll('li').forEach(function (li) { var m = !q || li.textContent.toLowerCase().indexOf(q) >= 0 || gname.indexOf(q) >= 0; li.hidden = !m; if (m) hit++; });
+                        grp.hidden = !hit; if (hit) any = true;
+                    });
+                    none.hidden = any;
+                }
+                find.addEventListener('input', filter);
+                find.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape') { find.value = ''; filter(); find.blur(); }
+                    if (e.key === 'Enter') { var a = rail.querySelector('.adm-rail__grp:not([hidden]) li:not([hidden]) a'); if (a) { e.preventDefault(); find.value = ''; filter(); a.click(); } }
+                });
+                document.addEventListener('keydown', function (e) { if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || '')) && !e.target.isContentEditable && !document.querySelector('dialog[open]')) { e.preventDefault(); find.focus(); } });
                 document.querySelectorAll('section.ac-admin__sec').forEach(function (s) { s.classList.add('adm-pane'); });
                 rail.hidden = false; shellEl.classList.add('is-ready');
                 function show() {
@@ -499,7 +571,12 @@
                     document.querySelectorAll('section.adm-pane').forEach(function (s) { if (!s.classList.contains('adm-embed')) s.classList.toggle('is-on', s.id === id); });
                     rail.querySelectorAll('.adm-rail__item[data-sec]').forEach(function (a) { var on = a.getAttribute('data-sec') === id; a.classList.toggle('is-on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
                     
-                    var on = rail.querySelector('.is-on'); if (on && window.innerWidth <= 900) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+                    var on = rail.querySelector('.is-on');
+                    if (on) { var g = on.closest('.adm-rail__grp'); if (g && !g.classList.contains('is-open')) setOpen(g, true); }
+                    rail.querySelectorAll('.adm-rail__grp').forEach(function (g) { g.classList.toggle('has-on', !!g.querySelector('.is-on')); });
+                    var w = WHERE[id], crumb = document.getElementById('adm-crumb');
+                    if (crumb) { crumb.textContent = ''; if (w) { crumb.appendChild(el('span', { text: w[0] })); if (w[0] !== 'Home') { crumb.appendChild(document.createTextNode(' \u203A ')); crumb.appendChild(el('b', { text: w[1] })); } } }
+                    if (jump) jump.value = '#' + id;
                 }
                 window.addEventListener('hashchange', function () { show(); window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' }); });
                 show();
@@ -514,6 +591,7 @@
                     var inact = (function () { var t = [].filter.call(document.querySelectorAll('#prog-filters .ofl-tab'), function (b) { return /not active/i.test(b.textContent); })[0]; var m = t && /\((\d+)\)/.exec(t.textContent); return m ? +m[1] : 0; })();
                     var B = { 'app-sec': check, 'reviews-sec': rev, 'inc-sec': inc, 'prog-sec': inact };
                     Object.keys(B).forEach(function (k) { var b = rail.querySelector('[data-badge="' + k + '"]'); if (b) { b.hidden = !B[k]; b.textContent = B[k]; } });
+                    rail.querySelectorAll('.adm-rail__grp').forEach(function (g) { var t = 0; g.querySelectorAll('li .adm-badge:not([hidden])').forEach(function (b) { t += +b.textContent || 0; }); var gb = g.querySelector('.adm-badge--grp'); gb.hidden = !t; gb.textContent = t; });
                     var attn = document.getElementById('adm-attn'); attn.textContent = '';
                     var items = [[inact, 'learner' + (inact === 1 ? '' : 's') + ' not active since lessons opened', '#prog-sec'], [check, 'application' + (check === 1 ? '' : 's') + ' to check', '#app-sec'], [rev, 'project' + (rev === 1 ? '' : 's') + ' waiting for review', '#reviews-sec'], [inc, 'signed up but not applied', '#inc-sec']].filter(function (x) { return x[0] && document.querySelector(x[2]) && !document.querySelector(x[2]).hidden; });
                     if (!items.length) attn.appendChild(el('p', { class: 'adm-attn__clear', text: 'Nothing is waiting for a decision right now.' }));
