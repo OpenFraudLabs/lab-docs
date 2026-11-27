@@ -2363,3 +2363,27 @@ img {
 #products .course-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 1100px) { #products .course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { #products .course-grid { grid-template-columns: 1fr; } }
+
+/* ---------- Homepage polish ---------- */
+.site-header { background: rgba(8, 13, 26, 0.86); border-bottom: 1px solid rgba(255,255,255,.07); }
+.site-header .nav-links a.nav-link--cta { background: linear-gradient(135deg, #2563EB, #7C3AED); border-color: transparent; color: #fff; font-weight: 600; padding-inline: 1.15rem; }
+.site-header .nav-links a.nav-link--cta:hover { filter: brightness(1.1); }
+.hero { background: radial-gradient(1100px 520px at 78% 18%, rgba(37,99,235,.20), transparent 62%), radial-gradient(800px 420px at 8% 92%, rgba(124,58,237,.14), transparent 60%), linear-gradient(180deg, #080D1A 0%, #0D1526 100%); }
+.hero h1 { max-width: 12ch; }
+.ofl-grad { background: linear-gradient(100deg, #60A5FA 0%, #A78BFA 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero .hero-copy { max-width: 34rem; }
+.hero .hero-stats { margin-top: 2.75rem; padding-top: 1.75rem; border-top: 1px solid rgba(255,255,255,.1); gap: 0; }
+.hero .hero-stat-card { background: none; border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0 1.25rem 0 0; }
+.hero .hero-stat-card + .hero-stat-card { padding-left: 1.25rem; border-left: 1px solid rgba(255,255,255,.1); }
+.hero .hero-stat-card::before { display: none; }
+.hero .hero-stat-card:hover { transform: none; box-shadow: none; }
+.hero .hero-stat-card__value { font-size: 1.9rem; letter-spacing: -0.02em; }
+.hero .hero-stat-card__label { font-size: .86rem; line-height: 1.45; color: rgba(226,232,240,.72); }
+.ofl-chat { transform: rotate(1.2deg); }
+.contact-panel .btn { white-space: nowrap; flex-shrink: 0; }
+.ofl-next { grid-column: span 2; display: flex; flex-direction: column; gap: .8rem; padding: 1.75rem; border-radius: var(--radius-card); background: var(--white); border: 1px dashed rgba(15,23,42,.16); }
+.ofl-next h3 { margin: 0; font-size: 1.25rem; }
+.ofl-next ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.ofl-next li { padding: .4rem .9rem; border-radius: 999px; background: var(--bg-alt); font-size: .92rem; font-weight: 500; color: var(--secondary-text); }
+@media (max-width: 900px) { .ofl-next { grid-column: auto; } .ofl-chat { transform: none; } }
+@media (max-width: 640px) { .hero .hero-stats { gap: 1.25rem 0; } .hero .hero-stat-card { padding: 0 .9rem 0 0; } .hero .hero-stat-card + .hero-stat-card { padding-left: .9rem; } .hero .hero-stat-card:nth-child(3) { padding-left: 0; border-left: 0; } }
