@@ -30,7 +30,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/academy.css?v=20261016b">
+    <link rel="stylesheet" href="/assets/css/academy.css?v=20261127">
 </head>
 <body>
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WGCFJFHR" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -57,10 +57,11 @@
         <section class="lp-hero">
             <div class="ac-wrap lp-hero__grid">
                 <div class="lp-hero__copy">
+                    <p class="lp-eyebrow"><span></span>Cohort 2 starts 9 January 2027 · Free</p>
                     <h1>Practical data skills, one lesson at a time.</h1>
                     <p class="lp-hero__lead">Short video lessons built on real code and real data. Practise in your browser, build a portfolio, and earn a certificate anyone can verify.</p>
                     <div class="lp-hero__actions">
-                        <a class="ac-btn ac-btn--primary lp-btn-lg" href="#courses" id="hero-cta">Browse courses</a>
+                        <a class="ac-btn ac-btn--primary lp-btn-lg" href="/academy/join/?c=cohort-2-2027" id="hero-cta">Apply for Cohort 2, free</a>
                         <a class="ac-btn lp-btn-ghost lp-btn-lg" href="#inside">See inside a lesson</a>
                     </div>
                     <dl class="lp-facts">
@@ -81,6 +82,26 @@ Annual     0.076
 Monthly    0.250</pre></div>
                     </div>
                     <div class="lp-badge"><span class="ac-tick"><span class="ac-tick"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2 5 8.5 9.5 3.5"/></svg></span></span>Correct! Well done.</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="lp-section lp-section--white" id="cohort">
+            <div class="ac-wrap">
+                <div class="lp-head">
+                    <h2>Cohort 2: learn with a group, finish in 13 weeks</h2>
+                    <p>Free places, a clear weekly rhythm and people to learn with. Cohort 2 runs from 9 January to 9 April 2027, fully online.</p>
+                </div>
+                <ol class="lp-path">
+                    <li><span class="lp-path__when">Now</span><h3>Apply</h3><p>Create a free account and tell us why you want a place. The founder reads every request.</p></li>
+                    <li><span class="lp-path__when">After review</span><h3>Accept your offer</h3><p>Confirm your place and join the cohort WhatsApp group, where reminders and help are shared.</p></li>
+                    <li><span class="lp-path__when">Sat 9 Jan, 5 pm</span><h3>Onboarding</h3><p>A one-hour live session (Lagos time). Attend to unlock your lessons. Missed it? Catch-up sessions run on Wednesdays.</p></li>
+                    <li><span class="lp-path__when">Every week</span><h3>Learn and submit</h3><p>Work through the week's lessons by Sunday 11:59 pm. Live office hours every other Wednesday at 7 pm.</p></li>
+                    <li><span class="lp-path__when">By 9 April</span><h3>Finish</h3><p>Complete three portfolio projects and a peer-reviewed capstone, then claim your certificate.</p></li>
+                </ol>
+                <div class="lp-path__cta">
+                    <a class="ac-btn ac-btn--primary lp-btn-lg" href="/academy/join/?c=cohort-2-2027">Apply for Cohort 2</a>
+                    <span class="ac-muted">Free. You need your own device and internet; a laptop is recommended for the coding exercises.</span>
                 </div>
             </div>
         </section>
@@ -214,8 +235,10 @@ Monthly    0.250</pre></div>
             <div class="ac-narrow ac-faq">
                 <h2>Questions</h2>
                 <details><summary>Do I need any experience?</summary><p>No. Data Science from Scratch starts from zero. You'll see real Python from Lesson 1, explained line by line, and practise it in your browser. There's nothing to install.</p></details>
-                <details><summary>How long does a course take?</summary><p>Plan for about 30 minutes per lesson: a 10-minute video, the study notes, a few practice exercises and the quiz. You can stop and pick up where you left off at any time.</p></details>
-                <details><summary>How much does it cost?</summary><p>Creating an account is free, and every released lesson is open during early access. If parts of a course become paid, the Plans page will show exactly what's included before you pay.</p></details>
+                <details><summary>How do I join?</summary><p>Data Science from Scratch is taught in cohorts. <a href="/academy/join/?c=cohort-2-2027">Apply for Cohort 2</a> with a free account. If you are offered a place, you accept it, join the WhatsApp group and attend onboarding on Saturday 9 January 2027 at 5 pm (Lagos time). Lessons open after onboarding.</p></details>
+                <details><summary>How long does it take?</summary><p>Cohort 2 runs for 13 weeks, from 9 January to 9 April 2027, with a deadline each Sunday. Plan for about 30 minutes per lesson: a 10-minute video, the study notes, a few practice exercises and the quiz.</p></details>
+                <details><summary>How much does it cost?</summary><p>Cohort 2 is free, and so is creating an account. If parts of a course ever become paid, the <a href="/academy/pricing/">Plans</a> page will show exactly what's included before you pay.</p></details>
+                <details><summary>What do I need?</summary><p>Your own device and an internet connection. A laptop is recommended, because the coding exercises are easier on a bigger screen. There is nothing to install.</p></details>
                 <details><summary>Is the certificate accredited?</summary><p>It's a certificate of course completion from Open Fraud Labs, not an accredited academic qualification. Each one has a unique ID that anyone can check on our <a href="/verify/">verification page</a>.</p></details>
                 <details><summary>How is my data used?</summary><p>Only to run your account and track your learning. Read the <a href="/privacy/">Privacy Policy</a>.</p></details>
             </div>
@@ -296,7 +319,7 @@ Monthly    0.250</pre></div>
             if (!user) return;
             var st = await ACADEMY.courseState('data-science');
             var cta = document.getElementById('hero-cta');
-            if (!st.enrolled) { cta.textContent = 'Choose a course'; cta.href = '#courses'; return; }
+            if (!st.enrolled) return;
             if (st.next) { cta.textContent = 'Continue: Lesson ' + st.next.n; cta.href = '/academy/lesson/?course=data-science&n=' + st.next.n; }
             else if (st.done) { cta.textContent = 'Go to my learning'; cta.href = '/academy/dashboard/'; }
         })();
