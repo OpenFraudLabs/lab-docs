@@ -430,8 +430,8 @@
                 view_stats: ['owner', 'admin', 'reviewer', 'analyst', 'finance', 'hr', 'scholarship', 'instructor'], manage_checklists: ['owner'], manage_rewards: ['owner'], manage_invites: ['owner'], manage_tutoring: ['owner', 'admin', 'instructor'] };
             var MYCAPS = []; try { var mc = await sb.rpc('my_staff_caps'); if (!mc.error && Array.isArray(mc.data)) MYCAPS = mc.data; } catch (e) {}
             function can(c) { return MYCAPS.indexOf(c) >= 0 || (CAPS[c] || []).indexOf(role) >= 0; }
-            var ROLE_NAME = { owner: 'Owner', admin: 'Admin', reviewer: 'Reviewer', analyst: 'Analyst', finance: 'Finance', hr: 'HR', scholarship: 'Scholarship officer', instructor: 'Instructor' };
-            var ROLE_OPTS = [['admin', 'Admin'], ['instructor', 'Instructor'], ['reviewer', 'Reviewer'], ['scholarship', 'Scholarship officer'], ['finance', 'Finance'], ['hr', 'HR'], ['analyst', 'Analyst']];
+            var ROLE_NAME = { owner: 'Owner', admin: 'Admin', reviewer: 'Reviewer', analyst: 'Analyst', finance: 'Finance', hr: 'HR', scholarship: 'Scholarship officer', instructor: 'Instructor', intern: 'Intern' };
+            var ROLE_OPTS = [['admin', 'Admin'], ['instructor', 'Instructor'], ['reviewer', 'Reviewer'], ['scholarship', 'Scholarship officer'], ['finance', 'Finance'], ['hr', 'HR'], ['analyst', 'Analyst'], ['intern', 'Intern (limited)']];
             document.querySelectorAll('[data-cap]').forEach(function (sec) { sec.hidden = !can(sec.getAttribute('data-cap')); });
             (function shell() {
                 var rail = document.getElementById('adm-rail'), shellEl = document.getElementById('adm-shell');
@@ -1195,7 +1195,7 @@
                     b.appendChild(pc);
                     if (can('manage_roles') && a.staff_profile_status !== 'approved') {
                         var rsel = el('select', { 'aria-label': 'Staff role to assign' });
-                        [['hr', 'HR (manages applications)'], ['none', 'No dashboard access'], ['instructor', 'Instructor'], ['reviewer', 'Reviewer'], ['scholarship', 'Scholarship officer'], ['analyst', 'Analyst']].forEach(function (o) { rsel.appendChild(el('option', { value: o[0], text: o[1] })); });
+                        [['intern', 'Intern (limited: own dashboard; HR interns also see the learner list)'], ['hr', 'HR (full: applications, staff list, email all learners)'], ['none', 'No dashboard access'], ['instructor', 'Instructor'], ['reviewer', 'Reviewer'], ['scholarship', 'Scholarship officer'], ['analyst', 'Analyst']].forEach(function (o) { rsel.appendChild(el('option', { value: o[0], text: o[1] })); });
                         var pnote = el('textarea', { rows: '2', maxlength: '1000', class: 'app-note', placeholder: 'Note to them (required if you ask for changes)' });
                         var ap = el('div', { class: 'app-card' }, el('h3', { text: 'Approve and assign a role' }), el('label', { class: 'app-note-wrap' }, el('span', { text: 'Role' }), rsel), el('label', { class: 'app-note-wrap' }, el('span', { text: 'Note' }), pnote));
                         var pa = el('div', { class: 'ofl-actions' });
