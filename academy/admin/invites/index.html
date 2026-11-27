@@ -206,8 +206,8 @@
                         x.reminders ? el('div', { text: x.reminders + ' reminder' + (x.reminders === 1 ? '' : 's') + ', last ' + dt(x.last_reminder) }) : null);
                     var ans = el('td'); if (x.onboarding) { var dl = el('div', { style: 'font-size:.82rem;line-height:1.5' });
                         Object.keys(Q).forEach(function (k) { if (x.onboarding[k]) dl.appendChild(el('div', {}, el('b', { text: Q[k] + ': ' }), x.onboarding[k])); }); ans.appendChild(dl); }
-                    else ans.appendChild(el('span', { class: 'ac-muted', text: '—' }));
-                    tb.appendChild(el('tr', {}, el('td', {}, el('b', { text: x.name || '—' }), el('div', { class: 'ac-small ac-muted', text: x.email })), el('td', {}, badge(x.status), x.no_device ? el('div', { style: 'margin-top:.35rem;font-size:.8rem;font-weight:700;color:#B42318', text: 'No own laptop or tablet' }) : null), el('td', {}, tl), ans));
+                    else ans.appendChild(el('span', { class: 'ac-muted', text: '-' }));
+                    tb.appendChild(el('tr', {}, el('td', {}, el('b', { text: x.name || '-' }), el('div', { class: 'ac-small ac-muted', text: x.email })), el('td', {}, badge(x.status), x.no_device ? el('div', { style: 'margin-top:.35rem;font-size:.8rem;font-weight:700;color:#B42318', text: 'No own laptop or tablet' }) : null), el('td', {}, tl), ans));
                 });
                 if (!shown.length) tb.appendChild(el('tr', {}, el('td', { colspan: '4', class: 'ac-muted', text: 'Nobody at this stage.' })));
                 t.appendChild(tb); app.appendChild(el('h2', { text: 'Invited people', style: 'margin:1.5rem 0 .5rem' })); app.appendChild(el('div', { class: 'rv-card' }, el('div', { class: 'ac-table-wrap' }, t)));
@@ -249,7 +249,7 @@
                         x.whatsapp_joined_at ? el('div', { text: 'Joined WhatsApp: ' + dt(x.whatsapp_joined_at) }) : (x.offer_signed_at ? el('div', { style: 'color:#B45309', text: 'Not in WhatsApp yet' }) : null));
                     var ans = el('div', { style: 'font-size:.82rem;line-height:1.5' }); if (x.answers && x.answers.appeal) ans.appendChild(el('div', { style: 'background:#F3E8FF;border-radius:8px;padding:.5rem .6rem;margin-bottom:.4rem' }, el('b', { text: 'Their request: ' }), x.answers.appeal));
                     Object.keys(Q).forEach(function (k) { if (x.answers && x.answers[k]) ans.appendChild(el('div', {}, el('b', { text: Q[k] + ': ' }), x.answers[k])); });
-                    tb.appendChild(el('tr', {}, el('td', {}, el('b', { text: x.name || '—' }), el('div', { class: 'ac-small ac-muted', text: x.email })),
+                    tb.appendChild(el('tr', {}, el('td', {}, el('b', { text: x.name || '-' }), el('div', { class: 'ac-small ac-muted', text: x.email })),
                         el('td', {}, el('span', { style: 'display:inline-block;border-radius:99px;padding:.2rem .65rem;font-size:.8rem;font-weight:700;color:' + st[1] + ';background:' + st[2], text: st[0] }),
                             x.stage === 'applied' ? el('div', { style: 'margin-top:.35rem;font-size:.8rem;font-weight:700;color:' + (x.meets ? '#046C4A' : '#B42318'), text: x.meets ? 'Meets the laptop/tablet rule' : 'Will be declined: no own laptop or tablet' }) : null,
                             x.ineligible_reason ? el('div', { style: 'margin-top:.35rem;font-size:.8rem;color:#6D28D9', text: 'Not eligible by default: ' + x.ineligible_reason }) : null,

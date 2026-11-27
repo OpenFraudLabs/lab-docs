@@ -116,7 +116,7 @@
             var r = await sb.rpc('admin_view_learner', { p_user: uid });
             if (r.error) { document.getElementById('va-banner-text').textContent = 'Could not open this account.'; return OFL.notice(msg, OFL.friendlyError(r.error), 'error'); }
             var D = r.data, P = D.profile || {}, first = (P.name || 'This learner').split(' ')[0];
-            function dt(v, t) { if (!v) return '—'; var d = new Date(v); return d.toLocaleDateString('en-GB', { timeZone: 'Africa/Lagos', day: 'numeric', month: 'short' }) + (t ? ', ' + d.toLocaleTimeString('en-GB', { timeZone: 'Africa/Lagos', hour: '2-digit', minute: '2-digit' }) : ''); }
+            function dt(v, t) { if (!v) return '-'; var d = new Date(v); return d.toLocaleDateString('en-GB', { timeZone: 'Africa/Lagos', day: 'numeric', month: 'short' }) + (t ? ', ' + d.toLocaleTimeString('en-GB', { timeZone: 'Africa/Lagos', hour: '2-digit', minute: '2-digit' }) : ''); }
             function ago(t) { if (!t) return 'never'; var s = (Date.now() - new Date(t)) / 1000; if (s < 3600) return Math.max(1, Math.round(s / 60)) + ' min ago'; if (s < 86400) return Math.round(s / 3600) + ' h ago'; var d = Math.round(s / 86400); return d === 1 ? 'yesterday' : d + ' days ago'; }
             function hm(m) { m = m || 0; return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60 ? (m % 60) + ' min' : ''); }
             document.title = P.name + ' (view only) | Open Fraud Labs Academy';

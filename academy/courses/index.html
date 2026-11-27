@@ -140,7 +140,7 @@
             document.getElementById('gc-lead').textContent = c.description || '';
             var released = st.lessons.filter(function (l) { return l.released; }).length;
             var facts = document.getElementById('gc-facts');
-            [['Level', c.level || '—'], ['Lessons', released + ' released' + (st.lessons.length > released ? ' of ' + st.lessons.length : '')], ['Access', c.access === 'paid' ? 'Paid pass' : 'Free']]
+            [['Level', c.level || '-'], ['Lessons', released + ' released' + (st.lessons.length > released ? ' of ' + st.lessons.length : '')], ['Access', c.access === 'paid' ? 'Paid pass' : 'Free']]
                 .forEach(function (f) { facts.appendChild(el('div', {}, el('dt', { text: f[0] }), el('dd', { text: f[1] }))); });
             document.getElementById('gc-card').hidden = false;
             var ol = document.getElementById('gc-lessons');

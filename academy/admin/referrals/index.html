@@ -164,7 +164,7 @@
             var user = await OFL.requireUser('/academy/admin/referrals/'); if (!user) return;
             var ST = { applied: 'Screening', shortlisted: 'Qualified', admitted: 'Joined', not_selected: 'Not selected' };
             function money(m, cur) { try { return new Intl.NumberFormat('en-NG', { style: 'currency', currency: cur || 'NGN', maximumFractionDigits: 0 }).format((m || 0) / 100); } catch (e) { return (cur || 'NGN') + ' ' + (m || 0) / 100; } }
-            function dt(x) { return x ? new Date(x).toLocaleDateString('en-GB', { timeZone: 'Africa/Lagos', day: 'numeric', month: 'short' }) : '—'; }
+            function dt(x) { return x ? new Date(x).toLocaleDateString('en-GB', { timeZone: 'Africa/Lagos', day: 'numeric', month: 'short' }) : '-'; }
             async function load() {
                 var r = await sb.rpc('referrals_admin'); if (r.error) { app.textContent = ''; return OFL.notice(msg, OFL.friendlyError(r.error), 'error'); }
                 var d = r.data, s = d.settings, ppl = d.people || [];
@@ -182,11 +182,11 @@
                     el('th', { text: 'XP' }), el('th', { text: 'Commission' }), el('th', { text: 'Last referral' }), el('th', { text: 'People referred' }))));
                 ppl.forEach(function (x, i) {
                     var who = el('td', { style: 'font-size:.82rem;line-height:1.5' });
-                    if (!(x.referred || []).length) who.appendChild(el('span', { class: 'ac-muted', text: '—' }));
+                    if (!(x.referred || []).length) who.appendChild(el('span', { class: 'ac-muted', text: '-' }));
                     (x.referred || []).forEach(function (f) { who.appendChild(el('div', { text: f.name + ' · ' + (f.status === 'applied' && f.needs_approval ? 'Needs your approval' : f.status === 'applied' ? 'Screening' : f.status === 'not_selected' ? 'Not selected' : f.joined && f.signed ? 'Accepted offer + joined WhatsApp (XP given)' : f.signed ? 'Accepted offer, not yet in WhatsApp' : 'Offered, not yet accepted') })); });
-                    tb.appendChild(el('tr', {}, el('td', { text: String(i + 1) }), el('td', {}, el('b', { text: x.name || '—' }), el('div', { class: 'ac-small ac-muted', text: x.email })),
+                    tb.appendChild(el('tr', {}, el('td', { text: String(i + 1) }), el('td', {}, el('b', { text: x.name || '-' }), el('div', { class: 'ac-small ac-muted', text: x.email })),
                         el('td', {}, el('code', { text: x.code })), el('td', { class: 'num', text: String(x.applied) }), el('td', { class: 'num', text: String(x.qualified) }),
-                        el('td', { class: 'num', text: String(x.xp) }), el('td', { class: 'num', text: x.commission_minor ? money(x.commission_minor) + (x.commission_unpaid_minor ? ' (' + money(x.commission_unpaid_minor) + ' unpaid)' : '') : '—' }),
+                        el('td', { class: 'num', text: String(x.xp) }), el('td', { class: 'num', text: x.commission_minor ? money(x.commission_minor) + (x.commission_unpaid_minor ? ' (' + money(x.commission_unpaid_minor) + ' unpaid)' : '') : '-' }),
                         el('td', { text: dt(x.last_referral) }), who));
                 });
                 if (!ppl.length) tb.appendChild(el('tr', {}, el('td', { colspan: '9', class: 'ac-muted', text: 'No referral links yet.' })));
@@ -203,7 +203,7 @@
                     if (x.status !== 'void') act.appendChild(el('button', { class: 'ac-btn ac-btn--sm ac-btn--ghost', type: 'button', text: 'Void', onclick: async function () {
                         if (!confirm('Void this reward? It will no longer count.')) return;
                         var y = await sb.rpc('referral_reward_set_status', { p_id: x.id, p_status: 'void', p_note: null }); if (y.error) return OFL.notice(msg, OFL.friendlyError(y.error), 'error'); load(); } }));
-                    tb2.appendChild(el('tr', {}, el('td', { text: dt(x.created_at) }), el('td', { text: x.referrer || '—' }), el('td', { text: x.referred || '—' }),
+                    tb2.appendChild(el('tr', {}, el('td', { text: dt(x.created_at) }), el('td', { text: x.referrer || '-' }), el('td', { text: x.referred || '-' }),
                         el('td', { text: x.kind === 'xp' ? x.xp + ' XP' : money(x.amount_minor, x.currency) + ' (' + x.percent + '%)' }), el('td', { text: x.status + (x.paid_at ? ' · ' + dt(x.paid_at) : '') }), act));
                 });
                 if (!rw.length) tb2.appendChild(el('tr', {}, el('td', { colspan: '6', class: 'ac-muted', text: 'No rewards yet. They appear here when a referred person qualifies, or pays once commission is on.' })));

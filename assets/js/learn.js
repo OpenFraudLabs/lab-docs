@@ -1,4 +1,4 @@
-/* Open Fraud Labs — learning platform helpers (accounts, progress, quizzes, certificates). */
+/* Open Fraud Labs, learning platform helpers (accounts, progress, quizzes, certificates). */
 (function () {
     'use strict';
 

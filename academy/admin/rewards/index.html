@@ -176,7 +176,7 @@
                         rows.push(['Submitted', new Date(c.created_at).toLocaleString('en-GB', { timeZone: 'Africa/Lagos' }) + ' (Lagos)']);
                         rows.push(['Status', c.status === 'paid' ? 'Sent ' + new Date(c.paid_at).toLocaleDateString('en-GB') + (c.paid_note ? ' · ' + c.paid_note : '') : 'Not sent yet']);
                     }
-                    var tb = el('tbody'); rows.forEach(function (x) { tb.appendChild(el('tr', {}, el('th', { text: x[0], style: 'width:38%' }), el('td', { text: x[1] || '—' }))); });
+                    var tb = el('tbody'); rows.forEach(function (x) { tb.appendChild(el('tr', {}, el('th', { text: x[0], style: 'width:38%' }), el('td', { text: x[1] || '-' }))); });
                     var card = el('div', { class: 'rv-card' }, el('h2', { text: mon + ' MVP' }), el('div', { class: 'ac-table-wrap' }, el('table', { class: 'ac-table' }, tb)));
                     if (c) card.appendChild(el('div', { style: 'margin-top:1rem' }, el('button', { class: 'ac-btn ' + (c.status === 'paid' ? '' : 'ac-btn--primary'), type: 'button',
                         text: c.status === 'paid' ? 'Mark as not sent' : 'Mark as sent and email the winner', onclick: async function () {

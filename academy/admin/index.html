@@ -565,7 +565,7 @@
                     } }) : null;
                     tb.appendChild(el('tr', {}, el('td', {}, el('div', { text: x.full_name || '(no name)' }), el('small', { class: 'ac-muted', text: x.email })),
                         el('td', { text: x.course_title }), dur, el('td', { class: 'sch-why', text: x.reason }),
-                        el('td', {}, el('div', { text: x.granted_by_name || x.granted_by_email || '—' }), el('small', { class: 'ac-muted', text: dOnly(x.granted_at) })), st, el('td', {}, end)));
+                        el('td', {}, el('div', { text: x.granted_by_name || x.granted_by_email || '-' }), el('small', { class: 'ac-muted', text: dOnly(x.granted_at) })), st, el('td', {}, end)));
                 });
             }
             document.querySelectorAll('#sch-tabs .ofl-tab').forEach(function (b) { b.addEventListener('click', function () {
@@ -707,7 +707,7 @@
                     var title = el('input', { value: l.title || '', 'aria-label': 'Lesson title', placeholder: isNew ? 'Title of the new lesson' : '', maxlength: '120' });
                     var rel = el('input', { type: 'checkbox', 'aria-label': 'Released' }); rel.checked = !!l.released;
                     var fp = el('input', { type: 'checkbox', 'aria-label': 'Free preview' }); fp.checked = !!l.free_preview;
-                    var content = isNew ? el('span', { class: 'ac-muted', text: '—' }) : el('span', { class: 'cm-content' + (l.has_content ? ' is-ok' : ''), text: l.has_content ? 'Notes' + (l.has_video ? ' + video' : '') : 'Not uploaded' });
+                    var content = isNew ? el('span', { class: 'ac-muted', text: '-' }) : el('span', { class: 'cm-content' + (l.has_content ? ' is-ok' : ''), text: l.has_content ? 'Notes' + (l.has_video ? ' + video' : '') : 'Not uploaded' });
                     var save = el('button', { class: 'ac-btn ac-btn--' + (isNew ? 'primary' : 'secondary') + ' ac-btn--sm', type: 'button', text: isNew ? 'Add lesson' : 'Save' });
                     function dirty() { save.classList.toggle('is-dirty', title.value !== (l.title || '') || rel.checked !== !!l.released || fp.checked !== !!l.free_preview); }
                     [title, rel, fp].forEach(function (i) { i.addEventListener('input', dirty); i.addEventListener('change', dirty); });
@@ -787,7 +787,7 @@
                     var stCell = el('td', {}, el('span', { class: 'app-st app-st--' + st[1], text: st[0] }));
                     if (a.status === 'shortlisted' && a.deadline_at) { var left = new Date(a.deadline_at) - Date.now(); stCell.appendChild(el('small', { class: left < 2 * 864e5 ? 'app-warn' : 'ac-muted', text: left > 0 ? Math.floor(left / 864e5) + 'd ' + Math.floor(left % 864e5 / 36e5) + 'h left' : 'deadline passed' })); }
                     if (a.status === 'waitlisted') stCell.appendChild(el('small', { class: 'ac-muted', text: a.score >= c.min_score ? '#' + (++wl) + ' in line' : 'below minimum score' }));
-                    var ans = a.answers || {}, pr = PROOF[a.proof_status] || ['—', 'end'], follows = el('td', { class: 'app-follows' }, el('span', { class: 'app-st app-st--' + pr[1], text: pr[0] }));
+                    var ans = a.answers || {}, pr = PROOF[a.proof_status] || ['-', 'end'], follows = el('td', { class: 'app-follows' }, el('span', { class: 'app-st app-st--' + pr[1], text: pr[0] }));
                     if (ans.tiktok_handle) follows.appendChild(el('a', { href: 'https://www.tiktok.com/' + encodeURIComponent(ans.tiktok_handle), target: '_blank', rel: 'noopener noreferrer', text: ans.tiktok_handle }));
                     if (a.status === 'shortlisted') stCell.appendChild(el('small', { class: 'app-steps', text: (a.offer_signed_at ? 'Signed \u2713 ' : 'Signed \u2717 ') + (c.require_post ? (a.post_url ? 'Post \u2713 ' : 'Post \u2717 ') : '') + (c.require_whatsapp ? (a.whatsapp_joined_at ? 'WhatsApp \u2713 ' : 'WhatsApp \u2717 ') : '') + (a.trial_done ? 'Lesson \u2713' : 'Lesson \u2717') }));
                     if (a.status === 'shortlisted' && a.last_reminder_at) stCell.appendChild(el('small', { class: 'ac-muted', text: 'Reminded ' + dOnly(a.last_reminder_at) }));
@@ -796,7 +796,7 @@
                     tb.appendChild(el('tr', {}, el('td', { class: 'num ac-muted', text: String(list.indexOf(a) + 1) }),
                         el('td', {}, el('div', { text: a.full_name || '(no name)' }), el('small', { class: 'ac-muted', text: a.email })),
                         el('td', {}, el('b', { class: 'app-score num', text: String(a.score) })),
-                        el('td', { text: A_LABEL.hours[ans.hours] || '—' }), follows, stCell,
+                        el('td', { text: A_LABEL.hours[ans.hours] || '-' }), follows, stCell,
                         el('td', { class: 'num', text: a.lessons_done ? String(a.lessons_done) : '0' }),
                         el('td', { text: dOnly(a.applied_at) }), actions));
                 });
@@ -852,7 +852,7 @@
                 b.appendChild(el('p', { class: 'ac-muted', text: a.email + ' · applied ' + dt(a.applied_at) + (a.deadline_at ? ' · trial deadline ' + dt(a.deadline_at) : '') + (a.completed_at ? ' · trial completed ' + dt(a.completed_at) : '') }));
                 var c0 = cur();
                 if (c0.require_proofs) {
-                    var pf = el('div', { class: 'app-card app-proofcard' }, el('h3', {}, 'Eligibility screenshots ', el('span', { class: 'app-st app-st--' + (PROOF[a.proof_status] || ['', 'end'])[1], text: (PROOF[a.proof_status] || ['—'])[0] })));
+                    var pf = el('div', { class: 'app-card app-proofcard' }, el('h3', {}, 'Eligibility screenshots ', el('span', { class: 'app-st app-st--' + (PROOF[a.proof_status] || ['', 'end'])[1], text: (PROOF[a.proof_status] || ['-'])[0] })));
                     var shots = el('div', { class: 'app-shots' }); pf.appendChild(shots);
                     KINDS.forEach(function (k) {
                         if (ans.has_linkedin === 'no' && k[0] !== 'tiktok') { shots.appendChild(el('figure', {}, el('div', { class: 'app-shot__img', text: 'Not needed: no LinkedIn' }), el('figcaption', { text: k[1] }))); return; }
@@ -928,8 +928,8 @@
                 if (a.cv_path) { var cvA = el('a', { href: '#', text: 'Open CV' }); cvA.addEventListener('click', async function (e) { e.preventDefault(); var r = await sb.storage.from('cvs').createSignedUrl(a.cv_path, 600); if (r.data) window.open(r.data.signedUrl, '_blank', 'noopener'); }); row('CV', cvA); }
                 row('Consent: funder reports', ans.consent_reports ? 'Yes, without name' : 'No'); row('Consent: job alerts', ans.consent_jobs ? 'Yes' : 'No');
                 grid.append(sc, info); b.appendChild(grid);
-                b.appendChild(el('div', { class: 'app-card' }, el('h3', { text: 'Why they want to join' }), el('p', { class: 'app-text', text: ans.motivation || '—' }),
-                    el('h3', { text: 'A problem they’d like to solve with data' }), el('p', { class: 'app-text', text: ans.problem || '—' })));
+                b.appendChild(el('div', { class: 'app-card' }, el('h3', { text: 'Why they want to join' }), el('p', { class: 'app-text', text: ans.motivation || '-' }),
+                    el('h3', { text: 'A problem they’d like to solve with data' }), el('p', { class: 'app-text', text: ans.problem || '-' })));
                 if (bgr.completed_at) b.appendChild(el('p', { class: 'ac-muted ac-small', text: 'About you: ' + [bgr.city, bgr.country, bgr.employment, bgr.education, 'Python: ' + bgr.python_level, 'data: ' + bgr.data_level].filter(Boolean).join(' · ') + '. (Shown for context; never part of the score.)' }));
                 var note = el('textarea', { rows: '2', maxlength: '1000', placeholder: 'Private staff note (optional)', class: 'app-note' }); note.value = a.staff_note || '';
                 b.appendChild(el('label', { class: 'app-note-wrap' }, el('span', { text: 'Staff note' }), note));
@@ -1054,9 +1054,9 @@
                 roleApps.forEach(function (a) {
                     var an = a.answers || {}, st = RSTAGE[a.status] || [a.status, 'end'];
                     tb.appendChild(el('tr', {}, el('td', {}, el('div', { text: a.full_name || '(no name)' }), el('small', { class: 'ac-muted', text: a.email })),
-                        el('td', {}, el('div', { text: RL.stage[an.stage] || '—' }), el('small', { class: 'ac-muted', text: an.institution || '' })),
-                        el('td', {}, el('div', { text: [an.city, an.country].filter(Boolean).join(', ') || '—' }), el('small', { class: 'ac-muted', text: an.timezone || '' })),
-                        el('td', { text: RL.hours[an.hours] || '—' }), el('td', {}, el('span', { class: 'app-st app-st--' + st[1], text: st[0] })),
+                        el('td', {}, el('div', { text: RL.stage[an.stage] || '-' }), el('small', { class: 'ac-muted', text: an.institution || '' })),
+                        el('td', {}, el('div', { text: [an.city, an.country].filter(Boolean).join(', ') || '-' }), el('small', { class: 'ac-muted', text: an.timezone || '' })),
+                        el('td', { text: RL.hours[an.hours] || '-' }), el('td', {}, el('span', { class: 'app-st app-st--' + st[1], text: st[0] })),
                         el('td', { text: dOnly(a.applied_at) }), el('td', {}, el('button', { class: 'ac-btn ac-btn--' + (a.status === 'new' ? 'primary' : 'secondary') + ' ac-btn--sm', type: 'button', text: a.status === 'new' ? 'Review' : 'View', onclick: function () { openRoleApp(a); } }))));
                 });
                 renderRanking(r);
@@ -1142,7 +1142,7 @@
                 row('Portfolio', an.portfolio_url ? el('a', { href: an.portfolio_url, target: '_blank', rel: 'noopener noreferrer', text: 'Open link' }) : null);
                 row('Keep for future roles', an.consent_keep ? 'Yes' : 'No');
                 b.appendChild(info);
-                b.appendChild(el('div', { class: 'app-card' }, el('h3', { text: 'Why this role' }), el('p', { class: 'app-text', text: an.why || '—' }), el('h3', { text: 'Relevant experience' }), el('p', { class: 'app-text', text: an.experience || '—' })));
+                b.appendChild(el('div', { class: 'app-card' }, el('h3', { text: 'Why this role' }), el('p', { class: 'app-text', text: an.why || '-' }), el('h3', { text: 'Relevant experience' }), el('p', { class: 'app-text', text: an.experience || '-' })));
                 if (a.assessment) {
                     var asx = a.assessment, ac = el('div', { class: 'app-card' }, el('h3', { text: 'Assessment' + (asx.submitted_at ? ': ' + asx.score + ' of ' + asx.max + ' (' + Math.round(100 * asx.score / Math.max(1, asx.max)) + '%) on multiple choice' + (asx.written_max ? ', ' + asx.written_score + ' of ' + asx.written_max + ' suggested on written tasks' : '') : '') }));
                     ac.appendChild(el('p', { class: 'ac-muted ac-small', text: asx.submitted_at ? 'Submitted ' + dt(asx.submitted_at) + (asx.auto_submitted ? ' (auto-submitted when time ran out)' : '') + '. The applicant has not been told their score.' + (function (g) { g = g || {}; var parts = []; parts.push('Left the page ' + (g.leave_count || 0) + ' time' + ((g.leave_count || 0) === 1 ? '' : 's') + (g.away_seconds ? ' (' + Math.max(1, Math.round(g.away_seconds / 60)) + ' min away in total)' : '')); parts.push('tried to paste ' + (g.paste_count || 0) + ' time' + ((g.paste_count || 0) === 1 ? '' : 's')); parts.push('tried to copy ' + (g.copy_count || 0) + ' time' + ((g.copy_count || 0) === 1 ? '' : 's')); return ' Conduct: ' + parts.join(', ') + '.'; })(asx.integrity)
@@ -1160,7 +1160,7 @@
                         asx.items.filter(function (it) { return it.kind === 'text'; }).forEach(function (it) {
                             ac.appendChild(el('h3', { style: 'margin-top:1rem', text: 'Written task ' + it.position + ' (for your review)' }));
                             ac.appendChild(el('p', { class: 'ac-muted ac-small', text: it.prompt }));
-                            ac.appendChild(el('p', { class: 'app-text', style: 'white-space:pre-wrap', text: it.answer || '—' }));
+                            ac.appendChild(el('p', { class: 'app-text', style: 'white-space:pre-wrap', text: it.answer || '-' }));
                             if (it.rubric && it.rubric.checks) {
                                 var rb = el('div', { class: 'ac-small', style: 'margin:.3rem 0 .6rem' }, el('b', { text: 'Checklist score: ' + it.rubric.score + ' of ' + it.rubric.max + ' (a guide only, your judgement decides)' }));
                                 it.rubric.checks.forEach(function (c) { rb.appendChild(el('div', { text: (c.ok ? '✓ ' : '✗ ') + c.label + ' (' + c.earned + '/' + c.pts + ')' })); });
@@ -1351,8 +1351,8 @@
                 if (!rows.length) tb.appendChild(el('tr', {}, el('td', { colspan: '7', class: 'ac-muted', text: 'Everyone who signed up has applied.' })));
                 rows.forEach(function (x) {
                     var cb = el('input', { type: 'checkbox', 'aria-label': 'Select ' + (x.full_name || x.email) }); cb.dataset.id = x.user_id; cb.checked = !x.reminded_at; cb.addEventListener('change', upd); boxes.push(cb);
-                    tb.appendChild(el('tr', {}, el('td', {}, cb), el('td', { text: x.full_name || '—' }), el('td', { text: x.email }), el('td', { text: dOnly(x.created_at) }),
-                        el('td', { text: x.confirmed ? 'Yes' : 'No' }), el('td', { text: x.started_upload ? 'Yes' : 'No' }), el('td', { text: x.reminded_at ? dt(x.reminded_at) : '—' })));
+                    tb.appendChild(el('tr', {}, el('td', {}, cb), el('td', { text: x.full_name || '-' }), el('td', { text: x.email }), el('td', { text: dOnly(x.created_at) }),
+                        el('td', { text: x.confirmed ? 'Yes' : 'No' }), el('td', { text: x.started_upload ? 'Yes' : 'No' }), el('td', { text: x.reminded_at ? dt(x.reminded_at) : '-' })));
                 });
                 all.addEventListener('change', function () { boxes.forEach(function (b) { b.checked = all.checked; }); upd(); }); upd();
                 send.onclick = async function () {
@@ -1453,7 +1453,7 @@
                         : el('button', { type: 'button', class: 'ac-btn ac-btn--ghost ac-btn--sm prog-danger', text: 'Withdraw', title: 'Withdraw learning access', onclick: function () { setAccess(x, true); } }));
                     tb.appendChild(el('tr', { class: 'prog-row prog-row--' + s }, el('td', {}, cb),
                         el('td', {}, el('b', { text: x.name }), el('small', { class: 'ac-muted prog-email', text: x.email })),
-                        el('td', { class: 'num', text: x.enrollment_no || '—' }),
+                        el('td', { class: 'num', text: x.enrollment_no || '-' }),
                         el('td', { class: 'num' }, el('b', { text: String(x.lessons_passed) }), (x.expected != null ? x.expected : PROG.expected) ? el('small', { class: 'ac-muted', text: ' of ' + (x.expected != null ? x.expected : PROG.expected) + ' due' }) : null, x.practice_solved ? el('small', { class: 'ac-muted prog-email', text: x.practice_solved + ' exercises solved' }) : null),
                         el('td', { class: 'num', text: hm(x.minutes_week) }), el('td', { class: 'num', text: hm(x.minutes_total) }),
                         el('td', { title: x.last_active ? new Date(x.last_active).toLocaleString('en-GB', { timeZone: 'Africa/Lagos' }) : '' }, ago(x.last_active)),
@@ -1512,7 +1512,7 @@
                         });
                         cell.appendChild(sel);
                     } else cell.appendChild(el('span', { class: 'ac-rolebadge' + (x.staff_role === 'owner' ? ' is-owner' : ''), text: ROLE_NAME[x.staff_role] || x.staff_role }));
-                    tb.appendChild(el('tr', {}, el('td', { text: x.full_name || '—' }), el('td', { text: x.email }), cell));
+                    tb.appendChild(el('tr', {}, el('td', { text: x.full_name || '-' }), el('td', { text: x.email }), cell));
                 });
             })();
             if (can('manage_roles')) (async function rights() {
@@ -1541,13 +1541,13 @@
                         wrap.appendChild(el('label', { style: 'display:flex;gap:.35rem;align-items:center;font-size:.9rem;white-space:nowrap' }, cb, RN[c] || c));
                     });
                     cell.appendChild(wrap);
-                    tb.appendChild(el('tr', {}, el('td', { text: x.name || '—' }), el('td', { text: ROLE_NAME[x.role] || x.role }), cell));
+                    tb.appendChild(el('tr', {}, el('td', { text: x.name || '-' }), el('td', { text: ROLE_NAME[x.role] || x.role }), cell));
                 });
             })();
             if (can('view_finance')) (async function finance() {
                 var f = (await sb.rpc('admin_finance_summary')).data || {};
                 function money(minor, cur) { try { return new Intl.NumberFormat(cur === 'NGN' ? 'en-NG' : undefined, { style: 'currency', currency: cur, currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 }).format(minor / 100); } catch (e) { return cur + ' ' + minor / 100; } }
-                function sum(o) { var k = Object.keys(o || {}); return k.length ? k.map(function (c) { return money(o[c], c); }).join(' + ') : '—'; }
+                function sum(o) { var k = Object.keys(o || {}); return k.length ? k.map(function (c) { return money(o[c], c); }).join(' + ') : '-'; }
                 var fk = document.getElementById('fin-kpis'); fk.textContent = '';
                 [['Revenue, all time', sum(f.revenue)], ['Revenue, last 30 days', sum(f.revenue_30d)], ['Successful payments', f.payments || 0], ['Failed or abandoned', f.failed || 0], ['Active paid passes', f.active_passes || 0], ['Free access (complimentary)', f.complimentary || 0]]
                     .forEach(function (x) { fk.appendChild(el('div', { class: 'ac-kpi' }, el('strong', { class: 'num', text: String(x[1]) }), el('span', { text: x[0] }))); });
@@ -1585,8 +1585,8 @@
                 }
                 drawPlans();
             })();
-            function dt(v) { if (!v) return '—'; var d = new Date(v); return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); }
-            function pct(v) { return v == null ? '—' : Math.round(v * 100) + '%'; }
+            function dt(v) { if (!v) return '-'; var d = new Date(v); return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); }
+            function pct(v) { return v == null ? '-' : Math.round(v * 100) + '%'; }
 
             var ov = await sb.rpc('admin_overview');
             if (ov.error) return OFL.notice(msg, OFL.friendlyError(ov.error), 'error');
@@ -1618,7 +1618,7 @@
                     return tags.join(' · ') || 'Active';
                 }
                 if (c === 'full_name') return (v || '(no name)') + (r.terms_signed ? '' : ' · terms not signed') + (r.email_confirmed ? '' : ' · email not confirmed');
-                return v == null || v === '' ? '—' : String(v);
+                return v == null || v === '' ? '-' : String(v);
             }
             function drawLearners() {
                 var q = document.getElementById('q').value.trim().toLowerCase(), t = document.getElementById('learners'); t.textContent = '';
