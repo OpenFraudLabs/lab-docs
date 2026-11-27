@@ -49,6 +49,61 @@
         .gc-form textarea{flex:1;resize:vertical;min-height:44px;padding:.6rem .75rem;border:1px solid #CDD4E1;border-radius:10px;font:inherit}
         #gc-note{padding:0 1.2rem .8rem;margin:0}
         @media(max-width:560px){.gc-feed{height:320px}.gc-msg{max-width:92%}}
+        /* Learner dashboard */
+        .dx-hero{position:relative;overflow:hidden;color:#C9D4EA;background:radial-gradient(900px 420px at 92% -20%,rgba(72,118,255,.6),transparent 62%),radial-gradient(620px 380px at -5% 120%,rgba(14,159,110,.3),transparent 60%),linear-gradient(135deg,#0A1322 0%,#0E1A2B 45%,#162E6B 100%)}
+        .dx-hero::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1px);background-size:22px 22px;-webkit-mask-image:linear-gradient(90deg,transparent 20%,#000);mask-image:linear-gradient(90deg,transparent 20%,#000);pointer-events:none}
+        .dx-hero__in{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2.5rem;align-items:center;padding-block:2.6rem 4.6rem}
+        .dx-eyebrow{margin:0 0 .5rem;font:500 .78rem/1 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#8FB0FF}
+        .dx-hero h1{color:#fff;font-size:clamp(1.85rem,4.2vw,2.7rem);line-height:1.1;margin:0 0 .5rem;letter-spacing:-.01em}
+        .dx-sub{max-width:58ch;margin:0 0 1.4rem;font-size:1.05rem}
+        .dx-hero .ac-next{margin:0;max-width:660px;padding:1.05rem 1.25rem;border-radius:16px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+        .dx-hero .ac-next h2{font-size:1.15rem;margin:0 0 .15rem}
+        .dx-hero .ac-next p{color:#C9D4EA;font-size:.95rem}
+        .dx-hero .ac-next .ac-btn--primary{white-space:nowrap;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+        .dx-ring{position:relative;width:168px;height:168px;flex:none}
+        .dx-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+        .dx-ring circle{fill:none;stroke-width:10}
+        .dx-ring__bg{stroke:rgba(255,255,255,.14)}
+        .dx-ring__fg{stroke:url(#dx-grad);stroke-linecap:round;stroke-dasharray:326.7;stroke-dashoffset:326.7;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)}
+        .dx-ring__txt{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+        .dx-ring__txt b{display:block;color:#fff;font-size:2.1rem;line-height:1;font-weight:700}
+        .dx-ring__txt span{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:#A9B8D6;margin-top:.3rem}
+        .dx-stats{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.85rem;margin:-2.7rem 0 1.5rem}
+        .dx-stat{display:flex;gap:.8rem;align-items:center;min-width:0;padding:1rem 1.1rem;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 30px rgba(14,26,43,.08);color:inherit;text-decoration:none;transition:transform .18s,box-shadow .18s,border-color .18s;animation:dx-up .5s both}
+        .dx-stat:nth-child(2){animation-delay:.06s}.dx-stat:nth-child(3){animation-delay:.12s}.dx-stat:nth-child(4){animation-delay:.18s}
+        a.dx-stat:hover{transform:translateY(-3px);border-color:var(--blue);box-shadow:0 16px 34px rgba(36,83,230,.16)}
+        .dx-stat__ic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;font-size:1.3rem;background:var(--blue-wash)}
+        .dx-stat--g .dx-stat__ic{background:var(--green-wash)}.dx-stat--a .dx-stat__ic{background:#FEF4E6}.dx-stat--p .dx-stat__ic{background:#F3E8FF}
+        .dx-stat>span:last-child{min-width:0}
+        .dx-stat__l{display:block;font-size:.74rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
+        .dx-stat__v{display:block;font-size:1.3rem;font-weight:700;color:var(--ink);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .dx-stat__v.is-small{font-size:.95rem;font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500}
+        .dx-stat__v.is-note{font-size:.85rem;font-weight:500;color:var(--ink-3);white-space:normal}
+        .dx-h{display:flex;align-items:center;gap:.6rem;margin:2.2rem 0 .9rem;font-size:1.25rem}
+        .dx-h::before{content:"";width:6px;height:1.2em;border-radius:3px;background:linear-gradient(180deg,#2453E6,#0E9F6E)}
+        .dx-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.85rem}
+        .dx-qa{position:relative;display:flex;flex-direction:column;gap:.15rem;padding:1.05rem 1.1rem 1rem;border-radius:16px;background:#fff;border:1px solid var(--line);color:var(--ink);text-decoration:none;transition:transform .18s,box-shadow .18s,border-color .18s}
+        .dx-qa:hover{transform:translateY(-3px);border-color:var(--blue);box-shadow:0 14px 30px rgba(14,26,43,.1)}
+        .dx-qa__ic{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;font-size:1.25rem;margin-bottom:.55rem;background:var(--blue-wash)}
+        .dx-qa--g .dx-qa__ic{background:var(--green-wash)}.dx-qa--a .dx-qa__ic{background:#FEF4E6}.dx-qa--d .dx-qa__ic{background:#0E1A2B}
+        .dx-qa b{font-size:1rem}.dx-qa span.dx-qa__t{font-size:.87rem;color:var(--ink-3)}
+        .dx-qa::after{content:"\2192";position:absolute;top:1.05rem;right:1.1rem;color:var(--line-2);font-weight:700;transition:color .18s,transform .18s}
+        .dx-qa:hover::after{color:var(--blue);transform:translateX(3px)}
+        .dx-card{margin-top:1.25rem;border:1px solid var(--line);border-radius:16px;padding:1.25rem 1.35rem;background:#fff;box-shadow:0 1px 2px rgba(14,26,43,.04)}
+        .dx-card h2{margin:0;font-size:1.15rem}
+        .dx-bar{height:12px;border-radius:99px;background:var(--blue-wash);overflow:hidden;margin:.8rem 0 .45rem}
+        .dx-bar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2453E6,#0E9F6E);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+        .dx-mini{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:.75rem .85rem}
+        .dx-mini b{display:block;font-size:1.4rem;color:var(--ink)}.dx-mini span{font-size:.85rem;color:var(--ink-3)}
+        .ac-two[hidden],#dx-learn[hidden]{display:none}
+        #dx-learn .ac-ledger{border-radius:16px}
+        #dx-learn .ac-aside-card{border-radius:16px}
+        .ac-dash-chips:empty{display:none}
+        .gc{border-radius:16px;margin-top:0}
+        @keyframes dx-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+        @media(max-width:900px){.dx-stats,.dx-quick{grid-template-columns:repeat(2,minmax(0,1fr))}.dx-hero__in{grid-template-columns:1fr;gap:1.5rem;padding-block:2rem 4.2rem}.dx-ring{width:128px;height:128px;order:-1}.dx-ring__txt b{font-size:1.6rem}}
+        @media(max-width:420px){.dx-stat{padding:.8rem .8rem;gap:.6rem}.dx-stat__v.is-small{font-size:.78rem;white-space:normal;word-break:break-all}.dx-stat__ic{width:38px;height:38px}.dx-stat__v{font-size:1.1rem}.dx-qa{padding:.9rem}}
+        @media(prefers-reduced-motion:reduce){.dx-stat{animation:none}.dx-ring__fg,.dx-bar span{transition:none}.dx-stat,.dx-qa{transition:none}}
     </style>
 </head>
 <body>
@@ -72,43 +127,66 @@
         </div>
     </header>
     <main id="main">
+        <section class="dx-hero">
+            <div class="ac-wrap dx-hero__in">
+                <div>
+                    <p class="dx-eyebrow" id="dx-date">My learning</p>
+                    <h1 id="hello">My learning</h1>
+                    <p class="dx-sub" id="dx-sub">Your courses, progress and certificates in one place.</p>
+                    <div id="next"></div>
+                </div>
+                <div class="dx-ring" id="dx-ring" hidden role="img" aria-label="Course progress">
+                    <svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="dx-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7EA2FF"/><stop offset="1" stop-color="#34D399"/></linearGradient></defs><circle class="dx-ring__bg" cx="60" cy="60" r="52"/><circle class="dx-ring__fg" id="dx-ring-fg" cx="60" cy="60" r="52"/></svg>
+                    <div class="dx-ring__txt"><b id="dx-pct">0%</b><span>complete</span></div>
+                </div>
+            </div>
+        </section>
         <div class="ac-wrap">
-            <div class="ac-dash-head">
-                <h1 id="hello">My learning</h1>
-                <div class="ac-dash-chips" id="dash-chips"></div>
-                <div id="msg"></div>
+            <div class="dx-stats" id="dx-stats">
+                <div class="dx-stat" id="t-lessons"><span class="dx-stat__ic" aria-hidden="true">📘</span><span><span class="dx-stat__l">Lessons done</span><span class="dx-stat__v num">&hellip;</span></span></div>
+                <a class="dx-stat dx-stat--a" id="t-xp" href="/academy/leaderboard/"><span class="dx-stat__ic" aria-hidden="true">⚡</span><span><span class="dx-stat__l">Points</span><span class="dx-stat__v num">&hellip;</span></span></a>
+                <a class="dx-stat dx-stat--p" id="t-rank" href="/academy/leaderboard/"><span class="dx-stat__ic" aria-hidden="true">🏆</span><span><span class="dx-stat__l">Leaderboard</span><span class="dx-stat__v num">&hellip;</span></span></a>
+                <div class="dx-stat dx-stat--g" id="t-eno"><span class="dx-stat__ic" aria-hidden="true">🎓</span><span><span class="dx-stat__l">Enrollment number</span><span class="dx-stat__v is-small">&hellip;</span></span></div>
             </div>
-            <div class="dash-quick" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.6rem;margin:0 0 1rem">
-                <a href="/academy/tutor/" style="display:flex;gap:.7rem;align-items:center;padding:.85rem 1rem;border-radius:12px;background:#0E1A2B;color:#fff;text-decoration:none"><span style="font-size:1.5rem" aria-hidden="true">👩🏽‍🏫</span><span><b style="display:block">Book a 1-to-1 tutor</b><span style="font-size:.85rem;opacity:.85">Stuck? Get help with any lesson</span></span></a>
-                <a href="/academy/capstone/?course=data-science" style="display:flex;gap:.7rem;align-items:center;padding:.85rem 1rem;border-radius:12px;background:#EDF2FF;color:#0E1A2B;text-decoration:none;border:1px solid #CDD4E1"><span style="font-size:1.5rem" aria-hidden="true">📝</span><span><b style="display:block">Capstone brief</b><span style="font-size:.85rem;color:#5B6782">Read it now, plan as you learn</span></span></a>
-                <a href="#group-chat" style="display:flex;gap:.7rem;align-items:center;padding:.85rem 1rem;border-radius:12px;background:#E7F7F0;color:#0E1A2B;text-decoration:none;border:1px solid #BDE8D5"><span style="font-size:1.5rem" aria-hidden="true">💬</span><span><b style="display:block">Group chat</b><span style="font-size:.85rem;color:#5B6782">Talk with your cohort and the team</span></span></a>
-                <a href="/academy/leaderboard/" style="display:flex;gap:.7rem;align-items:center;padding:.85rem 1rem;border-radius:12px;background:#FEF4E6;color:#0E1A2B;text-decoration:none;border:1px solid #F1D27A"><span style="font-size:1.5rem" aria-hidden="true">🏆</span><span><b style="display:block">This month’s leaderboard</b><span style="font-size:.85rem;color:#5B6782">Climb to become MVP</span></span></a>
+            <div id="msg"></div>
+            <div class="ac-dash-chips" id="dash-chips"></div>
+            <div id="dx-body"></div>
+            <h2 class="dx-h">Quick actions</h2>
+            <div class="dx-quick">
+                <a class="dx-qa dx-qa--d" href="/academy/tutor/"><span class="dx-qa__ic" aria-hidden="true">👩🏽‍🏫</span><b>Book a 1-to-1 tutor</b><span class="dx-qa__t">Stuck? Get help with any lesson</span></a>
+                <a class="dx-qa" href="/academy/capstone/?course=data-science"><span class="dx-qa__ic" aria-hidden="true">📝</span><b>Capstone brief</b><span class="dx-qa__t">Read it now, plan as you learn</span></a>
+                <a class="dx-qa dx-qa--g" href="#group-chat"><span class="dx-qa__ic" aria-hidden="true">💬</span><b>Group chat</b><span class="dx-qa__t">Talk with your cohort and the team</span></a>
+                <a class="dx-qa dx-qa--a" href="/academy/leaderboard/"><span class="dx-qa__ic" aria-hidden="true">🏆</span><b>This month’s leaderboard</b><span class="dx-qa__t">Climb to become MVP</span></a>
             </div>
-            <div id="next"></div>
-            <section id="group-chat" class="gc" hidden>
+            <div id="dx-pace"></div>
+            <section id="dx-learn">
+                <h2 class="dx-h">Data Science from Scratch</h2>
+                <div class="ac-two">
+                    <div>
+                        <div class="ac-ledger" id="ledger"><div class="ac-ledger__head"><strong>Loading…</strong></div></div>
+                    </div>
+                    <div>
+                        <div class="ac-aside-card">
+                            <h3>Your path to the certificate</h3>
+                            <ul class="ac-checklist" id="checklist"></ul>
+                            <div id="cert-action"></div>
+                        </div>
+                        <div class="ac-aside-card">
+                            <h3>Stay in the loop</h3>
+                            <p>New lessons drop daily on TikTok. Follow @_drhola, then like, share and comment.</p>
+                            <a class="ac-btn ac-btn--secondary ac-btn--sm" href="https://www.tiktok.com/@_drhola" target="_blank" rel="noopener noreferrer">Follow on TikTok</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section id="group-chat" class="gc" hidden style="margin-top:2.2rem">
                 <div class="gc-head"><div><h2>💬 Learner group chat</h2><p class="ac-muted">Chat with your cohort and the Open Fraud Labs team. Ask questions, share wins and help each other. Be kind and keep it on topic.</p></div><span class="gc-live" id="gc-live">● Live</span></div>
                 <div class="gc-feed" id="gc-feed" aria-live="polite"></div>
                 <form class="gc-form" id="gc-form" novalidate><textarea name="body" rows="2" maxlength="1000" placeholder="Write a message to the group…"></textarea><button class="ac-btn ac-btn--primary" type="submit">Send</button></form>
                 <p class="ac-muted ac-small" id="gc-note"></p>
             </section>
-            <div class="ac-two">
-                <div>
-                    <h2>Data Science from Scratch</h2>
-                    <div class="ac-ledger" id="ledger"><div class="ac-ledger__head"><strong>Loading…</strong></div></div>
-                </div>
-                <div>
-                    <div class="ac-aside-card">
-                        <h3>Your path to the certificate</h3>
-                        <ul class="ac-checklist" id="checklist"></ul>
-                        <div id="cert-action"></div>
-                    </div>
-                    <div class="ac-aside-card">
-                        <h3>Stay in the loop</h3>
-                        <p>New lessons drop daily on TikTok. Follow @_drhola, then like, share and comment.</p>
-                        <a class="ac-btn ac-btn--secondary ac-btn--sm" href="https://www.tiktok.com/@_drhola" target="_blank" rel="noopener noreferrer">Follow on TikTok</a>
-                    </div>
-                </div>
-            </div>
+            <div id="dx-ref"></div>
+            <div id="dx-more" style="margin:1.5rem 0 3rem"></div>
         </div>
     </main>
     <footer class="ac-footer">
@@ -148,9 +226,12 @@
             var user = await OFL.requireUser('/academy/dashboard/'); if (!user) return;
             var prof = (await sb.from('profiles').select('full_name, terms_accepted_at').eq('id', user.id).maybeSingle()).data || {};
             if (!prof.terms_accepted_at) { location.href = '/account/?next=/academy/dashboard/'; return; }
-            document.getElementById('hello').textContent = prof.full_name ? 'Welcome back, ' + prof.full_name.split(' ')[0] : 'My learning';
+            var first = prof.full_name ? prof.full_name.split(' ')[0] : '', hr = new Date().getHours(), greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+            document.getElementById('hello').textContent = first ? greet + ', ' + first : greet;
+            document.getElementById('dx-date').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+            function tile(id, value, cls) { var v = document.querySelector('#' + id + ' .dx-stat__v'); if (!v) return; v.textContent = value; if (cls) v.className = 'dx-stat__v ' + cls; }
             var eno = (await sb.rpc('my_enrollment_no')).data;
-            sb.rpc('leaderboard', { p_course: 'data-science', p_period: 'all', p_limit: 1 }).then(function (r) { var me = r.data && r.data.me; if (me) document.getElementById('dash-chips').prepend(el('p', { class: 'ac-enrolno' }, el('span', { text: 'Points' }), el('b', { class: 'num', text: me.points.toLocaleString('en-GB') + ' XP' }), el('a', { href: '/academy/leaderboard/', text: 'Rank #' + me.rank + ' on the leaderboard' }))); });
+            sb.rpc('leaderboard', { p_course: 'data-science', p_period: 'all', p_limit: 1 }).then(function (r) { var me = r.data && r.data.me; if (me) { tile('t-xp', me.points.toLocaleString('en-GB') + ' XP'); tile('t-rank', 'Rank #' + me.rank); } else { tile('t-xp', '0 XP'); tile('t-rank', 'Not ranked yet', 'is-note'); } });
             sb.rpc('chat_list', { p_limit: 40 }).then(function (r) {
                 var d = r.data; if (!d || !d.allowed) return;
                 var top = (d.messages || []).filter(function (m) { return !m.parent_id && !m.hidden && m.is_staff; }).sort(function (a, b) { return (b.pinned - a.pinned) || (b.id - a.id); });
@@ -163,9 +244,7 @@
                 var chips = document.getElementById('dash-chips'); chips.parentNode.insertBefore(card, chips.nextSibling);
             });
             sb.rpc('calendar_access').then(function (r) { var d = r.data || {}; if (d.team || d.learner) document.getElementById('dash-chips').appendChild(el('p', { class: 'ac-teamlink' }, el('a', { class: 'ac-btn ac-btn--secondary ac-btn--sm', href: d.team ? '/academy/team/' : '/academy/calendar/', text: d.team ? 'Open the team calendar' : 'Open your calendar' }), d.team ? el('a', { class: 'ac-btn ac-btn--secondary ac-btn--sm', href: '/academy/staff/', text: 'Pay and leave' }) : null)); });
-            document.getElementById('dash-chips').appendChild(el('p', { class: 'ac-enrolno' }, el('span', { text: 'Enrollment number' }), eno && eno.enrollment_no
-                ? el('b', { class: 'num', text: eno.enrollment_no })
-                : el('em', { text: 'Emailed when your offer steps are done' })));
+            if (eno && eno.enrollment_no) tile('t-eno', eno.enrollment_no, 'is-small'); else tile('t-eno', 'Emailed when your offer steps are done', 'is-note');
             var bg = (await sb.from('learner_background').select('completed_at, skipped_at').eq('user_id', user.id).maybeSingle()).data;
             if (!bg) { location.replace('/academy/welcome/?next=/academy/dashboard/'); return; }
             if (OFL.qs('welcome')) OFL.notice(msg, 'Thank you! Your answers are saved. You can change them any time from your account page.', 'success');
@@ -189,9 +268,10 @@
             }
             var st = await A.courseState(course);
             if (!st.enrolled) {
-                document.getElementById('hello').textContent = prof.full_name ? 'Welcome, ' + prof.full_name.split(' ')[0] : 'Welcome';
-                document.querySelector('.ac-two').hidden = true;
-                document.getElementById('next').appendChild(el('div', { class: 'ac-panel' },
+                document.getElementById('hello').textContent = first ? 'Welcome, ' + first : 'Welcome';
+                document.getElementById('dx-sub').textContent = 'Pick a course below to get started. Your progress, projects and certificates will appear here.';
+                document.getElementById('dx-learn').hidden = true; document.getElementById('t-lessons').remove();
+                document.getElementById('dx-body').appendChild(el('div', { class: 'ac-panel' },
                     el('h2', { text: 'Choose your first course' }),
                     el('p', { class: 'ac-muted', text: 'Look through what each course covers, then enrol in the one you want. Your progress, projects and certificates will appear here.' }),
                     el('div', { class: 'ac-choose' },
@@ -200,10 +280,18 @@
                             el('p', { class: 'ac-muted', text: 'From your first dataset to machine learning models you can explain. ' + st.total + ' lessons and projects for beginners, with a certificate.' }),
                             el('a', { class: 'ac-btn ac-btn--primary', href: st.course && st.course.enrol_mode === 'application' ? '/academy/join/?c=cohort-2-2027' : '/academy/courses/data-science/', text: st.course && st.course.enrol_mode === 'application' ? 'Apply for the Founding Cohort' : 'View course and enrol' }))),
                     el('p', { class: 'ac-muted ac-small' }, others.length ? '' : 'More courses are on the way, starting with Data Analysis. ', el('a', { href: '/academy/courses/', text: 'See all courses' }))));
-                otherCourses(document.getElementById('next'), mine.length ? 'Your other courses' : 'Also open for enrolment');
+                otherCourses(document.getElementById('dx-body'), mine.length ? 'Your other courses' : 'Also open for enrolment');
                 return;
             }
             A.renderLedger(document.getElementById('ledger'), st, { course: course, title: false });
+            var pctAll = Math.round(100 * st.done / Math.max(1, st.total));
+            tile('t-lessons', st.done + ' / ' + st.total);
+            document.getElementById('dx-ring').hidden = false; document.getElementById('dx-ring').setAttribute('aria-label', 'Course progress: ' + pctAll + ' percent');
+            document.getElementById('dx-pct').textContent = pctAll + '%';
+            requestAnimationFrame(function () { setTimeout(function () { document.getElementById('dx-ring-fg').style.strokeDashoffset = (326.7 * (1 - pctAll / 100)).toFixed(1); }, 80); });
+            document.getElementById('dx-sub').textContent = st.done >= st.total ? 'You have completed every lesson in Data Science from Scratch. The capstone is your last step to the certificate.'
+                : st.done ? 'You have completed ' + st.done + ' of ' + st.total + ' lessons in Data Science from Scratch. Keep the momentum going.'
+                : 'Your first lesson is ready. A little every day adds up.';
             var cap = ((await sb.from('capstone_submissions').select('status, feedback, submitted_at').eq('course_slug', course).eq('assignment', 'capstone').order('submitted_at', { ascending: false }).limit(1)).data || [])[0];
             var cs = ((await sb.rpc('my_certificate_status', { p_course: course })).data) || { state: 'none' };
             var cert = cs.state === 'issued' ? { id: cs.id, issued_at: cs.issued_at } : null, held = cs.state === 'held';
@@ -234,10 +322,11 @@
 
             (async function pace() {
                 var pr = await sb.rpc('my_pace', { p_course: course }); if (pr.error || !pr.data || st.done >= st.total) return; var p = pr.data;
+                var paceBox = document.getElementById('dx-pace');
                 if (!p.in_cohort) {
-                    next.appendChild(el('div', { style: 'margin-top:1rem;border:1px solid #E3E7EF;border-radius:14px;padding:1.2rem 1.3rem;background:#fff' },
-                        el('h2', { style: 'margin:0 0 .4rem;font-size:1.15rem', text: 'Your progress' }),
-                        el('div', { style: 'height:12px;border-radius:99px;background:#EDF2FF;overflow:hidden;margin:.6rem 0 .4rem' }, el('div', { style: 'height:100%;width:' + Math.round(100 * p.done / p.total) + '%;background:#2453E6' })),
+                    paceBox.appendChild(el('div', { class: 'dx-card' },
+                        el('h2', { text: 'Your progress' }),
+                        el('div', { class: 'dx-bar' }, el('span', { style: 'width:' + Math.round(100 * p.done / p.total) + '%' })),
                         el('p', { style: 'margin:0 0 .8rem', text: p.done + ' of ' + p.total + ' lessons done. You are learning at your own pace.' }),
                         el('div', { style: 'display:flex;flex-wrap:wrap;gap:.5rem' },
                             st.next ? el('a', { class: 'ac-btn ac-btn--primary ac-btn--sm', href: '/academy/lesson/?course=' + course + '&n=' + st.next.n, text: 'Continue with Lesson ' + st.next.n }) : null,
@@ -248,28 +337,29 @@
                 var col = p.state === 'on_track' ? ['#046C4A', '#E7F7F0', '✅ You are on track'] : p.state === 'slightly_behind' ? ['#B45309', '#FEF4E6', '⏳ Slightly behind: ' + p.behind + ' lesson' + (p.behind === 1 ? '' : 's') + ' to catch up'] : ['#B42318', '#FEF0EE', '⚠️ Behind schedule: ' + p.behind + ' lessons to catch up'];
                 var due = p.next_due ? new Date(p.next_due.due_at).toLocaleDateString('en-GB', { timeZone: 'Africa/Lagos', weekday: 'long', day: 'numeric', month: 'long' }) : '';
                 var pct = Math.round(100 * p.done / p.total);
-                var box = el('div', { style: 'margin-top:1rem;border:1px solid #E3E7EF;border-radius:14px;padding:1.2rem 1.3rem;background:#fff' },
+                var endsOn = p.ends_on ? new Date(p.ends_on + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
+                var box = el('div', { class: 'dx-card' },
                     el('div', { style: 'display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center' },
-                        el('h2', { style: 'margin:0;font-size:1.15rem', text: 'Your pace to the certificate' }),
+                        el('h2', { text: 'Your pace to the certificate' }),
                         el('span', { style: 'border-radius:99px;padding:.25rem .75rem;font-size:.85rem;font-weight:700;color:' + col[0] + ';background:' + col[1], text: col[2] })),
-                    el('div', { style: 'height:12px;border-radius:99px;background:#EDF2FF;overflow:hidden;margin:.8rem 0 .4rem' }, el('div', { style: 'height:100%;width:' + pct + '%;background:#2453E6' })),
+                    el('div', { class: 'dx-bar' }, el('span', { style: 'width:' + pct + '%' })),
                     el('p', { style: 'margin:0 0 .6rem', text: p.done + ' of ' + p.total + ' lessons done · schedule says ' + p.expected + ' by now' }),
                     el('div', { class: 'rv-grid', style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.6rem;margin:.4rem 0 .8rem' },
-                        el('div', { style: 'background:#F7F8FB;border-radius:10px;padding:.7rem .8rem' }, el('b', { style: 'display:block;font-size:1.4rem', text: p.week_todo ? String(p.week_todo) : '✓' }), el('span', { style: 'font-size:.85rem;color:#5B6782', text: p.week_todo ? 'lessons to reach Lesson ' + p.week_target + ' by ' + due : 'This week’s target reached' })),
-                        el('div', { style: 'background:#F7F8FB;border-radius:10px;padding:.7rem .8rem' }, el('b', { style: 'display:block;font-size:1.4rem', text: String(p.per_week_needed) }), el('span', { style: 'font-size:.85rem;color:#5B6782', text: 'lessons a week to finish all lessons with two weeks left for your capstone' })),
-                        el('div', { style: 'background:#F7F8FB;border-radius:10px;padding:.7rem .8rem' }, el('b', { style: 'display:block;font-size:1.4rem', text: '31 Dec' }), el('span', { style: 'font-size:.85rem;color:#5B6782', text: 'cohort ends: capstone approved by then to earn your certificate' }))),
+                        el('div', { class: 'dx-mini' }, el('b', { text: p.week_todo ? String(p.week_todo) : '✓' }), el('span', { text: p.week_todo ? 'lessons to reach Lesson ' + p.week_target + ' by ' + due : 'This week’s target reached' })),
+                        el('div', { class: 'dx-mini' }, el('b', { text: String(p.per_week_needed) }), el('span', { text: 'lessons a week to finish all lessons with two weeks left for your capstone' })),
+                        el('div', { class: 'dx-mini' }, el('b', { text: endsOn || 'End date' }), el('span', { text: 'cohort ends: capstone approved by then to earn your certificate' }))),
                     el('div', { style: 'display:flex;flex-wrap:wrap;gap:.5rem' },
                         st.next ? el('a', { class: 'ac-btn ac-btn--primary ac-btn--sm', href: '/academy/lesson/?course=' + course + '&n=' + st.next.n, text: 'Continue with Lesson ' + st.next.n }) : null,
                         el('a', { class: 'ac-btn ac-btn--sm', href: '/academy/capstone/?course=' + course, text: 'Read the capstone brief now' }),
                         el('a', { class: 'ac-btn ac-btn--sm', href: '/academy/tutor/', text: 'Stuck? Book a 1-to-1 with a tutor' })));
-                next.appendChild(box);
+                paceBox.appendChild(box);
             })();
             (async function referral() {
                 var rr = await sb.rpc('my_referral'); if (rr.error || !rr.data) return; var d = rr.data;
                 var wa = 'https://wa.me/?text=' + encodeURIComponent('Cohort 2 of Data Science from Scratch at Open Fraud Labs Academy is open: free, online, 9 January to 9 April 2027 (you need your own laptop or tablet). Apply here: ' + d.link);
                 var copyBtn = el('button', { class: 'ac-btn ac-btn--sm', type: 'button', style: 'background:#fff;color:#0E1A2B', text: 'Copy my link', onclick: function () {
                     try { navigator.clipboard.writeText(d.link).then(function () { copyBtn.textContent = 'Copied ✓'; setTimeout(function () { copyBtn.textContent = 'Copy my link'; }, 2000); }); } catch (e) { window.prompt('Copy your link:', d.link); } } });
-                next.appendChild(el('div', { style: 'margin-top:1rem;border-radius:14px;padding:1.2rem 1.3rem;color:#fff;background:linear-gradient(135deg,#0E1A2B,#1A3DB0 60%,#2453E6)' },
+                document.getElementById('dx-ref').appendChild(el('div', { style: 'margin-top:2.2rem;border-radius:16px;padding:1.3rem 1.4rem;color:#fff;background:linear-gradient(135deg,#0E1A2B,#1A3DB0 60%,#2453E6)' },
                     el('h2', { style: 'color:#fff;margin:0 0 .35rem;font-size:1.15rem', text: '🤝 Invite friends to Cohort 2 and earn XP' }),
                     el('p', { style: 'margin:0 0 .8rem;opacity:.9', text: 'Share your personal link. You earn ' + (d.xp_per_qualified || 50) + ' XP for every person who applies with it, accepts their offer and joins the WhatsApp group. Referral XP counts towards the monthly MVP and the Ambassador programme.' }),
                     el('div', { style: 'background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:.6rem .8rem;font-family:IBM Plex Mono,monospace;font-size:.85rem;word-break:break-all;margin-bottom:.8rem', text: d.link }),
@@ -290,7 +380,7 @@
                                     f.xp ? el('b', { style: 'color:#046C4A;font-size:.85rem', text: '+' + f.xp + ' XP' }) : null))); });
                         return wrap; })()));
             })();
-            otherCourses(document.querySelector('.ac-two').parentNode.appendChild(el('div', { class: 'ac-more-wrap' })), 'More courses');
+            otherCourses(document.getElementById('dx-more'), 'More courses');
             var list = document.getElementById('checklist');
             function item(isDone, text, link) {
                 list.appendChild(el('li', { class: isDone ? 'is-done' : '' }, el('span', { class: 'ac-dot' }), el('span', { text: text }), link || el('span')));
