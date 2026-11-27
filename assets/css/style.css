@@ -2326,3 +2326,40 @@ img {
 .vm-values{display:flex;flex-wrap:wrap;gap:.6rem;list-style:none;padding:0;margin:1.25rem 0 0}
 .vm-values li{font-size:.9rem;font-weight:600;padding:.45rem .9rem;border-radius:999px;background:#fff;border:1px solid #D7DFEA;color:#24364A}
 @media (max-width:760px){.vm-grid{grid-template-columns:1fr}.vm-card__text{font-size:1.1rem}}
+
+/* ---------- Homepage 2026-11: CheckAm chat visual and scam alerts ---------- */
+.ofl-chat { position: relative; z-index: 1; width: min(100%, 400px); margin-inline: auto; border-radius: 28px; overflow: hidden; background: #0B141A; border: 1px solid rgba(148,163,184,.22); box-shadow: 0 30px 80px rgba(2,6,23,.55); }
+.ofl-chat__bar { display: flex; align-items: center; gap: .75rem; padding: .9rem 1.1rem; background: #1F2C34; color: #fff; }
+.ofl-chat__bar img { width: 40px; height: 40px; border-radius: 50%; }
+.ofl-chat__bar strong { display: block; font-size: 1rem; line-height: 1.2; }
+.ofl-chat__bar span { font-size: .78rem; color: #9FB3C1; }
+.ofl-chat__body { display: flex; flex-direction: column; gap: .7rem; padding: 1.1rem; }
+.ofl-bubble { max-width: 88%; padding: .7rem .85rem; border-radius: 14px; font-size: .92rem; line-height: 1.5; color: #E9EDEF; }
+.ofl-bubble--out { align-self: flex-end; background: #005C4B; border-top-right-radius: 4px; }
+.ofl-bubble--out small { display: block; font-size: .72rem; font-style: italic; color: #A7D7CC; margin-bottom: .2rem; }
+.ofl-bubble--in { align-self: flex-start; background: #1F2C34; border-top-left-radius: 4px; }
+.ofl-bubble--in ul { margin: .55rem 0; padding-left: 1.1rem; }
+.ofl-bubble--in li { margin-bottom: .3rem; }
+.ofl-bubble--in p { margin: 0; font-size: .92rem; line-height: 1.5; color: #E9EDEF; }
+.ofl-verdict { display: inline-block; padding: .2rem .65rem; border-radius: 999px; background: #FEE2E2; color: #B42318; font-weight: 700; font-size: .82rem; }
+.ofl-alerts { background: var(--white); }
+.ofl-alert-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin-top: 2.5rem; }
+.ofl-alert { display: flex; flex-direction: column; gap: .65rem; padding: 1.4rem; border-radius: var(--radius-md); background: var(--bg-light); border: 1px solid var(--border-strong); }
+.ofl-alert__meta { display: flex; justify-content: space-between; gap: .75rem; font-size: .82rem; color: var(--secondary-text); }
+.ofl-alert__meta b { color: var(--text); }
+.ofl-alert h3 { font-size: 1.08rem; line-height: 1.4; margin: 0; }
+.ofl-alert h3 a { color: var(--text); text-decoration: none; }
+.ofl-alert h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.ofl-alert p { margin: 0; font-size: .95rem; line-height: 1.6; color: var(--secondary-text); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ofl-alert__tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: auto; }
+.ofl-alert__tags span { font-size: .75rem; font-weight: 600; padding: .2rem .65rem; border-radius: 999px; background: rgba(37,99,235,.1); color: var(--primary-blue); }
+.ofl-alert__tags span.is-ng { background: rgba(16,185,129,.12); color: #047857; }
+.ofl-alert-note { color: var(--secondary-text); }
+.ofl-alert-more { margin-top: 2rem; }
+@media (max-width: 1024px) { .ofl-alert-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .ofl-alert-grid { grid-template-columns: 1fr; } .ofl-chat { width: 100%; } }
+.site-header .nav-links a { white-space: nowrap; }
+@media (max-width: 640px) { .hero .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; } .hero .hero-stat-card { padding: 1rem; } .hero .hero-stat-card__label { font-size: .85rem; line-height: 1.45; } }
+#products .course-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1100px) { #products .course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { #products .course-grid { grid-template-columns: 1fr; } }
