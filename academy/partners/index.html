@@ -55,8 +55,8 @@
         .gb-hero{position:relative;background:var(--ink);color:#DCE3EF;overflow:hidden;padding:4.5rem 0 5rem}
         .gb-hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 70% at 85% 30%,rgba(36,83,230,.35),transparent 70%),radial-gradient(40% 50% at 10% 90%,rgba(245,184,61,.14),transparent 70%)}
         .gb-hero__grid{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3.5rem;align-items:center}
-        .gb-eyebrow{display:inline-flex;align-items:center;gap:.5rem;font-size:.85rem;font-weight:600;color:var(--gold);letter-spacing:.02em;margin:0 0 1.2rem}
-        .gb-eyebrow::before{content:"";width:22px;height:2px;background:var(--gold)}
+        .gb-eyebrow{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.4rem;font-size:1.05rem;font-weight:700;color:#fff;letter-spacing:.01em;margin:0 0 1.4rem;padding:.55rem 1.1rem;border-radius:999px;background:rgba(245,184,61,.12);border:1px solid rgba(245,184,61,.45);animation:gbPulse 2.8s ease-out infinite}.gb-rot{display:inline-block;min-width:8.5ch;color:var(--gold)}#gb-word{display:inline-block;transition:opacity .35s ease,transform .35s ease}#gb-word.out{opacity:0;transform:translateY(-.5em)}#gb-word.pre{opacity:0;transform:translateY(.5em);transition:none}.gb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}@keyframes gbPulse{0%{box-shadow:0 0 0 0 rgba(245,184,61,.45)}70%{box-shadow:0 0 0 12px rgba(245,184,61,0)}100%{box-shadow:0 0 0 0 rgba(245,184,61,0)}}@media(prefers-reduced-motion:reduce){.gb-eyebrow{animation:none}}
+        
         .gb-hero h1{color:#fff;font-size:clamp(2.4rem,4.8vw,3.7rem);line-height:1.04;letter-spacing:-.03em;margin:0 0 1.3rem}
         .gb-hero h1 em{font-style:normal;color:var(--gold)}
         .gb-lead{font-size:1.15rem;line-height:1.65;color:#B9C5D8;max-width:44ch;margin:0 0 2rem}
@@ -118,7 +118,7 @@
         <section class="gb-hero">
             <div class="ac-wrap gb-hero__grid">
                 <div>
-                    <p class="gb-eyebrow">Give back through Open Fraud Labs Academy</p>
+                    <p class="gb-eyebrow"><span>Give back to your</span> <span class="gb-rot" aria-hidden="true"><span id="gb-word">community</span></span><span class="gb-sr">community, old school, church or mosque, hometown and people</span> <span>through Open Fraud Labs Academy</span></p>
                     <h1>Open a door for the <em>next generation</em> of data talent.</h1>
                     <p class="gb-lead">Sponsor young people from your community, your old school, your congregation or your company's neighbourhood to learn data analytics and data science. We train them, support them and show you every result.</p>
                     <div class="lp-hero__actions">
@@ -320,5 +320,6 @@
             });
         })();
     </script>
+<script>(function(){var w=document.getElementById('gb-word');if(!w||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var L=['community','old school','church or mosque','hometown','people'],i=0;setInterval(function(){w.classList.add('out');setTimeout(function(){i=(i+1)%L.length;w.textContent=L[i];w.classList.remove('out');w.classList.add('pre');void w.offsetWidth;w.classList.remove('pre');},350);},2200);})();</script>
 </body>
 </html>
