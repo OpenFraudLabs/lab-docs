@@ -311,7 +311,10 @@ Monthly    0.250</pre></div>
             var soon = r.data.filter(function (c) { return c.status === 'coming_soon'; });
             var keep = Array.prototype.filter.call(ul.children, function (li) { return /Live classes/.test(li.textContent); });
             ul.textContent = '';
-            soon.forEach(function (c) { ul.appendChild(el('li', {}, el('strong', { text: c.title }), el('span', { text: c.description || '' }), el('em', { text: 'In preparation' }))); });
+            var staffView = false;
+            try { var me = await OFL.getUser(); if (me) { var pf = (await OFL.sb.from('profiles').select('is_admin').eq('id', me.id).maybeSingle()).data; staffView = !!(pf && pf.is_admin); } } catch (e) {}
+            soon.forEach(function (c) { ul.appendChild(el('li', {}, el('strong', { text: c.title }), el('span', { text: c.description || '' }), el('em', { text: 'In preparation' }),
+                staffView && c.total_lessons ? el('a', { href: '/academy/courses/?c=' + encodeURIComponent(c.slug), text: ' Staff preview' }) : null)); });
             keep.forEach(function (li) { ul.appendChild(li); });
         })();
         (async function () {
