@@ -853,7 +853,14 @@
                         loadContent();
                     });
                     tb.appendChild(el('tr', { class: isNew ? 'cm-new' : (l.released ? '' : 'is-hidden') }, el('td', { class: 'num', text: isNew ? '+' : String(l.n) }), el('td', {}, title), el('td', {}, rel),
-                        el('td', {}, c.access === 'paid' ? fp : null), el('td', {}, content), el('td', {}, save)));
+                        el('td', {}, c.access === 'paid' ? fp : null), el('td', {}, content), el('td', {}, save,
+                            isNew ? null : el('button', { class: 'ac-btn ac-btn--secondary ac-btn--sm', type: 'button', style: 'margin-left:.4rem', text: l.on_youtube ? 'Change YouTube video' : 'Set YouTube video', onclick: async function () {
+                                var link = window.prompt('Paste the unlisted YouTube link or video ID for lesson ' + l.n + '. Leave empty to remove it. Learners only get it after the access check.', ''); if (link === null) return;
+                                var mins = link.trim() ? window.prompt('How long is the video, in minutes and seconds? For example 9:29', '') : null; if (link.trim() && mins === null) return;
+                                var secs = null; if (mins) { var mm = /^\s*(\d+)\s*[:.]\s*(\d{1,2})\s*$/.exec(mins); secs = mm ? (+mm[1]) * 60 + (+mm[2]) : (parseInt(mins, 10) > 0 ? parseInt(mins, 10) * 60 : null); }
+                                var res = await sb.rpc('content_set_youtube', { p_course: slug, p_n: l.n, p_youtube: link, p_seconds: secs });
+                                if (res.error) return OFL.notice(document.getElementById('lessons-msg'), OFL.friendlyError(res.error), 'error');
+                                OFL.notice(document.getElementById('lessons-msg'), res.data.youtube ? 'YouTube video set for lesson ' + l.n + '.' : 'YouTube video removed from lesson ' + l.n + '.', 'success'); loadContent(); } }))));
                 }
                 c.lessons.forEach(function (l) { row(l, false); }); row({}, true);
             }
