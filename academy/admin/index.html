@@ -409,6 +409,11 @@
                     <div class="ac-table-wrap"><table class="ac-table" id="an-top"></table></div>
                     <p class="ac-muted ac-small">Hours come from time recorded with a lesson page open, so a page left open counts. Treat very high hours with care.</p>
                 </section>
+                <section class="ac-admin__sec" id="partners-sec" data-cap="manage_learners">
+                    <div class="ac-admin__head"><h2>Sponsor enquiries</h2><p class="ac-muted">Organisations that filled in the form on the <a href="/academy/partners/" target="_blank" rel="noopener">Sponsor learners</a> page. You get an email for each new one. Keep the status up to date so you can see where every conversation stands.</p>
+                        <div class="ac-admin__tools"><button class="ac-btn ac-btn--secondary ac-btn--sm" type="button" id="pe-refresh">Refresh</button></div></div>
+                    <div id="pe-list"></div>
+                </section>
                 <section class="ac-admin__sec" id="integ-sec" data-cap="view_people">
                     <div class="ac-admin__head"><h2>Academic integrity</h2><p class="ac-muted">Copy and paste are switched off in quizzes, coding practice and project write-ups. Every blocked attempt is recorded here. A record is a signal to look at, not proof of cheating.</p></div>
                     <div class="ac-table-wrap"><table class="ac-table" id="integ-table"></table></div>
@@ -562,6 +567,7 @@
                     ['Courses and content', '\uD83D\uDCDA', [['courses-sec', 'Courses and lessons'], ['doc-sec', 'Documents']]],
                     ['Hiring and team', '\uD83D\uDC65', [['roles-sec', 'Internship applications'], ['link:/academy/admin/positions/', 'Positions (careers page)', 'manage_applications'], ['staff-sec', 'Staff and roles'], ['link:/academy/admin/pay/', 'Staff pay and leave', 'pay_or_leave'], ['link:/academy/staff/review/', 'Staff checklists', 'manage_checklists'], ['link:/academy/admin/rewards/', 'Rewards', 'manage_rewards'], ['link:/academy/team/', 'Team calendar']]],
                     ['Messages', '\u2709\uFE0F', [['link:/academy/admin/messages/', 'Email learners', 'send_messages'], ['link:/academy/chat/', 'Learner chat']]],
+                    ['Sponsors', '\uD83E\uDD1D', [['partners-sec', 'Sponsor enquiries'], ['link:/academy/partners/', 'Sponsor learners page', 'manage_learners']]],
                     ['Reports and money', '\uD83D\uDCCA', [['analysis-sec', 'Learning analysis'], ['funnel-sec', 'Lesson funnel'], ['who-sec', 'Who is learning'], ['finance-sec', 'Finance']]],
                     ['Products', '\uD83D\uDEE1\uFE0F', [['link:/checkam/admin/', 'CheckAm scam checker', 'manage_roles']]]];
                 var act = document.getElementById('activity-sec'), ovs = document.getElementById('overview-sec');
@@ -1737,6 +1743,36 @@
             if (can('view_stats')) loadDocs();
             if (can('manage_applications') || can('manage_roles')) loadOrg();
             await loadCourses(); loadScholarships(); loadContent(); loadCohorts(); loadRoles(); loadIncomplete();
+            if (can('manage_learners')) (function () {
+                var box = document.getElementById('pe-list'), btn = document.getElementById('pe-refresh');
+                var ST = [['new', 'New'], ['contacted', 'Contacted'], ['in_discussion', 'In discussion'], ['won', 'Agreed'], ['closed', 'Closed']];
+                async function load() {
+                    btn.disabled = true; var r = await sb.rpc('admin_partner_enquiries'); btn.disabled = false;
+                    box.textContent = '';
+                    if (r.error) return box.appendChild(el('p', { class: 'ac-muted', text: OFL.friendlyError(r.error) }));
+                    var rows = r.data || [];
+                    if (!rows.length) return box.appendChild(el('p', { class: 'ac-muted', text: 'No enquiries yet. Share the Sponsor learners page with organisations you approach.' }));
+                    rows.forEach(function (x) {
+                        var sel = el('select', { 'aria-label': 'Status for ' + x.org_name });
+                        ST.forEach(function (o) { var op = el('option', { value: o[0], text: o[1] }); if (o[0] === x.status) op.selected = true; sel.appendChild(op); });
+                        var notes = el('textarea', { rows: '2', placeholder: 'Your notes (only staff see these)', 'aria-label': 'Notes for ' + x.org_name, style: 'width:100%;font:inherit;padding:.5rem .6rem;border:1px solid var(--line-2);border-radius:8px' }); notes.value = x.notes || '';
+                        var save = el('button', { class: 'ac-btn ac-btn--primary ac-btn--sm', type: 'button', text: 'Save' });
+                        save.addEventListener('click', async function () {
+                            save.disabled = true; var u = await sb.rpc('partner_enquiry_update', { p_id: x.id, p_status: sel.value, p_notes: notes.value }); save.disabled = false;
+                            OFL.notice(msg, u.error ? OFL.friendlyError(u.error) : 'Saved ' + x.org_name + '.', u.error ? 'error' : 'success');
+                        });
+                        var facts = [x.org_type, x.country, x.learners ? x.learners + ' learners' : null, x.programme].filter(Boolean).join(' \u00b7 ');
+                        box.appendChild(el('div', { style: 'border:1px solid var(--line);border-radius:12px;padding:1rem;margin-bottom:.8rem;background:var(--surface)' },
+                            el('div', { class: 'ofl-actions', style: 'justify-content:space-between;align-items:flex-start' },
+                                el('div', {}, el('b', { text: x.org_name }), el('div', { class: 'ac-muted ac-small', text: facts }),
+                                    el('div', { class: 'ac-small', style: 'margin-top:.3rem' }, el('span', { text: x.contact_name + (x.role_title ? ', ' + x.role_title : '') + ' \u00b7 ' }), el('a', { href: 'mailto:' + x.email + '?cc=openfraudlabs.academy@gmail.com', text: x.email }), el('span', { text: x.phone ? ' \u00b7 ' + x.phone : '' }))),
+                                el('span', { class: 'ac-muted ac-small', text: dt(x.created_at) })),
+                            x.message ? el('p', { style: 'margin:.6rem 0;white-space:pre-wrap', text: x.message }) : null,
+                            el('div', { class: 'ofl-actions', style: 'margin-top:.6rem;align-items:flex-start' }, sel, el('div', { style: 'flex:1;min-width:200px' }, notes), save)));
+                    });
+                }
+                btn.addEventListener('click', load); load();
+            })();
             if (can('view_people')) (function () {
                 var sel = document.getElementById('an-period'), btn = document.getElementById('an-refresh');
                 function pct(a, b) { return b ? Math.round(a / b * 100) + '% (' + a + ' of ' + b + ')' : 'No data yet'; }
