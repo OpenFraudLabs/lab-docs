@@ -124,6 +124,8 @@
             font('bold', 10.2); doc.text(org.signatory_name || 'Ayodele Odugbile', x, y + 2); font('normal', 9, MUTED); doc.text((org.signatory_title || 'Founder') + ', ' + legal(org), x, y + 6.6);
             if (withDate) doc.text('Date: ' + date, x, y + 11); y += withDate ? 14 : 10;
         }
+        function internSig(x) { if (!d.intern_sig) return; var r = d.intern_ratio || 0.3, w = 58, h = w * r; if (h > 12) { h = 12; w = h / r; } doc.addImage(d.intern_sig, 'PNG', x + 1, y - h - 0.6, w, h); }
+        function internDate(x) { if (!d.intern_sig) return; font('normal', 10.2); doc.text(d.intern_date || fmtDate(), x + 1, y - 1.6); }
         function line(x, w, label) { doc.setDrawColor.apply(doc, INK); doc.setLineWidth(0.3); doc.line(x, y, x + w, y); font('normal', 8.2, MUTED); doc.text(label, x, y + 4); }
 
         // Offer letter
@@ -132,7 +134,8 @@
         need(40); write('Yours sincerely,'); gap(1); company(L, false);
         need(46); gap(5); doc.setDrawColor.apply(doc, LINE); doc.setLineWidth(0.3); doc.line(L, y, R, y); gap(7);
         write('Acceptance', { bold: true, size: 11 }); gap(1.2); write('I, ' + (d.name || '______________________') + ', accept this offer and its conditions.'); gap(13);
-        line(L, 70, 'Signature'); line(L + 92, 50, 'Date'); gap(8);
+        internSig(L); internDate(L + 92); line(L, 70, 'Signature'); line(L + 92, 50, 'Date'); gap(8);
+        if (d.intern_sig) { gap(1); write('Signed electronically by ' + (d.name || 'the candidate') + ' on the Open Fraud Labs candidate portal.', { size: 7.8, col: MUTED, lh: 4 }); }
 
         // Internship agreement
         if (d.agreement) {
@@ -141,7 +144,8 @@
             need(64); gap(4);
             var y0 = y; font('bold', 10.2); doc.text('Signed for the Company', L, y); doc.text('Signed by the Intern', L + 92, y); y += 6;
             var ys = y; company(L, true); var yEnd = y;
-            y = ys + 16; line(L + 92, 70, 'Signature'); y += 10; font('bold', 10.2); doc.text(d.name || '', L + 92, y + 1); y += 12; line(L + 92, 50, 'Date');
+            y = ys + 16; internSig(L + 92); line(L + 92, 70, 'Signature'); y += 10; font('bold', 10.2); doc.text(d.name || '', L + 92, y + 1); y += 12; internDate(L + 92); line(L + 92, 50, 'Date');
+            if (d.intern_sig) { font('normal', 7.8, MUTED); doc.text('Signed electronically on the candidate portal.', L + 92, y + 9); y += 4; }
             y = Math.max(yEnd, y + 8, y0);
         }
         var n = doc.getNumberOfPages();
@@ -153,5 +157,29 @@
     }
     function fileName(d) { return 'Open Fraud Labs offer and agreement - ' + String(d.name || 'candidate').replace(/[^\wÀ-ɏḀ-ỿ .-]+/g, '').trim() + '.pdf'; }
 
-    window.OFLDoc = { html: html, pdf: pdf, fileName: fileName };
+    // ---------- Signature pad: draw with a finger, pen or mouse
+    function pad(box) {
+        var c = document.createElement('canvas'); c.className = 'sig-pad'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Draw your signature here'); box.appendChild(c);
+        var x = c.getContext('2d'), drawing = false, dirty = false, last = null, dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+        function size() { var w = c.clientWidth || 300, h = c.clientHeight || 150; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = '#10214D'; x.lineWidth = 2.4; dirty = false; }
+        function pt(e) { var r = c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+        c.addEventListener('pointerdown', function (e) { e.preventDefault(); drawing = true; last = pt(e); try { c.setPointerCapture(e.pointerId); } catch (err) {} x.beginPath(); x.arc(last.x, last.y, 1.2, 0, Math.PI * 2); x.fillStyle = '#10214D'; x.fill(); dirty = true; });
+        c.addEventListener('pointermove', function (e) { if (!drawing) return; e.preventDefault(); var p = pt(e); x.beginPath(); x.moveTo(last.x, last.y); x.lineTo(p.x, p.y); x.stroke(); last = p; });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { c.addEventListener(n, function () { drawing = false; }); });
+        size();
+        return {
+            isEmpty: function () { return !dirty; },
+            clear: function () { size(); },
+            data: function () {
+                var px = x.getImageData(0, 0, c.width, c.height).data, x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+                for (var yy = 0; yy < c.height; yy++) for (var xx = 0; xx < c.width; xx++) if (px[(yy * c.width + xx) * 4 + 3] > 8) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
+                if (x1 < 0) return null;
+                var m = Math.round(4 * dpr); x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m); x1 = Math.min(c.width - 1, x1 + m); y1 = Math.min(c.height - 1, y1 + m);
+                var o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext('2d').drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+                return { png: o.toDataURL('image/png'), ratio: o.height / o.width, small: o.width < 40 * dpr };
+            }
+        };
+    }
+
+    window.OFLDoc = { html: html, pdf: pdf, fileName: fileName, pad: pad, today: function () { return fmtDate(); } };
 })();

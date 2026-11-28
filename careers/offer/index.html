@@ -66,7 +66,7 @@
         .of-step.is-done .of-step__n{background:var(--green);color:#fff}
         .of-step h3{margin:.1rem 0 .25rem;font-size:1.05rem}
         .of-step p{margin:0 0 .6rem;color:var(--ink-2)}
-        .of-step input[type=file]{max-width:100%;font:inherit}.of-decline{margin-top:.4rem;font-size:.93rem;color:var(--ink-2)}.of-decline summary{cursor:pointer;padding:.4rem 0}.of-decline textarea{width:100%;box-sizing:border-box;font:inherit;padding:.5rem .6rem;border:1.5px solid var(--line-2);border-radius:9px;margin-bottom:.6rem}
+        .of-step input[type=file]{max-width:100%;font:inherit}.sig-box{position:relative;border:2px dashed var(--line-2);border-radius:12px;background:#fff;margin:.2rem 0 .6rem;max-width:520px}.sig-pad{display:block;width:100%;height:170px;touch-action:none;cursor:crosshair;border-radius:10px}.sig-hint{position:absolute;left:14px;bottom:8px;font-size:.78rem;color:var(--ink-3);pointer-events:none;border-top:1px solid var(--line-2);padding-top:2px;right:14px}.sig-agree{display:flex;gap:.55rem;align-items:flex-start;margin:.7rem 0;font-size:.93rem;color:var(--ink-2);max-width:620px}.sig-agree input{margin-top:.25rem;flex:none;width:18px;height:18px}.of-decline{margin-top:.4rem;font-size:.93rem;color:var(--ink-2)}.of-decline summary{cursor:pointer;padding:.4rem 0}.of-decline textarea{width:100%;box-sizing:border-box;font:inherit;padding:.5rem .6rem;border:1.5px solid var(--line-2);border-radius:9px;margin-bottom:.6rem}
         .of-step .ofl-actions{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
         @media(max-width:640px){.lh-page{padding:1.4rem 1.15rem 3.6rem}.lh-head{flex-direction:column;gap:.8rem}.lh-org{text-align:left}.lh-two{grid-template-columns:1fr}.lh-foot{left:1.15rem;right:1.15rem}}
         @media print{.ac-header,.ac-footer,.of-steps,.of-actions,#sp-wrap,#msg,.sbar{display:none!important}.lh-page{box-shadow:none;border:0;border-radius:0;page-break-after:always;padding:0 0 2.5rem}.of-wrap{padding:0;max-width:none}}
@@ -172,7 +172,7 @@
     <script src="/assets/js/vendor/supabase-2.117.2.js"></script>
     <script src="/assets/js/learn.js?v=20261016b"></script>
     <script src="/assets/js/academy.js?v=20261016b"></script>
-    <script src="/assets/js/offerdoc.js?v=20261128"></script>
+    <script src="/assets/js/offerdoc.js?v=20261128b"></script>
     <script>
         (async function () {
             var sb = OFL.sb, el = OFL.el, msg = document.getElementById('msg'), slug = OFL.qs('r');
@@ -201,38 +201,68 @@
                 var steps = document.getElementById('of-steps'); steps.hidden = false; steps.textContent = '';
                 document.getElementById('of-actions').textContent = '';
                 var uploaded = !!m.offer_signed_path, open = m.status === 'offered', late = open && m.offer_deadline && new Date(m.offer_deadline) < new Date();
-                var s1 = step(1, uploaded, 'Download your offer letter and agreement');
-                s1._b.append(el('p', { text: 'Both documents are in one PDF on Open Fraud Labs letterhead, already signed by the founder.' }),
-                    el('div', { class: 'ofl-actions' }, el('button', { class: 'ac-btn ac-btn--' + (uploaded ? 'secondary' : 'primary'), type: 'button', text: 'Download PDF', onclick: function () { downloadPdf(this); } })));
-                var s2 = step(2, uploaded, 'Sign both documents');
-                s2._b.append(el('p', { text: 'Sign and date the Acceptance at the end of the offer letter, and sign and date the last page of the agreement. Print and sign by hand, or sign the PDF on your phone or computer.' }));
-                var s3 = step(3, uploaded, uploaded ? 'Signed copy received' : 'Upload your signed copy');
+                var s1 = step(1, uploaded, 'Read your offer letter and agreement');
+                s1._b.append(el('p', { text: 'Both documents are shown above on Open Fraud Labs letterhead, already signed by the founder. You can also download them as one PDF.' }),
+                    el('div', { class: 'ofl-actions' }, el('button', { class: 'ac-btn ac-btn--secondary', type: 'button', text: uploaded ? 'Download unsigned PDF' : 'Download PDF', onclick: function () { downloadPdf(this); } })));
+                var canSign = (open && !late) || (m.status === 'accepted' && m.profile_status !== 'approved');
+                async function saveSigned(blobOrFile, type, btn, label) {
+                    var ext = type === 'application/pdf' ? 'pdf' : type === 'image/png' ? 'png' : 'jpg', path = user.id + '/offer-signed-' + slug + '.' + ext;
+                    var r1 = await sb.storage.from('role-proofs').upload(path, blobOrFile, { upsert: true, contentType: type });
+                    if (r1.error) { btn.disabled = false; btn.textContent = label; OFL.notice(msg, 'The upload did not go through. Check your connection and try again.', 'error'); return null; }
+                    var r2 = await sb.rpc('role_offer_upload', { p_slug: slug, p_path: path });
+                    btn.disabled = false; btn.textContent = label;
+                    if (r2.error) { OFL.notice(msg, OFL.friendlyError(r2.error), 'error'); return null; }
+                    return r2.data;
+                }
+                var s2 = step(2, uploaded, uploaded ? 'Signed copy received' : 'Sign here, on this page');
                 if (uploaded) {
-                    s3._b.append(el('p', { text: 'Uploaded on ' + fmt(m.offer_uploaded_at) + ' (Lagos time). Thank you.' }));
-                    s3._b.append(el('div', { class: 'ofl-actions' }, el('button', { class: 'ac-btn ac-btn--secondary ac-btn--sm', type: 'button', text: 'View my signed copy', onclick: async function () {
+                    s2._b.append(el('p', { text: 'Received on ' + fmt(m.offer_uploaded_at) + ' (Lagos time). Thank you.' }));
+                    s2._b.append(el('div', { class: 'ofl-actions' }, el('button', { class: 'ac-btn ac-btn--primary ac-btn--sm', type: 'button', text: 'View my signed copy', onclick: async function () {
                         var u = await sb.storage.from('role-proofs').createSignedUrl(m.offer_signed_path, 300); if (u.error || !u.data) return OFL.notice(msg, 'The file could not be opened. Please try again.', 'error'); window.open(u.data.signedUrl, '_blank', 'noopener'); } })));
                 }
-                if (late) s3._b.append(el('p', { text: 'This offer passed its deadline on ' + fmt(m.offer_deadline) + '. Please email careers@openfraudlabs.com.' }));
-                else if (open || (m.status === 'accepted' && m.profile_status !== 'approved')) {
+                if (late) s2._b.append(el('p', { text: 'This offer passed its deadline on ' + fmt(m.offer_deadline) + '. Please email careers@openfraudlabs.com.' }));
+                else if (canSign && !uploaded) {
+                    s2._b.append(el('p', { text: 'No printing needed. Draw your signature in the box with your finger or mouse. It is placed on the offer letter and the agreement with today’s date, saved to your portal, and a signed PDF downloads for your records.' + (m.offer_deadline ? ' Please sign by ' + fmt(m.offer_deadline) + ' (Lagos time).' : '') }));
+                    var padBox = el('div', { class: 'sig-box' }), sp = OFLDoc.pad(padBox);
+                    padBox.appendChild(el('span', { class: 'sig-hint', text: 'Sign here' }));
+                    var agree = el('input', { type: 'checkbox' });
+                    var signBtn = el('button', { class: 'ac-btn ac-btn--primary', type: 'button', text: 'Sign and submit' });
+                    signBtn.addEventListener('click', async function () {
+                        var sg = sp.isEmpty() ? null : sp.data();
+                        if (!sg || sg.small) return OFL.notice(msg, 'Draw your signature in the box first.', 'error');
+                        if (!agree.checked) { agree.focus(); return OFL.notice(msg, 'Tick the box to confirm you have read and accept both documents.', 'error'); }
+                        signBtn.disabled = true; signBtn.textContent = 'Signing…';
+                        var doc, d = docData(m);
+                        try { d.intern_sig = sg.png; d.intern_ratio = sg.ratio; d.intern_date = OFLDoc.today(); doc = await OFLDoc.pdf(d); }
+                        catch (e) { signBtn.disabled = false; signBtn.textContent = 'Sign and submit'; return OFL.notice(msg, 'The signed PDF could not be made. Please try again, or use the upload option below.', 'error'); }
+                        var res = await saveSigned(doc.output('blob'), 'application/pdf', signBtn, 'Sign and submit'); if (!res) return;
+                        try { doc.save('SIGNED ' + OFLDoc.fileName(d)); } catch (e) {}
+                        OFL.notice(msg, 'Thank you. Your signed offer letter and agreement are saved, and a copy has downloaded. Now complete your staff profile below.', 'success'); drawDocs(res);
+                        document.getElementById('sp-wrap').scrollIntoView({ behavior: 'smooth' });
+                    });
+                    s2._b.append(padBox, el('div', { class: 'ofl-actions' }, el('button', { class: 'ac-btn ac-btn--secondary ac-btn--sm', type: 'button', text: 'Clear and redraw', onclick: function () { sp.clear(); } })),
+                        el('label', { class: 'sig-agree' }, agree, el('span', { text: ' I, ' + (m.full_name || 'the candidate') + ', have read the offer letter and the internship agreement and I accept them. I agree to sign them electronically.' })),
+                        el('div', { class: 'ofl-actions' }, signBtn));
+                }
+                var s3 = step(3, uploaded, uploaded ? 'Your copy' : 'Prefer to sign on paper?');
+                if (uploaded) s3._b.append(el('p', { text: 'Open your signed copy above to save or share it.' }));
+                if (canSign) {
                     var file = el('input', { type: 'file', accept: 'application/pdf,image/jpeg,image/png', 'aria-label': 'Signed offer letter and agreement' });
-                    var up = el('button', { class: 'ac-btn ac-btn--primary', type: 'button', text: uploaded ? 'Replace signed copy' : 'Upload signed copy' });
+                    var upLabel = uploaded ? 'Replace signed copy' : 'Upload signed copy';
+                    var up = el('button', { class: 'ac-btn ac-btn--secondary', type: 'button', text: upLabel });
                     up.addEventListener('click', async function () {
                         var f = file.files && file.files[0];
                         if (!f) { file.focus(); return OFL.notice(msg, 'Choose your signed file first.', 'error'); }
                         if (['application/pdf', 'image/jpeg', 'image/png'].indexOf(f.type) < 0) return OFL.notice(msg, 'Upload a PDF, JPG or PNG file.', 'error');
                         if (f.size > 8 * 1024 * 1024) return OFL.notice(msg, 'That file is over 8 MB. Please upload a smaller one.', 'error');
                         up.disabled = true; up.textContent = 'Uploading…';
-                        var ext = f.type === 'application/pdf' ? 'pdf' : f.type === 'image/png' ? 'png' : 'jpg', path = user.id + '/offer-signed-' + slug + '.' + ext;
-                        var r1 = await sb.storage.from('role-proofs').upload(path, f, { upsert: true, contentType: f.type });
-                        if (r1.error) { up.disabled = false; up.textContent = 'Upload signed copy'; return OFL.notice(msg, 'The upload did not go through. Check your connection and try again.', 'error'); }
-                        var r2 = await sb.rpc('role_offer_upload', { p_slug: slug, p_path: path });
-                        up.disabled = false; up.textContent = 'Upload signed copy';
-                        if (r2.error) return OFL.notice(msg, OFL.friendlyError(r2.error), 'error');
-                        OFL.notice(msg, 'Thank you. Your signed copy is saved. Now complete your staff profile below.', 'success'); drawDocs(r2.data);
+                        var res = await saveSigned(f, f.type, up, upLabel); if (!res) return;
+                        OFL.notice(msg, 'Thank you. Your signed copy is saved. Now complete your staff profile below.', 'success'); drawDocs(res);
                         document.getElementById('sp-wrap').scrollIntoView({ behavior: 'smooth' });
                     });
-                    if (!uploaded && m.offer_deadline) s3._b.append(el('p', { text: 'Upload it by ' + fmt(m.offer_deadline) + ' (Lagos time). PDF, JPG or PNG, up to 8 MB. If you signed on paper, a clear photo or scan of the signed pages is fine.' }));
-                    s3._b.append(el('div', { class: 'ofl-actions' }, file, up));
+                    var alt = el('details', { class: 'of-decline' }, el('summary', { text: uploaded ? 'Replace it with a different signed copy' : 'Upload a signed copy instead' }));
+                    alt.append(el('p', { text: 'Download the PDF, print and sign both documents, then upload a scan or clear photo. PDF, JPG or PNG, up to 8 MB.' }), el('div', { class: 'ofl-actions' }, file, up));
+                    s3._b.append(alt);
                 }
                 steps.append(s1, s2, s3);
                 if (m.status === 'withdrawn') { steps.textContent = ''; steps.appendChild(el('div', { class: 'of-step' }, el('span', { class: 'of-step__n', text: '\u2013' }), el('div', {}, el('h3', { text: 'You declined this offer' }), el('p', { text: 'We have recorded your decision. If this was a mistake, email careers@openfraudlabs.com.' })))); }
