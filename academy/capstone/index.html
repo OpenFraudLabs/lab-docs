@@ -84,7 +84,7 @@
                 <form id="cap-form" class="ofl-card card ofl-form" hidden>
                     <h2>Submit your project</h2>
                     <label>GitHub repository link <input name="repo_url" type="url" required placeholder="https://github.com/you/your-project"></label>
-                    <label>Write-up <small>(your question and what you found)</small>
+                    <label>Write-up <small>(your question and what you found. Type it here: copy and paste are switched off and attempts are recorded)</small>
                         <textarea name="writeup" rows="7" required minlength="50" maxlength="5000"></textarea></label>
                     <div class="ofl-sign">
                         <p class="ofl-sign__title">Declaration of own work</p>
@@ -128,6 +128,8 @@
     <script src="/assets/js/vendor/supabase-2.117.2.js"></script>
     <script src="/assets/js/learn.js?v=20261016b"></script>
     <script src="/assets/js/academy.js?v=20261016b"></script>
+    <script src="/assets/js/integrity.js?v=20261128"></script>
+    <script>OFLGuard.protect('#cap-form textarea[name="writeup"]', 'project'); OFLGuard.protect('#cap-form input[name="signature"]', 'project');</script>
     <script>
         (async function () {
             var sb = OFL.sb, el = OFL.el, msg = document.getElementById('msg');

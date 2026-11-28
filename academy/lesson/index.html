@@ -182,7 +182,7 @@
                     <div id="notes-end" aria-hidden="true"></div>
                     <div class="ac-gate"><p id="read-hint">Read to the end of the notes to continue.</p><button class="ac-btn ac-btn--primary" type="button" id="read-done" disabled>I've read the notes</button></div>
                 </div>
-                <div class="ac-panel" data-panel="lab" hidden><div id="colab"></div><div id="lab"></div></div>
+                <div class="ac-panel" data-panel="lab" hidden><div id="colab"></div><p class="ac-muted ac-small" style="margin:.2rem 0 .6rem">Type your own code. Copy and paste are switched off in practice and quizzes, and attempts are recorded.</p><div id="lab"></div></div>
                 <div class="ac-panel" data-panel="quiz" hidden>
                     <div id="quiz-wait"></div>
                     <form id="quiz" hidden></form>
@@ -225,6 +225,8 @@
     <script src="/assets/js/academy.js?v=20261016b"></script>
     <script src="/assets/js/vendor/marked-18.0.14.js"></script>
     <script src="/assets/js/codelab.js?v=20261016b"></script>
+    <script src="/assets/js/integrity.js?v=20261128"></script>
+    <script>OFLGuard.protect('[data-panel="quiz"]', 'quiz'); OFLGuard.protect('#lab', 'code');</script>
     <script>
         (async function () {
             var sb = OFL.sb, el = OFL.el, A = ACADEMY;

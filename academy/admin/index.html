@@ -395,6 +395,11 @@
                         </ul>
                     </details>
                 </section>
+                <section class="ac-admin__sec" id="integ-sec" data-cap="view_people">
+                    <div class="ac-admin__head"><h2>Academic integrity</h2><p class="ac-muted">Copy and paste are switched off in quizzes, coding practice and project write-ups. Every blocked attempt is recorded here. A record is a signal to look at, not proof of cheating.</p></div>
+                    <div class="ac-table-wrap"><table class="ac-table" id="integ-table"></table></div>
+                    <details style="margin-top:1rem"><summary>Latest 100 blocked attempts</summary><div class="ac-table-wrap"><table class="ac-table" id="integ-recent"></table></div></details>
+                </section>
                 <section class="ac-admin__sec" id="reviews-sec" data-cap="review">
                     <div class="ac-admin__head"><h2>Project and capstone reviews</h2><p class="ac-muted">Peer review grades these automatically; approve or request changes here to step in at any time.</p></div>
                     <div class="ofl-tabs" id="filters">
@@ -539,7 +544,7 @@
                 var GROUPS = [
                     ['Home', '\uD83C\uDFE0', [['overview-sec', 'Overview']]],
                     ['Admissions', '\uD83D\uDCE5', [['link:/academy/admin/invites/', 'Cohort 2 invitations and applications', 'manage_invites'], ['link:/academy/admin/referrals/', 'Cohort 2 referrals', 'manage_invites'], ['app-sec', 'Founding Cohort applications'], ['inc-sec', 'Signed up, not applied']]],
-                    ['Learners', '\uD83C\uDF93', [['learners-sec', 'All learners'], ['prog-sec', 'Cohort progress'], ['reviews-sec', 'Project reviews'], ['link:/academy/admin/meetings/', '1-to-1 meetings', 'manage_tutoring'], ['sch-sec', 'Scholarships']]],
+                    ['Learners', '\uD83C\uDF93', [['learners-sec', 'All learners'], ['prog-sec', 'Cohort progress'], ['reviews-sec', 'Project reviews'], ['integ-sec', 'Academic integrity'], ['link:/academy/admin/meetings/', '1-to-1 meetings', 'manage_tutoring'], ['sch-sec', 'Scholarships']]],
                     ['Courses and content', '\uD83D\uDCDA', [['courses-sec', 'Courses and lessons'], ['doc-sec', 'Documents']]],
                     ['Hiring and team', '\uD83D\uDC65', [['roles-sec', 'Internship applications'], ['link:/academy/admin/positions/', 'Positions (careers page)', 'manage_applications'], ['staff-sec', 'Staff and roles'], ['link:/academy/admin/pay/', 'Staff pay and leave', 'pay_or_leave'], ['link:/academy/staff/review/', 'Staff checklists', 'manage_checklists'], ['link:/academy/admin/rewards/', 'Rewards', 'manage_rewards'], ['link:/academy/team/', 'Team calendar']]],
                     ['Messages', '\u2709\uFE0F', [['link:/academy/admin/messages/', 'Email learners', 'send_messages'], ['link:/academy/chat/', 'Learner chat']]],
@@ -1711,6 +1716,17 @@
             if (can('view_stats')) loadDocs();
             if (can('manage_applications') || can('manage_roles')) loadOrg();
             await loadCourses(); loadScholarships(); loadContent(); loadCohorts(); loadRoles(); loadIncomplete();
+            if (can('view_people')) (async function integrity() {
+                var r = await sb.rpc('admin_integrity'); if (r.error || !r.data) return;
+                var t = document.getElementById('integ-table'), t2 = document.getElementById('integ-recent'); t.textContent = ''; t2.textContent = '';
+                var hr = el('tr'); ['Learner', 'Blocked attempts', 'Pastes', 'Copies', 'In quizzes', 'In coding', 'In projects', 'Latest'].forEach(function (h) { hr.appendChild(el('th', { text: h })); });
+                t.appendChild(el('thead', {}, hr)); var tb = el('tbody'); t.appendChild(tb);
+                if (!(r.data.learners || []).length) tb.appendChild(el('tr', {}, el('td', { colspan: '8', class: 'ac-muted', text: 'No blocked attempts recorded yet.' })));
+                (r.data.learners || []).forEach(function (x) { tb.appendChild(el('tr', {}, el('td', {}, el('div', { text: x.name || '(no name)' }), el('small', { class: 'ac-muted', text: x.email })), el('td', { text: String(x.total) }), el('td', { text: String(x.pastes) }), el('td', { text: String(x.copies) }), el('td', { text: String(x.quiz) }), el('td', { text: String(x.code) }), el('td', { text: String(x.project) }), el('td', { text: dt(x.last_at) }))); });
+                var h2 = el('tr'); ['When', 'Who', 'Where', 'What', 'Lesson'].forEach(function (h) { h2.appendChild(el('th', { text: h })); });
+                t2.appendChild(el('thead', {}, h2)); var tb2 = el('tbody'); t2.appendChild(tb2);
+                (r.data.recent || []).forEach(function (x) { tb2.appendChild(el('tr', {}, el('td', { text: dt(x.created_at) }), el('td', { text: x.who }), el('td', { text: { quiz: 'Quiz', code: 'Coding practice', project: 'Project' }[x.area] || x.area }), el('td', { text: { paste: 'Tried to paste', drop: 'Tried to drag text in', copy: 'Tried to copy', cut: 'Tried to cut' }[x.kind] || x.kind }), el('td', { text: x.lesson_n ? 'Lesson ' + x.lesson_n : '-' }))); });
+            })();
             var staffRoles = {};
             async function loadSuspended() {
                 var box = document.getElementById('susp-box'); if (!box || !can('manage_learners')) return;
