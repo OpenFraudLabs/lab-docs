@@ -182,7 +182,7 @@
                     <div id="notes-end" aria-hidden="true"></div>
                     <div class="ac-gate"><p id="read-hint">Read to the end of the notes to continue.</p><button class="ac-btn ac-btn--primary" type="button" id="read-done" disabled>I've read the notes</button></div>
                 </div>
-                <div class="ac-panel" data-panel="lab" hidden><div id="colab"></div><p class="ac-muted ac-small" style="margin:.2rem 0 .6rem">Type your own code. Copy and paste are switched off in practice and quizzes, and attempts are recorded.</p><div id="lab"></div></div>
+                <div class="ac-panel" data-panel="lab" hidden><div id="colab"></div><div id="lab"></div></div>
                 <div class="ac-panel" data-panel="quiz" hidden>
                     <div id="quiz-wait"></div>
                     <form id="quiz" hidden></form>
@@ -395,6 +395,11 @@
                 paintMeter();
             });
             video.addEventListener('seeking', function () { if (!done && video.currentTime > maxSeen + 0.75) video.currentTime = maxSeen; });
+            // The video only plays while this page is open and in front.
+            function awayPause() { if (!video.paused) { video.pause(); OFL.toast('Video paused because you left this page. Press play to continue.', 'info'); } }
+            document.addEventListener('visibilitychange', function () { if (document.hidden) awayPause(); });
+            window.addEventListener('blur', awayPause);
+            window.addEventListener('pagehide', awayPause);
             var started = !!act.video_started_at;
             video.addEventListener('play', async function () {
                 if (started || done) return;
