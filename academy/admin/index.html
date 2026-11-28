@@ -333,6 +333,11 @@
                 <dialog class="ac-dialog ac-dialog--wide" id="lessons-dlg" aria-labelledby="lessons-title">
                     <div class="ac-dialog__head"><h2 id="lessons-title">Lessons</h2><button class="ac-btn ac-btn--ghost ac-btn--sm" type="button" data-close aria-label="Close">Close</button></div>
                     <div id="lessons-msg"></div>
+                    <div class="org-card" id="lesson-import-card" style="margin-top:1rem">
+                        <h3>Import a finished lesson</h3>
+                        <p class="ac-muted ac-small">Choose a lesson file (.json) made with the Academy production tools. It creates or updates the lesson with its study notes, transcript, practice, quiz and YouTube video in one step. Learners only see it if the lesson is released and the course is live.</p>
+                        <div class="ofl-actions"><input type="file" id="lesson-import" accept="application/json,.json" aria-label="Lesson file"><button class="ac-btn ac-btn--primary ac-btn--sm" type="button" id="lesson-import-btn">Import lesson</button></div>
+                    </div>
                     <p class="ac-muted ac-small">Rename lessons, add new ones, and release or hide them. A hidden lesson stays in the outline as &ldquo;Coming soon&rdquo; and can't be opened. Notes, quiz and video for each lesson are uploaded with the content import tool.</p>
                     <div class="ac-table-wrap"><table class="ac-table cm-lessons" id="lessons-table"></table></div>
                 </dialog>
@@ -1773,6 +1778,20 @@
                 var h2 = el('tr'); ['When', 'Who', 'Where', 'What', 'Lesson'].forEach(function (h) { h2.appendChild(el('th', { text: h })); });
                 t2.appendChild(el('thead', {}, h2)); var tb2 = el('tbody'); t2.appendChild(tb2);
                 (r.data.recent || []).forEach(function (x) { tb2.appendChild(el('tr', {}, el('td', { text: dt(x.created_at) }), el('td', { text: x.who }), el('td', { text: { quiz: 'Quiz', code: 'Coding practice', project: 'Project' }[x.area] || x.area }), el('td', { text: { paste: 'Tried to paste', drop: 'Tried to drag text in', copy: 'Tried to copy', cut: 'Tried to cut' }[x.kind] || x.kind }), el('td', { text: x.lesson_n ? 'Lesson ' + x.lesson_n : '-' }))); });
+            })();
+            (function () {
+                var inp = document.getElementById('lesson-import'), btn = document.getElementById('lesson-import-btn'); if (!inp || !btn) return;
+                btn.addEventListener('click', async function () {
+                    var box = document.getElementById('lessons-msg'), f = inp.files && inp.files[0];
+                    if (!f) { inp.focus(); return OFL.notice(box, 'Choose a lesson file first.', 'error'); }
+                    var data; try { data = JSON.parse(await f.text()); } catch (e) { return OFL.notice(box, 'That file is not a valid lesson file.', 'error'); }
+                    if (!window.confirm('Import "' + (data.title || '?') + '" as lesson ' + data.lesson + ' of ' + data.course + '? This replaces that lesson\u2019s notes, practice and quiz if it already exists.')) return;
+                    btn.disabled = true; var res = await sb.rpc('content_import_lesson', { p: data }); btn.disabled = false;
+                    if (res.error) return OFL.notice(box, OFL.friendlyError(res.error), 'error');
+                    var d = res.data; inp.value = '';
+                    OFL.notice(box, 'Imported lesson ' + d.lesson + ': ' + d.title + ' (' + d.slides + ' slides of notes, ' + d.exercises + ' exercises, ' + d.quiz + ' quiz questions' + (d.youtube ? ', YouTube video set' : ', no video yet') + ').', 'success');
+                    if (typeof loadContent === 'function') loadContent();
+                });
             })();
             var staffRoles = {};
             async function loadSuspended() {
