@@ -31,6 +31,46 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/academy.css?v=20261016b">
+    <style>
+        /* Letterhead documents */
+        .lh-docs{display:grid;gap:1.5rem}
+        .lh-page{position:relative;background:#fff;color:#0E1A2B;border:1px solid var(--line);border-radius:6px;box-shadow:0 14px 40px rgba(14,26,43,.10);padding:2.4rem 2.8rem 3.6rem;font-size:.97rem;line-height:1.62;overflow:hidden}
+        .lh-head{display:flex;justify-content:space-between;gap:1.5rem;align-items:flex-start}
+        .lh-brand{display:flex;gap:.8rem;align-items:center}
+        .lh-brand img{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:50% 46%}
+        .lh-brand b{display:block;font-size:1.3rem;letter-spacing:-.01em;line-height:1.2}
+        .lh-brand span{display:block;font-size:.8rem;color:#5B6782}
+        .lh-org{text-align:right;display:grid;gap:.05rem;font-size:.76rem;color:#5B6782;line-height:1.45}
+        .lh-org b{color:#0E1A2B;font-size:.82rem}
+        .lh-rule{height:4px;margin:1.1rem 0 1.5rem;border-radius:2px;background:linear-gradient(90deg,#2453E6 0,#2453E6 78%,#0E9F6E 78%)}
+        .lh-meta{display:flex;justify-content:space-between;gap:1rem;font-size:.84rem;color:#5B6782;margin-bottom:1.1rem}
+        .lh-title{font-size:1.35rem;margin:0 0 1.1rem;letter-spacing:-.01em}
+        .lh-body p{margin:0 0 .9rem}
+        .lh-list{margin:0 0 .9rem;padding-left:1.2rem;display:grid;gap:.3rem}
+        .lh-sig{display:grid;justify-items:start;gap:.1rem;margin:.2rem 0 1.2rem}
+        .lh-sig img{width:170px;height:auto;margin-bottom:-.2rem}
+        .lh-sig span{font-size:.84rem;color:#5B6782}
+        .lh-accept{border-top:1px solid var(--line);padding-top:1.1rem;margin-top:.6rem}
+        .lh-accept h3,.lh-two h3{font-size:1rem;margin:0 0 .5rem}
+        .lh-row{display:flex;gap:2.5rem;flex-wrap:wrap;margin-top:2.2rem}
+        .lh-blank{display:grid;gap:.25rem;min-width:200px;margin-top:2rem}
+        .lh-row .lh-blank{margin-top:0}
+        .lh-blank i{display:block;border-bottom:1px solid #0E1A2B;height:1px}
+        .lh-blank span{font-size:.78rem;color:#5B6782}
+        .lh-two{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:1.4rem;border-top:1px solid var(--line);padding-top:1.1rem}
+        .lh-printed{font-weight:600;margin:.5rem 0 0!important}
+        .lh-foot{position:absolute;left:2.8rem;right:2.8rem;bottom:1.1rem;border-top:1px solid var(--line);padding-top:.5rem;font-size:.72rem;color:#5B6782}
+        .of-steps{margin-top:1.5rem;display:grid;grid-template-columns:minmax(0,1fr);gap:.85rem}.of-step>div{min-width:0}.lh-docs{grid-template-columns:minmax(0,1fr)}.lh-body{overflow-wrap:anywhere}
+        .of-step{display:grid;grid-template-columns:auto 1fr;gap:.9rem;align-items:start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.2rem}
+        .of-step__n{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--blue-wash);color:var(--blue-ink);font-weight:700}
+        .of-step.is-done .of-step__n{background:var(--green);color:#fff}
+        .of-step h3{margin:.1rem 0 .25rem;font-size:1.05rem}
+        .of-step p{margin:0 0 .6rem;color:var(--ink-2)}
+        .of-step input[type=file]{max-width:100%;font:inherit}
+        .of-step .ofl-actions{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+        @media(max-width:640px){.lh-page{padding:1.4rem 1.15rem 3.6rem}.lh-head{flex-direction:column;gap:.8rem}.lh-org{text-align:left}.lh-two{grid-template-columns:1fr}.lh-foot{left:1.15rem;right:1.15rem}}
+        @media print{.ac-header,.ac-footer,.of-steps,.of-actions,#sp-wrap,#msg,.sbar{display:none!important}.lh-page{box-shadow:none;border:0;border-radius:0;page-break-after:always;padding:0 0 2.5rem}.of-wrap{padding:0;max-width:none}}
+    </style>
 </head>
 <body>
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WGCFJFHR" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -64,6 +104,8 @@
                 <div class="of-body" id="of-body"></div>
                 <section class="of-sign" id="of-sign"></section>
             </article>
+            <div class="lh-docs" id="of-docs" hidden></div>
+            <div class="of-steps" id="of-steps" hidden></div>
             <div class="of-actions" id="of-actions"></div>
             <section id="sp-wrap" hidden>
                 <div class="sp-head"><span class="ap-state__tag">Step 2 of 2</span><h2>Your staff profile</h2><p class="ac-muted">This helps us set up your access and reach you. Only the founder and staff who manage applications can see it.</p></div>
@@ -130,6 +172,7 @@
     <script src="/assets/js/vendor/supabase-2.117.2.js"></script>
     <script src="/assets/js/learn.js?v=20261016b"></script>
     <script src="/assets/js/academy.js?v=20261016b"></script>
+    <script src="/assets/js/offerdoc.js?v=20261128"></script>
     <script>
         (async function () {
             var sb = OFL.sb, el = OFL.el, msg = document.getElementById('msg'), slug = OFL.qs('r');
@@ -142,7 +185,60 @@
                 return;
             }
             function fmt(v) { return new Date(v).toLocaleString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Lagos' }); }
+            function docData(m) { return { org: m.org || {}, ref: m.offer_ref || ('OFL-' + slug.toUpperCase().slice(0, 28)), date: m.offered_at || Date.now(), name: m.full_name || m.offer_signed_name || '', role_title: m.role_title, letter: m.offer_letter, agreement: m.offer_agreement }; }
+            async function downloadPdf(btn) {
+                btn.disabled = true; var old = btn.textContent; btn.textContent = 'Preparing your PDF…';
+                try { var d = docData(cur), doc = await OFLDoc.pdf(d); doc.save(OFLDoc.fileName(d)); OFL.track && OFL.track('offer_pdf_downloaded', null, null, { role: slug }); }
+                catch (e) { OFL.notice(msg, 'The PDF could not be made on this device. Use your browser’s Print option and choose “Save as PDF” instead.', 'error'); }
+                btn.disabled = false; btn.textContent = old;
+            }
+            var cur = m;
+            function step(n, done, title) { var b = el('div', {}), s = el('div', { class: 'of-step' + (done ? ' is-done' : '') }, el('span', { class: 'of-step__n', text: done ? '\u2713' : String(n) }), b); b.appendChild(el('h3', { text: title })); s._b = b; return s; }
+            function drawDocs(m) {
+                cur = m;
+                document.getElementById('of-letter').hidden = true;
+                var docs = document.getElementById('of-docs'); docs.hidden = false; OFLDoc.html(docs, docData(m));
+                var steps = document.getElementById('of-steps'); steps.hidden = false; steps.textContent = '';
+                document.getElementById('of-actions').textContent = '';
+                var uploaded = !!m.offer_signed_path, open = m.status === 'offered', late = open && m.offer_deadline && new Date(m.offer_deadline) < new Date();
+                var s1 = step(1, uploaded, 'Download your offer letter and agreement');
+                s1._b.append(el('p', { text: 'Both documents are in one PDF on Open Fraud Labs letterhead, already signed by the founder.' }),
+                    el('div', { class: 'ofl-actions' }, el('button', { class: 'ac-btn ac-btn--' + (uploaded ? 'secondary' : 'primary'), type: 'button', text: 'Download PDF', onclick: function () { downloadPdf(this); } })));
+                var s2 = step(2, uploaded, 'Sign both documents');
+                s2._b.append(el('p', { text: 'Sign and date the Acceptance at the end of the offer letter, and sign and date the last page of the agreement. Print and sign by hand, or sign the PDF on your phone or computer.' }));
+                var s3 = step(3, uploaded, uploaded ? 'Signed copy received' : 'Upload your signed copy');
+                if (uploaded) {
+                    s3._b.append(el('p', { text: 'Uploaded on ' + fmt(m.offer_uploaded_at) + ' (Lagos time). Thank you.' }));
+                    s3._b.append(el('div', { class: 'ofl-actions' }, el('button', { class: 'ac-btn ac-btn--secondary ac-btn--sm', type: 'button', text: 'View my signed copy', onclick: async function () {
+                        var u = await sb.storage.from('role-proofs').createSignedUrl(m.offer_signed_path, 300); if (u.error || !u.data) return OFL.notice(msg, 'The file could not be opened. Please try again.', 'error'); window.open(u.data.signedUrl, '_blank', 'noopener'); } })));
+                }
+                if (late) s3._b.append(el('p', { text: 'This offer passed its deadline on ' + fmt(m.offer_deadline) + '. Please email careers@openfraudlabs.com.' }));
+                else if (open || (m.status === 'accepted' && m.profile_status !== 'approved')) {
+                    var file = el('input', { type: 'file', accept: 'application/pdf,image/jpeg,image/png', 'aria-label': 'Signed offer letter and agreement' });
+                    var up = el('button', { class: 'ac-btn ac-btn--primary', type: 'button', text: uploaded ? 'Replace signed copy' : 'Upload signed copy' });
+                    up.addEventListener('click', async function () {
+                        var f = file.files && file.files[0];
+                        if (!f) { file.focus(); return OFL.notice(msg, 'Choose your signed file first.', 'error'); }
+                        if (['application/pdf', 'image/jpeg', 'image/png'].indexOf(f.type) < 0) return OFL.notice(msg, 'Upload a PDF, JPG or PNG file.', 'error');
+                        if (f.size > 8 * 1024 * 1024) return OFL.notice(msg, 'That file is over 8 MB. Please upload a smaller one.', 'error');
+                        up.disabled = true; up.textContent = 'Uploading…';
+                        var ext = f.type === 'application/pdf' ? 'pdf' : f.type === 'image/png' ? 'png' : 'jpg', path = user.id + '/offer-signed-' + slug + '.' + ext;
+                        var r1 = await sb.storage.from('role-proofs').upload(path, f, { upsert: true, contentType: f.type });
+                        if (r1.error) { up.disabled = false; up.textContent = 'Upload signed copy'; return OFL.notice(msg, 'The upload did not go through. Check your connection and try again.', 'error'); }
+                        var r2 = await sb.rpc('role_offer_upload', { p_slug: slug, p_path: path });
+                        up.disabled = false; up.textContent = 'Upload signed copy';
+                        if (r2.error) return OFL.notice(msg, OFL.friendlyError(r2.error), 'error');
+                        OFL.notice(msg, 'Thank you. Your signed copy is saved. Now complete your staff profile below.', 'success'); drawDocs(r2.data);
+                        document.getElementById('sp-wrap').scrollIntoView({ behavior: 'smooth' });
+                    });
+                    if (!uploaded && m.offer_deadline) s3._b.append(el('p', { text: 'Upload it by ' + fmt(m.offer_deadline) + ' (Lagos time). PDF, JPG or PNG, up to 8 MB. If you signed on paper, a clear photo or scan of the signed pages is fine.' }));
+                    s3._b.append(el('div', { class: 'ofl-actions' }, file, up));
+                }
+                steps.append(s1, s2, s3);
+                if (uploaded) drawProfile(m);
+            }
             function draw(m) {
+                if (m.offer_agreement && window.OFLDoc) return drawDocs(m);
                 document.getElementById('of-letter').hidden = false;
                 document.getElementById('of-title').textContent = 'Offer of internship: ' + m.role_title;
                 document.getElementById('of-date').textContent = new Date(m.offer_deadline ? new Date(m.offer_deadline).getTime() - 7 * 864e5 : Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Lagos' });

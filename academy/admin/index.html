@@ -60,6 +60,41 @@
         .adm-crumb{margin:0 0 4px!important;font-size:.8rem!important;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
         .adm-crumb b{color:var(--blue-ink)}
         .adm-crumb:empty{display:none}
+        /* Offer documents */
+        .lh-docs{display:grid;gap:1.2rem;margin-top:.8rem}
+        .lh-page{position:relative;background:#fff;color:#0E1A2B;border:1px solid var(--line);border-radius:6px;box-shadow:0 10px 30px rgba(14,26,43,.08);padding:1.8rem 2rem 3.4rem;font-size:.9rem;line-height:1.6;overflow:hidden}
+        .lh-head{display:flex;justify-content:space-between;gap:1.2rem;align-items:flex-start}
+        .lh-brand{display:flex;gap:.7rem;align-items:center}
+        .lh-brand img{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:50% 46%}
+        .lh-brand b{display:block;font-size:1.15rem;line-height:1.2}.lh-brand span{display:block;font-size:.76rem;color:#5B6782}
+        .lh-org{text-align:right;display:grid;gap:.05rem;font-size:.72rem;color:#5B6782;line-height:1.45}.lh-org b{color:#0E1A2B;font-size:.78rem}
+        .lh-rule{height:4px;margin:1rem 0 1.3rem;border-radius:2px;background:linear-gradient(90deg,#2453E6 0,#2453E6 78%,#0E9F6E 78%)}
+        .lh-meta{display:flex;justify-content:space-between;gap:1rem;font-size:.8rem;color:#5B6782;margin-bottom:1rem}
+        .lh-title{font-size:1.2rem;margin:0 0 1rem}
+        .lh-body p{margin:0 0 .8rem}.lh-list{margin:0 0 .8rem;padding-left:1.2rem;display:grid;gap:.25rem}
+        .lh-sig{display:grid;justify-items:start;gap:.1rem;margin:.2rem 0 1rem}.lh-sig img{width:150px;height:auto}.lh-sig span{font-size:.8rem;color:#5B6782}
+        .lh-accept{border-top:1px solid var(--line);padding-top:1rem;margin-top:.5rem}.lh-accept h3,.lh-two h3{font-size:.95rem;margin:0 0 .5rem}
+        .lh-row{display:flex;gap:2rem;flex-wrap:wrap;margin-top:2rem}.lh-blank{display:grid;gap:.25rem;min-width:180px;margin-top:1.8rem}.lh-row .lh-blank{margin-top:0}
+        .lh-blank i{display:block;border-bottom:1px solid #0E1A2B;height:1px}.lh-blank span{font-size:.74rem;color:#5B6782}
+        .lh-two{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;margin-top:1.2rem;border-top:1px solid var(--line);padding-top:1rem}.lh-printed{font-weight:600;margin:.5rem 0 0!important}
+        .lh-foot{position:absolute;left:2rem;right:2rem;bottom:1rem;border-top:1px solid var(--line);padding-top:.45rem;font-size:.68rem;color:#5B6782}
+        .of-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;margin:.6rem 0}
+        .of-grid label{display:grid;gap:.25rem;font-size:.84rem;font-weight:600}
+        .of-grid input{font:inherit;padding:.5rem .6rem;border:1.5px solid var(--line-2);border-radius:9px;min-width:0;width:100%;box-sizing:border-box}
+        .of-pay{width:100%;border-collapse:collapse;font-size:.88rem;margin:.4rem 0 .8rem}
+        .of-pay th,.of-pay td{text-align:left;padding:.45rem .55rem;border-bottom:1px solid var(--line)}
+        .of-pay th{font-size:.74rem;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
+        .of-pay tfoot td{font-weight:700;border-bottom:0}
+        .of-hold{background:#FFF8E6;border:1px solid #F0D58A;border-radius:10px;padding:.7rem .9rem;color:#5C4400;margin:.6rem 0}
+        .org-card{border:1px solid var(--line);border-radius:14px;background:#fff;padding:1.1rem 1.2rem;margin-bottom:1.2rem}
+        .org-card h3{margin:0 0 .3rem}
+        .org-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin-top:.7rem}
+        .org-form label{display:grid;gap:.25rem;font-size:.84rem;font-weight:600}
+        .org-form input,.org-tpl textarea{font:inherit;padding:.5rem .6rem;border:1.5px solid var(--line-2);border-radius:9px;width:100%;box-sizing:border-box}
+        .org-form .is-wide{grid-column:1/-1}
+        .org-tpl textarea{min-height:260px;font-size:.88rem;line-height:1.5}
+        .org-tpl summary{cursor:pointer;font-weight:600;padding:.4rem 0}
+        @media(max-width:700px){.of-grid,.org-form{grid-template-columns:1fr 1fr}.lh-two{grid-template-columns:1fr}.lh-head{flex-direction:column}.lh-org{text-align:left}}
         .adm-jump__wrap{display:none}
         @media(max-width:900px){
             body.is-console .adm-rail,.adm-rail{display:none!important}
@@ -119,6 +154,7 @@
                 <section class="ac-admin__sec" data-cap="view_stats" id="doc-sec">
                     <div class="ac-admin__head"><h2>Documents</h2><p class="ac-muted">Every Academy document and page in one place: the orientation document, policies, calendars, application pages and banners. “Who can see it” controls whether interns and cohort learners also see it on their calendar.</p>
                         <div class="ac-admin__tools"><input type="search" id="doc-q" placeholder="Search documents" aria-label="Search documents"><button class="ac-btn ac-btn--primary ac-btn--sm" type="button" id="doc-add" hidden>Add document</button></div></div>
+                    <div id="org-card" class="org-card" hidden></div>
                     <div id="doc-list" class="doc-list"></div>
                 </section>
                 <dialog class="ac-dialog" id="doc-dlg" aria-labelledby="doc-dlg-title">
@@ -401,6 +437,7 @@
     <script src="/assets/js/vendor/supabase-2.117.2.js"></script>
     <script src="/assets/js/learn.js?v=20261016b"></script>
     <script src="/assets/js/academy.js?v=20261016b"></script>
+    <script src="/assets/js/offerdoc.js?v=20261128"></script>
     <script>
         (async function () {
             var sb = OFL.sb, el = OFL.el, msg = document.getElementById('msg');
@@ -1255,8 +1292,15 @@
                 if (a.offer_letter) {
                     var oc = el('div', { class: 'app-card' }, el('h3', { text: 'Offer letter' }));
                     if (a.offered_at) oc.appendChild(el('p', { class: 'ac-muted ac-small', text: 'Sent ' + dt(a.offered_at) + ' by ' + (a.offered_by_name || 'staff') + '.' }));
-                    oc.appendChild(el('p', { class: 'ac-muted ac-small', text: a.offer_signed_at ? 'Signed by typing “' + a.offer_signed_name + '” on ' + dt(a.offer_signed_at) + '.' : 'Sent. Not signed yet' + (a.offer_deadline ? ' (reply by ' + dOnly(a.offer_deadline) + ')' : '') + '.' }));
-                    var det = el('details', {}, el('summary', { text: 'Read the letter' })); det.appendChild(el('p', { class: 'app-text', text: a.offer_letter })); oc.appendChild(det);
+                    oc.appendChild(el('p', { class: 'ac-muted ac-small', text: a.offer_signed_path ? 'Signed copy uploaded on ' + dt(a.offer_uploaded_at) + '.' : a.offer_signed_at ? 'Signed by typing “' + a.offer_signed_name + '” on ' + dt(a.offer_signed_at) + '.' : 'Sent. Signed copy not uploaded yet' + (a.offer_deadline ? ' (due ' + dOnly(a.offer_deadline) + ')' : '') + '.' }));
+                    if (a.offer_terms) oc.appendChild(el('p', { class: 'ac-small', text: 'Ref ' + (a.offer_ref || '-') + '. Stipend ' + naira(a.offer_terms.stipend) + ' a month, data allowance ' + naira(a.offer_terms.data_allowance) + ' a month, ' + dOnly(a.offer_terms.start_on) + ' to ' + dOnly(a.offer_terms.end_on) + '.' }));
+                    var oacts = el('div', { class: 'ofl-actions' });
+                    if (a.offer_signed_path) oacts.appendChild(el('button', { class: 'ac-btn ac-btn--primary ac-btn--sm', type: 'button', text: 'View signed copy', onclick: async function () {
+                        var u = await sb.storage.from('role-proofs').createSignedUrl(a.offer_signed_path, 300); if (u.error || !u.data) return OFL.notice(document.getElementById('role-dlg-msg'), 'The signed copy could not be opened.', 'error'); window.open(u.data.signedUrl, '_blank', 'noopener'); } }));
+                    if (a.offer_agreement && window.OFLDoc) oacts.appendChild(el('button', { class: 'ac-btn ac-btn--secondary ac-btn--sm', type: 'button', text: 'Download offer PDF', onclick: async function () {
+                        this.disabled = true; try { var og = await orgGet(); var d = { org: og.org, ref: a.offer_ref, date: a.offered_at, name: a.full_name || '', role_title: r.title, letter: a.offer_letter, agreement: a.offer_agreement }; (await OFLDoc.pdf(d)).save(OFLDoc.fileName(d)); } catch (e) { OFL.notice(document.getElementById('role-dlg-msg'), 'The PDF could not be made: ' + e.message, 'error'); } this.disabled = false; } }));
+                    if (oacts.children.length) oc.appendChild(oacts);
+                    var det = el('details', {}, el('summary', { text: 'Read the letter' })); det.appendChild(el('p', { class: 'app-text', text: a.offer_letter })); if (a.offer_agreement) det.appendChild(el('p', { class: 'app-text', text: a.offer_agreement })); oc.appendChild(det);
                     b.appendChild(oc);
                 }
                 if (a.staff_profile) {
@@ -1330,12 +1374,51 @@
                     try { if (!slot) { dIn.focus(); dIn.showPicker && dIn.showPicker(); } } catch (e) {}
                     book.scrollIntoView({ block: 'nearest' });
                 }
+                var offer = el('div', { class: 'app-card', hidden: true });
+                async function openOffer(terms) {
+                    var dm = document.getElementById('role-dlg-msg'), pv = await sb.rpc('role_offer_preview', { p_app: a.id, p_terms: terms || null });
+                    if (pv.error) return OFL.notice(dm, OFL.friendlyError(pv.error), 'error');
+                    var d = pv.data, t = d.terms; offer.textContent = ''; offer.hidden = false;
+                    var who = a.full_name || a.email;
+                    function num(name, val, label, type) { var i = el('input', { type: type || 'number', name: name, min: '0', step: type ? null : '500', value: val }); return [el('label', {}, el('span', { text: label }), i), i]; }
+                    var f1 = num('stipend', t.stipend, 'Stipend a month (\u20A6)'), f2 = num('data', t.data_allowance, 'Data allowance a month (\u20A6)'), f3 = num('start', t.start_on, 'Start date', 'date'), f4 = num('months', t.months, 'Number of months');
+                    f4[1].min = '1'; f4[1].max = '24'; f4[1].step = '1';
+                    function read() { return { stipend: +f1[1].value || 0, data_allowance: +f2[1].value || 0, start_on: f3[1].value || null, months: +f4[1].value || 1 }; }
+                    var tb = el('tbody'), tot = 0;
+                    (d.schedule || []).forEach(function (x) { var m = (+x.stipend || 0) + (+x.data_allowance || 0); tot += m;
+                        tb.appendChild(el('tr', {}, el('td', { text: x.month }), el('td', { text: naira(x.data_allowance) + ' on ' + dDay(x.data_on) }), el('td', { text: naira(x.stipend) + ' on ' + dDay(x.stipend_on) }), el('td', { text: naira(m) }))); });
+                    var table = el('table', { class: 'of-pay' }, el('thead', {}, el('tr', {}, el('th', { text: 'Month' }), el('th', { text: 'Data allowance (first working day)' }), el('th', { text: 'Stipend (26th)' }), el('th', { text: 'Month total' }))), tb,
+                        el('tfoot', {}, el('tr', {}, el('td', { colspan: '3', text: 'Total for the internship, ' + dOnly(t.start_on) + ' to ' + dOnly(t.end_on) }), el('td', { text: naira(tot) }))));
+                    var emailBox = el('input', { type: 'checkbox' }); emailBox.checked = true;
+                    var send = el('button', { class: 'ac-btn ac-btn--primary', type: 'button', text: 'Send offer to ' + who });
+                    var pdfBtn = el('button', { class: 'ac-btn ac-btn--secondary', type: 'button', text: 'Download PDF preview', onclick: async function () {
+                        this.disabled = true; try { var dd = { org: d.org, ref: d.ref, date: Date.now(), name: d.name || '', role_title: d.role_title, letter: d.letter, agreement: d.agreement }; (await OFLDoc.pdf(dd)).save('PREVIEW ' + OFLDoc.fileName(dd)); } catch (e) { OFL.notice(dm, 'The PDF could not be made: ' + e.message, 'error'); } this.disabled = false; } });
+                    var prev = el('details', {}, el('summary', { text: 'Preview the offer letter and agreement on the letterhead' })), box = el('div', { class: 'lh-docs' }); prev.appendChild(box);
+                    OFLDoc.html(box, { org: d.org, ref: d.ref, date: Date.now(), name: d.name || '', role_title: d.role_title, letter: d.letter, agreement: d.agreement });
+                    send.disabled = !!d.on_hold;
+                    send.addEventListener('click', async function () {
+                        if (!window.confirm('Send the offer letter and internship agreement to ' + who + '?' + (emailBox.checked ? ' They will be emailed a link to download, sign and upload them.' : ' They will NOT be emailed; the documents will appear on their candidate portal only.') + ' They have ' + d.reply_hours + ' hours to upload the signed copy.')) return;
+                        send.disabled = true;
+                        var res = await sb.rpc('role_offer_send', { p_app: a.id, p_terms: read(), p_email: emailBox.checked, p_message: msgBox.value || null });
+                        send.disabled = false;
+                        if (res.error) return OFL.notice(dm, OFL.friendlyError(res.error), 'error');
+                        if (note.value && note.value !== (a.staff_note || '')) await sb.rpc('role_application_decide', { p_id: a.id, p_status: 'note', p_note: note.value, p_message: null });
+                        roleDlg.close(); OFL.notice(msg, 'Offer sent to ' + who + (emailBox.checked ? ' and emailed.' : '. No email was sent.'), 'success'); loadRoleApps();
+                    });
+                    offer.append(el('h3', { text: 'Offer to ' + who }), el('p', { class: 'ac-muted ac-small', text: 'The name, role, dates and payment schedule fill in by themselves from the templates under Documents. Change a figure and press Recalculate to update the schedule and both documents. Ref ' + d.ref + '.' }),
+                        el('div', { class: 'of-grid' }, f1[0], f2[0], f3[0], f4[0]),
+                        el('div', { class: 'ofl-actions' }, el('button', { class: 'ac-btn ac-btn--secondary ac-btn--sm', type: 'button', text: 'Recalculate', onclick: function () { openOffer(read()); } })),
+                        table, prev);
+                    if (d.on_hold) offer.appendChild(el('p', { class: 'of-hold', text: 'Offers are on hold. Save the company registration (RC) number under Documents, Company details, and this button will unlock.' }));
+                    offer.append(el('label', { class: 'ap-check' }, emailBox, ' Email the candidate a link to the offer letter and agreement'), el('div', { class: 'ofl-actions' }, send, pdfBtn));
+                    offer.scrollIntoView({ block: 'nearest' });
+                }
                 var acts = el('div', { class: 'ofl-actions' });
-                [['shortlisted', 'Shortlist', 'primary'], ['interview', a.status === 'interview' ? 'Move the interview' : 'Invite to interview', 'secondary'], ['offered', 'Make offer (sends offer letter)', 'secondary'], ['not_progressed', 'Not progressing', 'danger']].forEach(function (x) {
-                    if (a.status === x[0] && x[0] !== 'interview') return;
+                [['shortlisted', 'Shortlist', 'primary'], ['interview', a.status === 'interview' ? 'Move the interview' : 'Invite to interview', 'secondary'], ['offered', a.status === 'offered' ? 'Send a revised offer' : 'Make offer (letter and agreement)', 'secondary'], ['not_progressed', 'Not progressing', 'danger']].forEach(function (x) {
+                    if (a.status === x[0] && x[0] !== 'interview' && x[0] !== 'offered') return;
                     if ((a.status === 'accepted' || a.status === 'hired' || a.status === 'offered') && x[0] === 'interview') return;
                     if ((a.status === 'accepted' || a.status === 'hired') && x[0] !== 'not_progressed') return;
-                    acts.appendChild(el('button', { class: 'ac-btn ac-btn--' + x[2] + ' ac-btn--sm', type: 'button', text: x[0] === 'shortlisted' ? 'Shortlist (no email)' : x[0] === 'interview' && a.status !== 'interview' && !a.assessment ? 'Book interview (skip assessment)' : x[1], onclick: function () { if (x[0] === 'interview') return openBooking(); roleDecide(a, x[0], note.value || null, msgBox.value || null); } }));
+                    acts.appendChild(el('button', { class: 'ac-btn ac-btn--' + x[2] + ' ac-btn--sm', type: 'button', text: x[0] === 'shortlisted' ? 'Shortlist (no email)' : x[0] === 'interview' && a.status !== 'interview' && !a.assessment ? 'Book interview (skip assessment)' : x[1], onclick: function () { if (x[0] === 'interview') return openBooking(); if (x[0] === 'offered' && window.OFLDoc) return openOffer(null); roleDecide(a, x[0], note.value || null, msgBox.value || null); } }));
                     if (x[0] === 'shortlisted' && !a.assessment && (a.status === 'new' || a.status === 'shortlisted' || a.status === 'interview')) {
                         acts.appendChild(el('button', { class: 'ac-btn ac-btn--primary ac-btn--sm', type: 'button', text: 'Assign assessment', onclick: async function () {
                             var who = a.full_name || a.email;
@@ -1347,6 +1430,7 @@
                     }
                 });
                 b.appendChild(book);
+                b.appendChild(offer);
                 acts.appendChild(el('button', { class: 'ac-btn ac-btn--ghost ac-btn--sm', type: 'button', text: 'Save note', onclick: function () { roleDecide(a, 'note', note.value, null); } }));
                 b.appendChild(acts);
                 if (['new', 'shortlisted', 'interview', 'offered', 'accepted', 'hired'].indexOf(a.status) >= 0) {
@@ -1440,6 +1524,41 @@
                     if (r.error) { send.disabled = false; return OFL.notice(msg, OFL.friendlyError(r.error), 'error'); }
                     OFL.notice(msg, 'Reminder sent to ' + r.data.sent + '.', 'success'); loadIncomplete();
                 };
+            }
+            function naira(v) { return '\u20A6' + (+v || 0).toLocaleString('en-NG'); }
+            function dDay(v) { return v ? new Date(v + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
+            var orgCache = null;
+            async function orgGet(fresh) { if (orgCache && !fresh) return orgCache; var r = await sb.rpc('org_settings_get'); if (r.error) throw new Error(OFL.friendlyError(r.error)); return (orgCache = r.data); }
+            async function loadOrg(data) {
+                var card = document.getElementById('org-card'); if (!card) return;
+                var g; try { g = data || await orgGet(true); } catch (e) { card.hidden = true; return; }
+                orgCache = g; var o = g.org || {}, ed = !!g.can_edit; card.hidden = false; card.textContent = '';
+                card.append(el('h3', { text: 'Company details, letterhead and offer templates' }),
+                    el('p', { class: 'ac-muted ac-small', text: 'These details print on the letterhead of every offer letter and internship agreement. Offers stay on hold until the RC number is saved here.' }));
+                if (!o.rc_number) card.appendChild(el('p', { class: 'of-hold', text: 'No RC number saved yet, so offers are on hold. Add it here when the CAC certificate arrives.' }));
+                var F = {}, form = el('div', { class: 'org-form' });
+                [['legal_name', 'Registered company name'], ['rc_number', 'RC number'], ['registered_address', 'Registered address', true], ['contact_email', 'Contact email'], ['website', 'Website'], ['signatory_name', 'Signed by'], ['signatory_title', 'Title']].forEach(function (x) {
+                    var i = el('input', { type: 'text', maxlength: '300', value: o[x[0]] || '' }); i.disabled = !ed; F[x[0]] = i; form.appendChild(el('label', { class: x[2] ? 'is-wide' : null }, el('span', { text: x[1] }), i)); });
+                card.appendChild(form);
+                var acts = el('div', { class: 'ofl-actions', style: 'margin-top:.8rem' });
+                if (ed) acts.appendChild(el('button', { class: 'ac-btn ac-btn--primary ac-btn--sm', type: 'button', text: 'Save company details', onclick: async function () {
+                    var p = {}; Object.keys(F).forEach(function (k) { p[k] = F[k].value; });
+                    if (p.rc_number && !o.rc_number && !window.confirm('Save RC number ' + p.rc_number + '? This releases the hold, so offers can be sent. Only do this once the CAC certificate has been issued.')) return;
+                    this.disabled = true; var r = await sb.rpc('org_settings_save', { p: p }); this.disabled = false;
+                    if (r.error) return OFL.notice(msg, OFL.friendlyError(r.error), 'error'); OFL.notice(msg, 'Company details saved.', 'success'); loadOrg(r.data); } }));
+                acts.appendChild(el('button', { class: 'ac-btn ac-btn--secondary ac-btn--sm', type: 'button', text: 'Download sample letterhead PDF', onclick: async function () {
+                    this.disabled = true; try { var cur = {}; Object.keys(F).forEach(function (k) { cur[k] = F[k].value; }); cur.trading_name = o.trading_name;
+                        var d = { org: cur, ref: 'SAMPLE', date: Date.now(), name: 'Sample Candidate', role_title: 'Sample role', letter: 'Dear Sample Candidate,\n\nThis is a sample page showing the Open Fraud Labs letterhead. Offer letters and internship agreements are printed on it, filled in from the templates below.', agreement: '' };
+                        (await OFLDoc.pdf(d)).save('Open Fraud Labs letterhead sample.pdf'); } catch (e) { OFL.notice(msg, 'The PDF could not be made: ' + e.message, 'error'); } this.disabled = false; } }));
+                card.appendChild(acts);
+                (g.templates || []).forEach(function (t) {
+                    var det = el('details', { class: 'org-tpl' }, el('summary', { text: 'Template: ' + t.title })), ta = el('textarea', { maxlength: '20000' }); ta.value = t.body; ta.disabled = !ed;
+                    det.append(el('p', { class: 'ac-muted ac-small', text: 'Words in double curly brackets fill in by themselves: {{name}}, {{role}}, {{start_date}}, {{end_date}}, {{stipend}}, {{data_allowance}}, {{pay_schedule}}, {{responsibilities}}, {{commitment}}, {{tracking}}, {{deadline}}, {{date}}, {{company}}, {{trading_name}}, {{signatory_name}}, {{signatory_title}}. Leave a blank line between paragraphs.' }), ta);
+                    if (ed) det.appendChild(el('div', { class: 'ofl-actions' }, el('button', { class: 'ac-btn ac-btn--primary ac-btn--sm', type: 'button', text: 'Save template', onclick: async function () {
+                        this.disabled = true; var r = await sb.rpc('doc_template_save', { p_key: t.key, p_body: ta.value }); this.disabled = false;
+                        if (r.error) return OFL.notice(msg, OFL.friendlyError(r.error), 'error'); OFL.notice(msg, t.title + ' saved. New offers will use it.', 'success'); orgCache = r.data; } })));
+                    card.appendChild(det);
+                });
             }
             // ---- Documents library
             var docs = [], docEdit = null, docDlg = document.getElementById('doc-dlg'), docForm = document.getElementById('doc-form');
@@ -1569,6 +1688,7 @@
             });
             loadProg();
             if (can('view_stats')) loadDocs();
+            if (can('manage_applications') || can('manage_roles')) loadOrg();
             await loadCourses(); loadScholarships(); loadContent(); loadCohorts(); loadRoles(); loadIncomplete();
             var staffRoles = {};
             if (can('view_staff')) (async function staff() {
