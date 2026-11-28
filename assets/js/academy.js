@@ -7,9 +7,13 @@
         [15, 17, 'Module 3: Tools of the trade'], [18, 27, 'Module 4: Machine learning essentials'],
         [28, 30, 'Module 5: Responsible data science and next steps'], [31, 39, 'Module 6: Portfolio projects']];
 
-    function moduleOf(n) {
-        for (var i = 0; i < MODULES.length; i++) if (n >= MODULES[i][0] && n <= MODULES[i][1]) return MODULES[i][2];
-        return 'Module 6: Going further';
+    var COURSE_MODULES = { 'data-analysis': [[1, 4, 'Part 1: The analyst\u2019s job'], [5, 9, 'Part 2: Spreadsheets'], [10, 15, 'Part 3: SQL for analysis'], [16, 19, 'Part 4: Python for analysis'],
+        [20, 25, 'Part 5: Power BI'], [26, 28, 'Part 6: Analysis techniques'], [29, 30, 'Part 7: Telling the story'], [31, 39, 'Guided projects']] };
+    function moduleOf(n, course) {
+        var M = (course && course !== 'data-science') ? COURSE_MODULES[course] : MODULES;
+        if (!M) return 'Lessons';
+        for (var i = 0; i < M.length; i++) if (n >= M[i][0] && n <= M[i][1]) return M[i][2];
+        return course && course !== 'data-science' ? 'Lessons' : 'Module 6: Going further';
     }
     function initials(name) {
         var p = (name || '').trim().split(/\s+/);
@@ -68,7 +72,7 @@
             el('span', { style: 'width:' + Math.round(100 * st.done / Math.max(1, st.total)) + '%' })));
         var groups = [];
         st.lessons.forEach(function (l) {
-            var m = (!st.course || st.course.slug === 'data-science') ? moduleOf(l.n) : 'Lessons', g = groups[groups.length - 1];
+            var m = moduleOf(l.n, st.course ? st.course.slug : null), g = groups[groups.length - 1];
             if (!g || g.name !== m) { g = { name: m, lessons: [] }; groups.push(g); }
             g.lessons.push(l);
         });

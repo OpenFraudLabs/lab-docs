@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://www.googletagmanager.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://virxrqwxvgsbcnmhdwlp.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.googletagmanager.com; media-src 'self' blob: https://virxrqwxvgsbcnmhdwlp.supabase.co; connect-src 'self' https://virxrqwxvgsbcnmhdwlp.supabase.co wss://virxrqwxvgsbcnmhdwlp.supabase.co https://cdn.jsdelivr.net https://raw.githubusercontent.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self' blob:; frame-src https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://www.googletagmanager.com https://cdn.jsdelivr.net https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com https://virxrqwxvgsbcnmhdwlp.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.googletagmanager.com; media-src 'self' blob: https://virxrqwxvgsbcnmhdwlp.supabase.co; connect-src 'self' https://virxrqwxvgsbcnmhdwlp.supabase.co wss://virxrqwxvgsbcnmhdwlp.supabase.co https://cdn.jsdelivr.net https://raw.githubusercontent.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self' blob:; frame-src https://www.googletagmanager.com https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <script>if (window.top !== window.self) { try { window.top.location = window.self.location.href; } catch (e) { document.documentElement.style.display = 'none'; } }</script>
     <!-- Google Tag Manager -->
@@ -65,6 +65,12 @@
         .ac-panel[data-panel="watch"]{background:radial-gradient(700px 300px at 50% -10%,rgba(72,118,255,.22),transparent 70%),#0B1322;border-color:#1B2A44;color:#C9D4EA;box-shadow:0 18px 40px rgba(11,19,34,.25)}
         .ac-panel[data-panel="watch"] h3,.ac-panel[data-panel="watch"] .ac-follow strong{color:#fff}
         .ac-panel[data-panel="watch"] .ac-watch__meta p,.ac-panel[data-panel="watch"] .ac-follow p,.ac-panel[data-panel="watch"] .ac-muted{color:#A9B8D6}
+        .yt-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+        .yt-shield{position:absolute;inset:0 0 44px 0;background:transparent;border:0;cursor:pointer;z-index:2;padding:0}
+        .yt-ctl{position:absolute;left:0;right:0;bottom:0;height:44px;display:flex;align-items:center;gap:10px;padding:0 12px;background:rgba(10,16,28,.94);z-index:3;color:#fff}
+        .yt-btn{background:none;border:0;color:#fff;font-size:15px;width:34px;height:34px;cursor:pointer;border-radius:7px;flex:none}.yt-btn:hover,.yt-btn:focus-visible{background:rgba(255,255,255,.14)}
+        .yt-seek{flex:1;min-width:0;accent-color:#4B77FF}.yt-time{font-size:12.5px;white-space:nowrap}
+        .yt-wrap:fullscreen{max-width:none;width:100vw;height:100vh;aspect-ratio:auto;border-radius:0}
         .ac-panel[data-panel="watch"] .ac-video{border-radius:14px;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 24px 60px rgba(0,0,0,.5)}
         .ac-panel[data-panel="watch"] .ac-meter{height:8px;background:rgba(255,255,255,.12)}
         .ac-panel[data-panel="watch"] .ac-meter span{background:linear-gradient(90deg,#7EA2FF,#2453E6)}
@@ -222,7 +228,7 @@
     </footer>
     <script src="/assets/js/vendor/supabase-2.117.2.js"></script>
     <script src="/assets/js/learn.js?v=20261016b"></script>
-    <script src="/assets/js/academy.js?v=20261016b"></script>
+    <script src="/assets/js/academy.js?v=20261128"></script>
     <script src="/assets/js/vendor/marked-18.0.14.js"></script>
     <script src="/assets/js/codelab.js?v=20261016b"></script>
     <script src="/assets/js/integrity.js?v=20261128"></script>
@@ -244,7 +250,8 @@
             var st = await A.courseState(course);
             A.renderLedger(document.getElementById('ledger'), st, { course: course, currentN: n });
             var lesson = st.lessons.find(function (l) { return l.n === n; });
-            document.getElementById('crumb-mod').textContent = A.moduleOf(n);
+            document.getElementById('crumb-mod').textContent = A.moduleOf(n, course);
+            if (st.course && course !== 'data-science') document.querySelectorAll('a[href="/academy/courses/data-science/"]').forEach(function (a) { if (a.closest('.ac-crumbs')) { a.textContent = st.course.title; a.href = '/academy/courses/' + course + '/'; } });
             var titleEl = document.getElementById('lesson-title');
             (function lessonChrome() {
                 if (st.enrolled) {
@@ -356,8 +363,78 @@
 
             // ---------------- Watch ----------------
             var video = document.getElementById('video'), meter = document.getElementById('meter'), meterText = document.getElementById('meter-text');
+            // Newer courses keep their videos on an unlisted YouTube channel. The video ID is only given to learners allowed to open the lesson,
+            // and the player below keeps the same rules as our own: no skipping ahead, normal speed, pause when you leave.
+            var ytOn = false;
+            function ytVideo(v, id, secs) {
+                return new Promise(function (resolve, reject) {
+                    var wrap = v.parentNode; v.hidden = true; v.style.display = 'none'; wrap.classList.add('yt-wrap');
+                    var holder = el('div', { id: 'yt-frame' }), shield = el('button', { class: 'yt-shield', type: 'button', 'aria-label': 'Play or pause the video', hidden: true });
+                    var playB = el('button', { class: 'yt-btn', type: 'button', 'aria-label': 'Play or pause', text: '\u25B6' }), bar = el('input', { type: 'range', min: '0', max: '1000', value: '0', class: 'yt-seek', 'aria-label': 'Video position' });
+                    var tm = el('span', { class: 'yt-time num', text: '0:00' }), fsB = el('button', { class: 'yt-btn', type: 'button', 'aria-label': 'Full screen', text: '\u26F6' });
+                    wrap.append(holder, shield, el('div', { class: 'yt-ctl' }, playB, bar, tm, fsB));
+                    var L = {}, player = null, timer = null, last = 0, state = -1, want = null, dragging = false;
+                    function emit(name) { (L[name] || []).slice().forEach(function (f) { try { f.call(A); } catch (e) {} }); }
+                    function mmss(x) { x = Math.max(0, Math.floor(x)); return Math.floor(x / 60) + ':' + ('0' + (x % 60)).slice(-2); }
+                    var A = { seeking: false, videoWidth: 16, videoHeight: 9, src: '',
+                        addEventListener: function (name, f) { (L[name] = L[name] || []).push(f); },
+                        removeEventListener: function (name, f) { L[name] = (L[name] || []).filter(function (x) { return x !== f; }); },
+                        appendChild: function () {}, play: function () { if (player) player.playVideo(); }, pause: function () { if (player) player.pauseVideo(); } };
+                    Object.defineProperty(A, 'currentTime', { get: function () { if (want !== null) return want; return player && player.getCurrentTime ? (player.getCurrentTime() || 0) : 0; },
+                        set: function (x) { want = null; last = x; if (player) player.seekTo(x, true); } });
+                    Object.defineProperty(A, 'duration', { get: function () { return (player && player.getDuration && player.getDuration()) || secs || 0; } });
+                    Object.defineProperty(A, 'paused', { get: function () { return state !== 1; } });
+                    Object.defineProperty(A, 'playbackRate', { get: function () { return player && player.getPlaybackRate ? player.getPlaybackRate() : 1; }, set: function (x) { if (player) player.setPlaybackRate(x); } });
+                    function tick() {
+                        var t = A.currentTime;
+                        if (Math.abs(t - last) > 2.5) { A.seeking = true; emit('seeking'); A.seeking = false; t = A.currentTime; }
+                        last = t;
+                        if (A.playbackRate !== 1) emit('ratechange');
+                        emit('timeupdate');
+                        var d = A.duration || 1; if (!dragging) bar.value = Math.round(1000 * t / d); tm.textContent = mmss(t) + ' / ' + mmss(d);
+                    }
+                    function toggle() { if (!player) return; if (state === 1) player.pauseVideo(); else player.playVideo(); }
+                    shield.addEventListener('click', toggle); playB.addEventListener('click', toggle);
+                    bar.addEventListener('input', function () { dragging = true; });
+                    bar.addEventListener('change', function () {
+                        var t = bar.value / 1000 * (A.duration || 0);
+                        want = t; A.seeking = true; emit('seeking');          // the lesson's own rule decides whether this jump is allowed
+                        if (want !== null) { want = null; last = t; player.seekTo(t, true); }
+                        A.seeking = false; dragging = false; setTimeout(tick, 300);
+                    });
+                    fsB.addEventListener('click', function () { if (document.fullscreenElement) document.exitFullscreen(); else if (wrap.requestFullscreen) wrap.requestFullscreen(); });
+                    function init() {
+                        player = new YT.Player(holder, { host: 'https://www.youtube-nocookie.com', videoId: id, width: '100%', height: '100%',
+                            playerVars: { controls: 0, disablekb: 1, rel: 0, modestbranding: 1, playsinline: 1, fs: 0, iv_load_policy: 3, origin: location.origin },
+                            events: {
+                                onReady: function () { resolve(A); setTimeout(function () { emit('loadedmetadata'); tick(); }, 100); },
+                                onStateChange: function (e) {
+                                    state = e.data;
+                                    if (state === 1) { shield.hidden = false; playB.textContent = '\u275A\u275A'; emit('play'); clearInterval(timer); timer = setInterval(tick, 400); }
+                                    else { playB.textContent = '\u25B6'; clearInterval(timer); if (state === 0) { tick(); emit('ended'); } else if (state === 2) tick(); }
+                                },
+                                onError: function () { emit('error'); OFL.notice(msg, 'The video could not be played. Please refresh the page, or tell us in the cohort group if it keeps happening.', 'error'); }
+                            } });
+                    }
+                    if (window.YT && window.YT.Player) return init();
+                    var prev = window.onYouTubeIframeAPIReady;
+                    window.onYouTubeIframeAPIReady = function () { if (prev) prev(); init(); };
+                    var sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; sc.onerror = function () { reject(new Error('The video player could not be loaded')); };
+                    document.head.appendChild(sc);
+                    setTimeout(function () { if (!player) reject(new Error('The video player took too long to load')); }, 20000);
+                });
+            }
+            if (!lesson.video_path) {
+                var yv = await sb.rpc('get_lesson_video', { p_course: course, p_lesson: n });
+                if (yv.data && yv.data.youtube) {
+                    document.getElementById('watch').classList.add('ac-watch--wide');
+                    try { video = await ytVideo(video, yv.data.youtube, lesson.video_seconds || 0); ytOn = true; }
+                    catch (e) { OFL.notice(msg, 'The video could not be loaded. Check your connection and refresh the page.', 'error'); }
+                }
+            }
             // Videos are private: each learner gets a short-lived signed link, renewed if it expires.
             async function signVideo() {
+                if (ytOn) return;
                 if (!lesson.video_path) { video.src = lesson.video_url || ''; return; }
                 var sv = await sb.storage.from('lesson-videos').createSignedUrl(lesson.video_path, 4 * 3600);
                 if (sv.error || !sv.data) return OFL.notice(msg, 'The video could not be loaded. Please refresh the page.', 'error');
