@@ -222,7 +222,7 @@
                         el('div', { style: 'flex:1;min-width:240px' },
                             el('span', { style: 'display:inline-block;border-radius:99px;padding:.2rem .65rem;font-size:.8rem;font-weight:700;color:' + st[1] + ';background:' + st[2], text: st[0] }),
                             el('h2', { text: x.title, style: 'margin:.5rem 0 .25rem' }),
-                            el('p', { class: 'ac-muted', style: 'margin:0', text: [x.paid ? 'Paid' : 'Unpaid', x.kind, x.location, x.commitment, x.duration].filter(Boolean).join(' · ') })),
+                            el('p', { class: 'ac-muted', style: 'margin:0', text: [x.paid ? (/stipend/i.test(x.pay_label || '') ? 'Stipend' : 'Paid') : 'Unpaid', x.kind, x.location, x.commitment, x.duration].filter(Boolean).join(' · ') })),
                         el('div', { class: 'mvp-cta', style: 'margin:0' },
                             el('button', { class: 'ac-btn', type: 'button', text: 'Edit', onclick: function () { editor(x); } }),
                             el('a', { class: 'ac-btn ac-btn--ghost', href: '/careers/role/?r=' + encodeURIComponent(x.slug), target: '_blank', rel: 'noopener', text: 'View' }))));
