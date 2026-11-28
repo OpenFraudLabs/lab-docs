@@ -167,5 +167,40 @@
         <script src="/assets/js/vendor/supabase-2.117.2.js"></script>
     <script src="/assets/js/learn.js?v=20261016b"></script>
     <script src="/assets/js/academy.js?v=20261016b"></script>
+    <script>
+        // Shows the latest MVP automatically. October 2026 is written by hand above and stays as the fallback.
+        (async function () {
+            try {
+                var r = await OFL.sb.rpc('mvp_public'); if (r.error || !r.data) return;
+                var list = r.data.mvps || [], m = list[0]; if (!m) return;
+                function mon(d, o) { return new Date(d + 'T12:00:00').toLocaleDateString('en-GB', o || { month: 'long', year: 'numeric' }); }
+                function n(v) { return Number(v || 0).toLocaleString('en-NG'); }
+                var el = OFL.el, hero = document.querySelector('.mvp-hero'), cards = document.querySelectorAll('.mvp-grid .mvp-card');
+                if (m.month !== '2026-10-01') {
+                    var month = mon(m.month, { month: 'long' }), first = String(m.name).split(' ')[0];
+                    hero.querySelector('.mvp-badge').textContent = mon(m.month) + ' MVP';
+                    hero.querySelector('h1').textContent = m.name;
+                    hero.querySelector('h1 + p').textContent = 'Monthly XP champion, Data Science from Scratch';
+                    var st = hero.querySelectorAll('.mvp-stat');
+                    st[0].querySelector('b').textContent = n(m.points); st[0].querySelector('span').textContent = 'XP in ' + month;
+                    st[1].querySelector('b').textContent = n(m.lessons); st[2].querySelector('b').textContent = n(m.exercises);
+                    cards[0].querySelector('h2').textContent = 'Why ' + first + ' is our MVP';
+                    var q = cards[0].querySelectorAll('.mvp-quote');
+                    q[0].textContent = first + ' finished ' + month + ' at number one on the leaderboard with ' + n(m.points) + ' XP, from ' + n(m.lessons) + ' lessons passed and ' + n(m.exercises) + ' practice exercises solved. XP only comes from real progress, so the top spot goes to the learner who showed up and did the work.';
+                    q[1].textContent = 'Congratulations, ' + first + '. We are proud to have you with us.';
+                    cards[1].querySelector('h2').textContent = month + ' top 5';
+                    var ol = cards[1].querySelector('.mvp-top'); ol.textContent = '';
+                    (r.data.top || []).forEach(function (x) { ol.appendChild(el('li', { class: ['g', 's', 'b'][x.rank - 1] || null }, el('span', { class: 'r', text: String(x.rank) }), el('span', {}, x.name, el('em', { text: x.lessons + ' lessons' })), el('b', { text: n(x.points) + ' XP' }))); });
+                    cards[1].querySelector('.ac-small').textContent = 'XP earned in ' + mon(m.month) + ' (Lagos time). Staff are not ranked.';
+                    document.title = mon(m.month) + ' MVP: ' + m.name + ' | Open Fraud Labs Academy';
+                }
+                if (list.length > 1) {
+                    var hall = el('section', { class: 'mvp-card', style: 'margin-top:1.2rem' }, el('h2', { text: 'Hall of fame' })), ul = el('ol', { class: 'mvp-top' });
+                    list.forEach(function (x) { ul.appendChild(el('li', {}, el('span', { class: 'r', text: '\uD83C\uDFC6' }), el('span', {}, x.name, el('em', { text: mon(x.month) })), el('b', { text: n(x.points) + ' XP' }))); });
+                    hall.appendChild(ul); document.querySelector('.mvp-grid').after(hall);
+                }
+            } catch (e) {}
+        })();
+    </script>
 </body>
 </html>

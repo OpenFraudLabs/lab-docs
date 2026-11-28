@@ -123,6 +123,7 @@
             <h1>Rewards</h1>
             <p class="ac-muted">Monthly MVP winners and the reward they chose. You get an email the moment a winner submits. Mark a reward as sent and the winner is emailed.</p>
             <div id="msg"></div>
+            <div id="mvp-auto"></div>
             <div id="app"><p class="ac-muted">Loading…</p></div>
             <p><a href="/academy/admin/">← Back to the staff dashboard</a></p>
         </div>
@@ -163,9 +164,36 @@
         (async function () {
             var sb = OFL.sb, el = OFL.el, app = document.getElementById('app'), msg = document.getElementById('msg');
             var user = await OFL.requireUser('/academy/admin/rewards/'); if (!user) return;
+            function monthName(d) { return new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); }
+            function standings(rows) {
+                if (!rows.length) return el('p', { class: 'ac-muted', text: 'No learner has earned XP yet.' });
+                var tb = el('tbody'); rows.forEach(function (x) { tb.appendChild(el('tr', {}, el('td', { text: String(x.rank) }), el('td', { text: x.name }), el('td', { text: Number(x.points).toLocaleString('en-NG') + ' XP' }), el('td', { text: x.lessons + ' lessons' }), el('td', { text: x.exercises + ' exercises' }))); });
+                return el('div', { class: 'ac-table-wrap' }, el('table', { class: 'ac-table' }, tb));
+            }
+            async function loadAuto() {
+                var box = document.getElementById('mvp-auto'), r = await sb.rpc('mvp_preview'); if (r.error || !r.data) return;
+                var cur = r.data.current, prev = r.data.previous; box.textContent = '';
+                var card = el('div', { class: 'rv-card' }, el('h2', { text: 'Monthly MVP: how it runs' }),
+                    el('p', { class: 'ac-muted', text: 'On the 1st of every month at 8:05 am (Lagos time) the system picks the learner with the most XP in the month just ended, puts them on the MVP page, emails them privately to choose data or cash, and emails the announcement to all learners. You can also do it yourself with the button below.' }),
+                    el('h3', { text: monthName(cur.month) + ' so far (live)' }), standings(cur.rows || []),
+                    el('h3', { style: 'margin-top:1.2rem', text: monthName(prev.month) + (prev.announced ? ': announced' : ': not announced yet') }));
+                if (!prev.announced) {
+                    card.appendChild(standings(prev.rows || []));
+                    var all = el('input', { type: 'checkbox' }); all.checked = true;
+                    card.append(el('label', { style: 'display:flex;gap:.5rem;align-items:center;margin:.8rem 0' }, all, el('span', { text: 'Also email the announcement to all learners' })),
+                        el('button', { class: 'ac-btn ac-btn--primary', type: 'button', text: 'Announce the ' + monthName(prev.month) + ' MVP now', disabled: (prev.rows || []).length ? null : 'disabled', onclick: async function () {
+                            var w = prev.rows[0];
+                            if (!window.confirm('Announce ' + w.name + ' as the ' + monthName(prev.month) + ' MVP? They will be emailed privately to choose their reward' + (all.checked ? ', and all learners will be emailed the announcement.' : '. Learners will NOT be emailed.') + ' This cannot be undone.')) return;
+                            this.disabled = true; var x = await sb.rpc('mvp_announce', { p_month: prev.month, p_email_all: all.checked }); this.disabled = false;
+                            if (x.error) return OFL.notice(msg, OFL.friendlyError(x.error), 'error');
+                            OFL.notice(msg, x.data.name + ' is announced as MVP.' + (all.checked ? ' ' + x.data.emailed + ' learners were emailed.' : ''), 'success'); load(); } }));
+                }
+                box.appendChild(card);
+            }
             async function load() {
                 var r = await sb.rpc('rewards_admin'); if (r.error) { app.textContent = ''; return OFL.notice(msg, OFL.friendlyError(r.error), 'error'); }
                 app.textContent = '';
+                loadAuto();
                 (r.data.mvps || []).forEach(function (m) {
                     var mon = new Date(m.month + 'T12:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }), c = m.claim;
                     var rows = [['Winner', m.name + ' (' + m.email + ')'], ['XP', String(m.points)]];
@@ -186,6 +214,10 @@
                             var x = await sb.rpc('reward_mark_paid', { p_claim: c.id, p_paid: paid, p_note: note });
                             if (x.error) return OFL.notice(msg, OFL.friendlyError(x.error), 'error');
                             OFL.notice(msg, paid ? 'Marked as sent. The winner has been emailed.' : 'Marked as not sent.', 'success'); load(); } })));
+                    card.appendChild(el('div', { style: 'margin-top:.6rem' }, el('button', { class: 'ac-btn ac-btn--sm', type: 'button', text: 'Change the name shown on the MVP page', onclick: async function () {
+                        var nm = window.prompt('Name to show on the public MVP page for ' + mon + ':', m.name); if (nm === null) return;
+                        var x = await sb.rpc('mvp_rename', { p_month: m.month, p_name: nm }); if (x.error) return OFL.notice(msg, OFL.friendlyError(x.error), 'error');
+                        OFL.notice(msg, 'Name updated.', 'success'); load(); } })));
                     app.appendChild(card);
                 });
                 if (!(r.data.mvps || []).length) app.appendChild(el('p', { class: 'ac-muted', text: 'No MVPs yet.' }));
