@@ -1421,7 +1421,7 @@
                 }
                 if (a.is_test) {
                     var tc = el('div', { class: 'app-card' }, el('h3', { text: 'This is a test application' }),
-                        el('p', { class: 'ac-muted ac-small', text: 'How to test: 1. Press Make offer below and send it. 2. Open the candidate page, download the PDF, sign it and upload it. 3. Come back here and open this application again to see the signed copy. 4. Delete the test. The staff profile step is skipped for tests.' }));
+                        el('p', { class: 'ac-muted ac-small', text: 'How to test: 1. Press Make offer below and send it. 2. Open the candidate page, download the PDF, sign it and upload it. 3. Come back here and open this application again to see the signed copy. 4. Optional: fill in the staff profile on the candidate page and approve it here. For a test, approving does not change your own staff role. 5. Delete the test.' }));
                     var tacts = el('div', { class: 'ofl-actions' }, el('a', { class: 'ac-btn ac-btn--secondary ac-btn--sm', href: '/careers/offer/?r=' + encodeURIComponent(r.slug), target: '_blank', rel: 'noopener', text: 'Open the candidate page' }));
                     tacts.appendChild(el('button', { class: 'ac-btn ac-btn--danger ac-btn--sm', type: 'button', text: 'Delete this test', onclick: async function () {
                         if (!window.confirm('Delete this test application, its offer letter and the uploaded signed copy? This cannot be undone.')) return;
