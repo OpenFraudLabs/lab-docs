@@ -161,8 +161,51 @@
             el('p', { class: 'ac-muted lab-note', text: 'Your answers are saved on this device.' }));
     }
 
+    // Practice in a spreadsheet: the learner writes formulas in a small sheet that runs on the page, and named cells are checked.
+    // practice = { type: 'sheet', title, prompt, hint, why, data: [[row 1], [row 2], ...], rows, cols,
+    //              checks: [{ cell: 'F2', value: 145, tol: 0.005, formula: true, uses: 'SUMIFS' or ['XLOOKUP', 'INDEX'], label }] }
+    function mountSheet(box, practice, opts) {
+        var el = window.OFL.el, key = 'ofl-sheet:' + opts.course + ':' + opts.lesson + (opts.ex ? ':' + opts.ex : '');
+        box.textContent = '';
+        box.appendChild(el('div', { class: 'lab-task' }, el('span', { class: 'lab-eyebrow', text: opts.label || 'Practice · required before the quiz' }), el('h2', { text: practice.title }), el('p', { text: practice.prompt })));
+        var verdict = el('div', { class: 'lab-verdict', 'aria-live': 'polite' }), holder = el('div');
+        function say(text, kind) { verdict.textContent = ''; verdict.appendChild(el('div', { class: 'ofl-notice ofl-notice--' + kind, text: text })); }
+        box.appendChild(holder);
+        if (!window.OFLSheet) { say('The practice sheet could not be loaded. Refresh the page and try again.', 'error'); box.appendChild(verdict); return; }
+        var saved = null; try { saved = JSON.parse(store(key) || 'null'); } catch (e) {}
+        var checks = practice.checks || [];
+        var sheet = window.OFLSheet.create(holder, { data: practice.data, rows: practice.rows, cols: practice.cols, edits: saved, lock: practice.lock !== false,
+            targets: checks.map(function (c) { return c.cell; }), onChange: function (e) { store(key, JSON.stringify(e)); } });
+        function test(c) {
+            var raw = sheet.raw(c.cell), v = sheet.value(c.cell);
+            if (raw === '') return { empty: true };
+            if (c.formula !== false && raw[0] !== '=') return 'Cell ' + c.cell + ' needs a formula that starts with =, not a typed value.';
+            var uses = c.uses ? [].concat(c.uses) : [];
+            if (uses.length && !uses.some(function (u) { return new RegExp('(^|[^A-Za-z])' + u + '\\s*\\(', 'i').test(raw); })) return 'Use ' + uses.join(' or ') + ' in cell ' + c.cell + '.';
+            var ok = typeof c.value === 'number' ? typeof v === 'number' && Math.abs(v - c.value) <= (c.tol != null ? c.tol : 0.005)
+                : String(v).trim().toLowerCase() === String(c.value).trim().toLowerCase();
+            if (ok) return null;
+            return 'Cell ' + c.cell + ' is not right yet' + (typeof v === 'string' && v[0] === '#' ? '. It shows ' + v + ', which means the formula has a problem.' : '. Check the ranges and the conditions in your formula.');
+        }
+        var chk = el('button', { class: 'ac-btn ac-btn--primary ac-btn--sm', type: 'button', text: 'Check my sheet' }),
+            hint = el('button', { class: 'ac-btn ac-btn--secondary ac-btn--sm', type: 'button', text: 'Hint', hidden: !practice.hint }),
+            reset = el('button', { class: 'ac-btn ac-btn--secondary ac-btn--sm', type: 'button', text: 'Start again' });
+        chk.addEventListener('click', async function () {
+            var res = checks.map(test), empty = checks.filter(function (c, i) { return res[i] && res[i].empty; });
+            if (empty.length) return say('Fill in ' + (empty.length === 1 ? 'cell ' : 'cells ') + empty.map(function (c) { return c.cell; }).join(', ') + ' first.', 'info');
+            var wrong = res.filter(Boolean);
+            if (!wrong.length) { say('Correct. ' + (practice.why || ''), 'success'); if (opts.onPass) opts.onPass(); }
+            else { say(wrong[0], 'info'); if (opts.onEvent) await opts.onEvent('practice_failed'); }
+        });
+        hint.addEventListener('click', function () { say(practice.hint, 'info'); });
+        reset.addEventListener('click', function () { sheet.reset(); verdict.textContent = ''; });
+        box.append(el('div', { class: 'lab-actions' }, chk, hint, reset), verdict,
+            el('p', { class: 'ac-muted lab-note', text: 'Your sheet is saved on this device.' }));
+    }
+
     function mount(box, practice, opts) {
         if (practice && practice.type === 'answer') return mountAnswer(box, practice, opts);
+        if (practice && practice.type === 'sheet') return mountSheet(box, practice, opts);
         var el = window.OFL.el;
         var key = 'ofl-lab:' + opts.course + ':' + opts.lesson + (opts.ex ? ':' + opts.ex : '');
         var ns = null, running = false;
