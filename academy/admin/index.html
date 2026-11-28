@@ -395,6 +395,15 @@
                         </ul>
                     </details>
                 </section>
+                <section class="ac-admin__sec" id="analysis-sec" data-cap="view_people">
+                    <div class="ac-admin__head"><h2>Learning analysis</h2><p class="ac-muted">Pass rate, learning rate, hours and speed, compared with how things stood before the 28 November 2026 changes (copy and paste blocked, videos pause when you leave, automatic suspension). Learners only; staff are not counted.</p>
+                        <div class="ac-admin__tools"><select id="an-period" aria-label="Period"><option value="since">Since the changes (28 Nov 2026)</option><option value="week">Last 7 days</option><option value="month">Last 30 days</option><option value="all">All time</option></select><button class="ac-btn ac-btn--secondary ac-btn--sm" type="button" id="an-refresh">Refresh</button></div></div>
+                    <p class="ac-muted ac-small" id="an-when"></p>
+                    <div class="ac-table-wrap"><table class="ac-table" id="an-table"></table></div>
+                    <h3 style="margin:1.4rem 0 .4rem">Top learners in this period</h3>
+                    <div class="ac-table-wrap"><table class="ac-table" id="an-top"></table></div>
+                    <p class="ac-muted ac-small">Hours come from time recorded with a lesson page open, so a page left open counts. Treat very high hours with care.</p>
+                </section>
                 <section class="ac-admin__sec" id="integ-sec" data-cap="view_people">
                     <div class="ac-admin__head"><h2>Academic integrity</h2><p class="ac-muted">Copy and paste are switched off in quizzes, coding practice and project write-ups. Every blocked attempt is recorded here. A record is a signal to look at, not proof of cheating.</p></div>
                     <div class="ac-table-wrap"><table class="ac-table" id="integ-table"></table></div>
@@ -548,7 +557,7 @@
                     ['Courses and content', '\uD83D\uDCDA', [['courses-sec', 'Courses and lessons'], ['doc-sec', 'Documents']]],
                     ['Hiring and team', '\uD83D\uDC65', [['roles-sec', 'Internship applications'], ['link:/academy/admin/positions/', 'Positions (careers page)', 'manage_applications'], ['staff-sec', 'Staff and roles'], ['link:/academy/admin/pay/', 'Staff pay and leave', 'pay_or_leave'], ['link:/academy/staff/review/', 'Staff checklists', 'manage_checklists'], ['link:/academy/admin/rewards/', 'Rewards', 'manage_rewards'], ['link:/academy/team/', 'Team calendar']]],
                     ['Messages', '\u2709\uFE0F', [['link:/academy/admin/messages/', 'Email learners', 'send_messages'], ['link:/academy/chat/', 'Learner chat']]],
-                    ['Reports and money', '\uD83D\uDCCA', [['funnel-sec', 'Lesson funnel'], ['who-sec', 'Who is learning'], ['finance-sec', 'Finance']]],
+                    ['Reports and money', '\uD83D\uDCCA', [['analysis-sec', 'Learning analysis'], ['funnel-sec', 'Lesson funnel'], ['who-sec', 'Who is learning'], ['finance-sec', 'Finance']]],
                     ['Products', '\uD83D\uDEE1\uFE0F', [['link:/checkam/admin/', 'CheckAm scam checker', 'manage_roles']]]];
                 var act = document.getElementById('activity-sec'), ovs = document.getElementById('overview-sec');
                 if (act && ovs && !act.hidden) { ovs.appendChild(act); act.classList.add('adm-embed'); }
@@ -1716,6 +1725,37 @@
             if (can('view_stats')) loadDocs();
             if (can('manage_applications') || can('manage_roles')) loadOrg();
             await loadCourses(); loadScholarships(); loadContent(); loadCohorts(); loadRoles(); loadIncomplete();
+            if (can('view_people')) (function () {
+                var sel = document.getElementById('an-period'), btn = document.getElementById('an-refresh');
+                function pct(a, b) { return b ? Math.round(a / b * 100) + '% (' + a + ' of ' + b + ')' : 'No data yet'; }
+                function hrs(m) { return (Math.round((m || 0) / 6) / 10).toLocaleString('en-NG') + ' hours'; }
+                function val(v, unit) { return v == null ? 'No data yet' : v + (unit || ''); }
+                async function run() {
+                    btn.disabled = true; var r = await sb.rpc('admin_learning_analysis', { p_period: sel.value }); btn.disabled = false;
+                    if (r.error || !r.data) return OFL.notice(msg, OFL.friendlyError(r.error || 'No data'), 'error');
+                    var n = r.data.now, b = r.data.baseline, t = document.getElementById('an-table'), tt = document.getElementById('an-top');
+                    document.getElementById('an-when').textContent = 'Worked out ' + dt(r.data.generated_at) + '.';
+                    t.textContent = ''; var hr = el('tr'); ['Measure', sel.options[sel.selectedIndex].text, 'Before the changes'].forEach(function (h) { hr.appendChild(el('th', { text: h })); });
+                    t.appendChild(el('thead', {}, hr)); var tb = el('tbody'); t.appendChild(tb);
+                    [['Pass rate (all quiz attempts)', pct(n.passed, n.attempts), pct(b.passed, b.attempts)],
+                     ['Pass rate at first attempt', pct(n.first_pass, n.first_n), pct(b.first_pass, b.first_n)],
+                     ['Average quiz score', val(n.avg_score, '%'), val(b.avg_score, '%')],
+                     ['Learning rate: lessons completed', String(n.lessons), String(b.lessons)],
+                     ['Learners who completed a lesson', n.active_learners + ' of ' + n.enrolled, b.active_learners + ' of ' + b.enrolled],
+                     ['Lessons per active learner', n.active_learners ? (n.lessons / n.active_learners).toFixed(1) : 'No data yet', b.active_learners ? (b.lessons / b.active_learners).toFixed(1) : 'No data yet'],
+                     ['Learning hours (total)', hrs(n.minutes), hrs(b.minutes)],
+                     ['Median time per learner', val(n.median_minutes, ' minutes'), val(b.median_minutes, ' minutes')],
+                     ['Speed: recorded minutes per lesson', n.lessons ? Math.round(n.minutes / n.lessons) + ' minutes' : 'No data yet', b.lessons ? Math.round(b.minutes / b.lessons) + ' minutes' : 'No data yet'],
+                     ['Speed: lessons finished within an hour of starting the video', pct(n.speed_within_hour, n.speed_n), pct(b.speed_within_hour, b.speed_n)],
+                     ['Blocked copy and paste attempts', String(n.blocked) + ' (' + n.blocked_pastes + ' pastes)', 'Not recorded then'],
+                     ['Accounts suspended right now', String(n.suspended_now), '']].forEach(function (x) { tb.appendChild(el('tr', {}, el('td', { text: x[0] }), el('td', { text: x[1] }), el('td', { class: 'ac-muted', text: x[2] }))); });
+                    tt.textContent = ''; var h2 = el('tr'); ['#', 'Learner', 'Lessons', 'Passed first time', 'Hours', 'Minutes per lesson', 'Active days'].forEach(function (h) { h2.appendChild(el('th', { text: h })); });
+                    tt.appendChild(el('thead', {}, h2)); var tb2 = el('tbody'); tt.appendChild(tb2);
+                    if (!(n.top || []).length) tb2.appendChild(el('tr', {}, el('td', { colspan: '7', class: 'ac-muted', text: 'No learning activity in this period yet.' })));
+                    (n.top || []).forEach(function (x, i) { tb2.appendChild(el('tr', { style: i < 3 ? 'font-weight:600' : null }, el('td', { text: String(i + 1) }), el('td', { text: x.name }), el('td', { text: String(x.lessons) }), el('td', { text: x.first_n ? x.first_pass + ' of ' + x.first_n : '-' }), el('td', { text: hrs(x.minutes).replace(' hours', '') }), el('td', { text: x.minutes_per_lesson == null ? '-' : String(x.minutes_per_lesson) }), el('td', { text: String(x.days) }))); });
+                }
+                sel.addEventListener('change', run); btn.addEventListener('click', run); run();
+            })();
             if (can('view_people')) (async function integrity() {
                 var r = await sb.rpc('admin_integrity'); if (r.error || !r.data) return;
                 var t = document.getElementById('integ-table'), t2 = document.getElementById('integ-recent'); t.textContent = ''; t2.textContent = '';
