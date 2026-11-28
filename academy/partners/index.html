@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://www.googletagmanager.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://virxrqwxvgsbcnmhdwlp.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.googletagmanager.com; media-src 'self' blob: https://virxrqwxvgsbcnmhdwlp.supabase.co; connect-src 'self' https://virxrqwxvgsbcnmhdwlp.supabase.co wss://virxrqwxvgsbcnmhdwlp.supabase.co https://cdn.jsdelivr.net https://raw.githubusercontent.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self' blob:; frame-src https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://www.googletagmanager.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://images.unsplash.com https://virxrqwxvgsbcnmhdwlp.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.googletagmanager.com; media-src 'self' blob: https://virxrqwxvgsbcnmhdwlp.supabase.co; connect-src 'self' https://virxrqwxvgsbcnmhdwlp.supabase.co wss://virxrqwxvgsbcnmhdwlp.supabase.co https://cdn.jsdelivr.net https://raw.githubusercontent.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self' blob:; frame-src https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <script>if (window.top !== window.self) { try { window.top.location = window.self.location.href; } catch (e) { document.documentElement.style.display = 'none'; } }</script>
     <!-- Google Tag Manager -->
@@ -13,9 +13,9 @@
     <!-- End Google Tag Manager -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sponsor learners | Open Fraud Labs Academy</title>
-    <meta name="description" content="Sponsor a cohort of learners in data analytics and data science. Open Fraud Labs Academy delivers the training and reports the results.">
-    <meta property="og:title" content="Sponsor learners | Open Fraud Labs Academy">
+    <title>Give back: sponsor learners | Open Fraud Labs Academy</title>
+    <meta name="description" content="Give back to your community, your old school or your congregation: sponsor young people to learn data analytics and data science with Open Fraud Labs Academy.">
+    <meta property="og:title" content="Give back: sponsor learners at Open Fraud Labs Academy">
     <meta property="og:description" content="Sponsor the learners. We deliver the training. We measure the outcomes.">
     <meta property="og:site_name" content="Open Fraud Labs Academy">
     <meta property="og:type" content="website">
@@ -51,139 +51,201 @@
         </div>
     </header>
     <style>
+        :root{--gold:#F5B83D;--gold-ink:#7A5200}
+        .gb-hero{position:relative;background:var(--ink);color:#DCE3EF;overflow:hidden;padding:4.5rem 0 5rem}
+        .gb-hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 70% at 85% 30%,rgba(36,83,230,.35),transparent 70%),radial-gradient(40% 50% at 10% 90%,rgba(245,184,61,.14),transparent 70%)}
+        .gb-hero__grid{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3.5rem;align-items:center}
+        .gb-eyebrow{display:inline-flex;align-items:center;gap:.5rem;font-size:.85rem;font-weight:600;color:var(--gold);letter-spacing:.02em;margin:0 0 1.2rem}
+        .gb-eyebrow::before{content:"";width:22px;height:2px;background:var(--gold)}
+        .gb-hero h1{color:#fff;font-size:clamp(2.4rem,4.8vw,3.7rem);line-height:1.04;letter-spacing:-.03em;margin:0 0 1.3rem}
+        .gb-hero h1 em{font-style:normal;color:var(--gold)}
+        .gb-lead{font-size:1.15rem;line-height:1.65;color:#B9C5D8;max-width:44ch;margin:0 0 2rem}
+        .gb-collage{display:grid;grid-template-columns:1.15fr .85fr;grid-template-rows:1fr 1fr;gap:.9rem;height:500px}
+        .gb-collage figure{margin:0;border-radius:18px;overflow:hidden;background:#15243A;box-shadow:0 30px 60px -25px rgba(0,0,0,.6)}
+        .gb-collage figure:first-child{grid-row:1/3}
+        .gb-collage img{width:100%;height:100%;object-fit:cover;display:block}
+        .gb-pill{position:absolute;left:-1rem;bottom:2rem;background:#fff;color:var(--ink);border-radius:14px;padding:.8rem 1rem;box-shadow:0 20px 40px -12px rgba(0,0,0,.45);font-size:.9rem;max-width:250px;line-height:1.4}
+        .gb-pill b{display:block;color:#13734A;font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;margin-bottom:.15rem}
+        .gb-stage{position:relative}
+        .gb-who{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
+        .gb-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1.3rem 1.25rem;transition:transform .15s ease,box-shadow .15s ease}
+        .gb-card:hover{transform:translateY(-3px);box-shadow:0 16px 30px -18px rgba(14,26,43,.35)}
+        .gb-ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:1.35rem;margin-bottom:.85rem;background:#EEF2FF}
+        .gb-card h3{font-size:1.02rem;margin:0 0 .4rem}.gb-card p{margin:0;color:var(--ink-3);font-size:.93rem;line-height:1.55}
+        .gb-card--cta{background:var(--ink);border-color:var(--ink);color:#DCE3EF}.gb-card--cta h3{color:#fff}.gb-card--cta p{color:#B9C5D8}
+        .gb-card--cta a{display:inline-block;margin-top:.9rem;color:var(--gold);font-weight:600}
+        .gb-band{position:relative;min-height:420px;display:flex;align-items:flex-end;color:#fff;overflow:hidden}
+        .gb-band img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%}
+        .gb-band::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,26,43,.05) 0%,rgba(14,26,43,.55) 45%,rgba(14,26,43,.92) 100%)}
+        .gb-band .ac-wrap{position:relative;z-index:1;padding:3.5rem 0}
+        .gb-band blockquote{margin:0;font-size:clamp(1.6rem,3.2vw,2.5rem);line-height:1.2;letter-spacing:-.02em;font-weight:600;max-width:24ch}
+        .gb-band p{color:#C9D3E3;font-size:1.05rem;max-width:56ch;margin:1rem 0 0}
+        .gb-tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem}
+        .gb-tier{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1.6rem;display:flex;flex-direction:column}
+        .gb-tier--feat{border:2px solid var(--blue);box-shadow:0 24px 40px -28px rgba(36,83,230,.7)}
+        .gb-tier .n{font-size:2.3rem;font-weight:700;letter-spacing:-.03em;color:var(--ink);line-height:1}
+        .gb-tier .u{color:var(--ink-3);font-size:.95rem;margin:.3rem 0 1rem}
+        .gb-tier h3{font-size:1.1rem;margin:0 0 .6rem}.gb-tier ul{margin:0 0 1.3rem;padding-left:1.1rem;color:var(--ink-3);font-size:.94rem;line-height:1.65;flex:1}
+        .gb-tag{align-self:flex-start;font-size:.74rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:.2rem .6rem;border-radius:999px;background:#E9EEFF;color:var(--blue);margin-bottom:.8rem}
         .pt-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1rem;counter-reset:pt;list-style:none;margin:0;padding:0}
         .pt-steps li{counter-increment:pt;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.1rem 1.2rem}
-        .pt-steps li::before{content:counter(pt);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;font-size:.9rem;margin-bottom:.7rem}
+        .pt-steps li::before{content:counter(pt);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--gold);color:var(--ink);font-weight:700;font-size:.9rem;margin-bottom:.7rem}
         .pt-steps h3{font-size:1rem;margin:0 0 .35rem}.pt-steps p{margin:0;color:var(--ink-3);font-size:.93rem;line-height:1.55}
         .pt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
         .pt-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.3rem}
         .pt-card h3{font-size:1.08rem;margin:0 0 .45rem}.pt-card p,.pt-card li{color:var(--ink-3);font-size:.95rem;line-height:1.6}.pt-card ul{margin:.4rem 0 0;padding-left:1.1rem}
         .pt-tag{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:.2rem .55rem;border-radius:999px;margin-bottom:.6rem}
         .pt-tag--live{background:#E7F6EE;color:#13734A}.pt-tag--soon{background:#FFF4E0;color:#8A5A00}
-        .pt-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2.5rem;align-items:start}
-        .pt-report{background:var(--ink);color:#DCE3EF;border-radius:16px;padding:1.5rem 1.6rem}
+        .pt-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2.5rem;align-items:center}
+        .gb-photo{border-radius:20px;overflow:hidden;aspect-ratio:4/3;box-shadow:0 30px 60px -30px rgba(14,26,43,.5)}.gb-photo img{width:100%;height:100%;object-fit:cover;display:block}
+        .pt-report{background:var(--ink);color:#DCE3EF;border-radius:16px;padding:1.5rem 1.6rem;margin-top:1.2rem}
         .pt-report h3{color:#fff;font-size:1.05rem;margin:0 0 .9rem}.pt-report dl{display:grid;grid-template-columns:auto 1fr;gap:.55rem 1rem;margin:0}
-        .pt-report dt{color:#8E9DB5;font-size:.88rem}.pt-report dd{margin:0;color:#fff;font-size:.95rem}
-        .pt-form{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1.6rem}
+        .pt-report dt{color:var(--gold);font-size:.88rem}.pt-report dd{margin:0;color:#fff;font-size:.95rem}
+        .pt-form{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1.6rem;box-shadow:0 30px 60px -40px rgba(14,26,43,.5)}
         .pt-form .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;align-items:end}
         .pt-form label{display:grid;gap:.35rem;font-weight:600;font-size:.92rem;margin-bottom:1rem;color:var(--ink)}
         .pt-form input,.pt-form select,.pt-form textarea{font:inherit;font-weight:400;padding:.65rem .75rem;border:1.5px solid var(--line-2);border-radius:10px;background:#fff;width:100%;min-width:0}
         .pt-form textarea{min-height:110px;resize:vertical}.pt-form .opt{font-weight:400;color:var(--ink-3)}
         .pt-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-        .pt-facts{display:flex;flex-wrap:wrap;gap:2.25rem;margin:2.5rem 0 0;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.12)}
-        .pt-facts div{display:flex;flex-direction:column-reverse}.pt-facts dt{font-size:.85rem;color:#8E9DB5}.pt-facts dd{margin:0;font-size:1.6rem;font-weight:600;color:#fff}
-        @media(max-width:980px){.pt-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.pt-grid,.pt-two{grid-template-columns:1fr}}
-        @media(max-width:560px){.pt-steps{grid-template-columns:1fr}.pt-form .row{grid-template-columns:1fr}}
+        .gb-enq{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:2.5rem;align-items:start}
+        .gb-enq h2{font-size:clamp(1.8rem,3.2vw,2.4rem);letter-spacing:-.02em;margin:0 0 .7rem}
+        .gb-enq .gb-photo{aspect-ratio:5/4;margin-top:1.6rem}
+        .gb-credit{font-size:.78rem;color:var(--ink-3)}
+        @media(max-width:980px){.gb-hero__grid,.pt-two,.gb-enq{grid-template-columns:1fr}.gb-who{grid-template-columns:repeat(2,minmax(0,1fr))}.pt-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.pt-grid,.gb-tiers{grid-template-columns:1fr}.gb-collage{height:420px}.gb-pill{left:.8rem}}
+        @media(max-width:560px){.gb-who,.pt-steps{grid-template-columns:1fr}.pt-form .row{grid-template-columns:1fr}.gb-collage{height:330px;gap:.6rem}.gb-hero{padding:3rem 0 3.5rem}.gb-band{min-height:360px}}
     </style>
     <main id="main">
-        <section class="lp-hero">
-            <div class="ac-wrap" style="position:relative;z-index:1">
-                <p class="lp-eyebrow"><span></span>For governments, foundations, development partners and companies</p>
-                <h1 style="max-width:18ch">Sponsor the learners. We deliver the training.</h1>
-                <p class="lp-hero__lead" style="max-width:52ch">Open Fraud Labs Academy trains young people in data analytics and data science with practical, online courses. You fund a cohort of learners; we run the programme and report the results to you, learner by learner.</p>
-                <div class="lp-hero__actions">
-                    <a class="ac-btn ac-btn--primary lp-btn-lg" href="#enquire">Talk to us about a cohort</a>
-                    <a class="ac-btn lp-btn-ghost lp-btn-lg" href="#how">How it works</a>
+        <section class="gb-hero">
+            <div class="ac-wrap gb-hero__grid">
+                <div>
+                    <p class="gb-eyebrow">Give back through Open Fraud Labs Academy</p>
+                    <h1>Open a door for the <em>next generation</em> of data talent.</h1>
+                    <p class="gb-lead">Sponsor young people from your community, your old school, your congregation or your company's neighbourhood to learn data analytics and data science. We train them, support them and show you every result.</p>
+                    <div class="lp-hero__actions">
+                        <a class="ac-btn ac-btn--primary lp-btn-lg" href="#enquire">Sponsor learners</a>
+                        <a class="ac-btn lp-btn-ghost lp-btn-lg" href="#who">Who gives back</a>
+                    </div>
                 </div>
-                <dl class="pt-facts">
-                    <div><dt>Lessons and project parts in Data Science from Scratch</dt><dd>39</dd></div>
-                    <div><dt>Practice exercises in that course</dt><dd>117</dd></div>
-                    <div><dt>Places in our next cohort, from 9 January 2027</dt><dd>100</dd></div>
-                </dl>
+                <div class="gb-stage">
+                    <div class="gb-collage">
+                        <figure><img src="https://images.unsplash.com/photo-1655720348590-c739c860beed?auto=format&fit=crop&w=1000&q=70" alt="Young people smiling together on steps with their laptops" loading="eager"></figure>
+                        <figure><img src="https://images.unsplash.com/photo-1645620766046-b129a9c5f658?auto=format&fit=crop&w=700&q=70" alt="Two young people working together on a laptop" loading="eager"></figure>
+                        <figure><img src="https://images.unsplash.com/photo-1675250719891-37d4747c9e3d?auto=format&fit=crop&w=700&q=70" alt="A young woman studying on her laptop" loading="eager"></figure>
+                    </div>
+                    <div class="gb-pill"><b>Next cohort</b>100 places from 9 January 2027, waiting for sponsors.</div>
+                </div>
             </div>
         </section>
 
-        <section class="lp-section" id="how">
+        <section class="lp-section" id="who">
             <div class="ac-wrap">
                 <div class="lp-head">
-                    <h2>How a sponsored cohort works</h2>
-                    <p>We agree the details with you in writing before anything starts, and you see progress throughout.</p>
+                    <h2>Who gives back through the Academy</h2>
+                    <p>Anyone who wants young people to earn a living with in-demand skills can sponsor a learner, a class or a whole cohort.</p>
                 </div>
-                <ol class="pt-steps">
-                    <li><h3>Talk to us</h3><p>Tell us who you want to reach, how many learners and which programme.</p></li>
-                    <li><h3>Agree the cohort</h3><p>We send a written proposal: dates, learner numbers, selection criteria, cost per learner and what we report.</p></li>
-                    <li><h3>Select learners</h3><p>Learners apply openly and pass a short assessment, using the criteria agreed with you, such as location or background.</p></li>
-                    <li><h3>We train</h3><p>Video lessons, practice in the browser, quizzes, projects and support from our team, with progress reports during the cohort.</p></li>
-                    <li><h3>Report outcomes</h3><p>A final report: who completed, what they scored, hours of learning and certificates anyone can verify online.</p></li>
-                </ol>
+                <div class="gb-who">
+                    <div class="gb-card"><div class="gb-ic" aria-hidden="true">&#127891;</div><h3>Old students' associations</h3><p>Give the students and recent graduates of your school a skill that opens doors, in your set's name.</p></div>
+                    <div class="gb-card"><div class="gb-ic" aria-hidden="true" style="background:#FFF4E0">&#128591;</div><h3>Churches, mosques and faith groups</h3><p>Turn youth empowerment into skills your young members can work and earn with.</p></div>
+                    <div class="gb-card"><div class="gb-ic" aria-hidden="true" style="background:#E7F6EE">&#127968;</div><h3>Community and diaspora groups</h3><p>Back young people from your town or state, wherever in the world your members live now.</p></div>
+                    <div class="gb-card"><div class="gb-ic" aria-hidden="true">&#127970;</div><h3>Companies and employers</h3><p>CSR that builds the analysts your industry will hire, with results you can report.</p></div>
+                    <div class="gb-card"><div class="gb-ic" aria-hidden="true" style="background:#F2EDFF">&#127963;</div><h3>Government and elected representatives</h3><p>Youth empowerment with open selection and learner-by-learner results.</p></div>
+                    <div class="gb-card"><div class="gb-ic" aria-hidden="true" style="background:#FFF4E0">&#127793;</div><h3>Foundations and development partners</h3><p>Fund a cohort and receive progress and outcome reports straight from our platform.</p></div>
+                    <div class="gb-card"><div class="gb-ic" aria-hidden="true" style="background:#E7F6EE">&#10084;&#65039;</div><h3>Families and individuals</h3><p>Sponsor one learner: a relative, a mentee or someone you have never met.</p></div>
+                    <div class="gb-card gb-card--cta"><h3>Your group is not listed?</h3><p>Clubs, alumni networks, professional bodies and cooperatives sponsor learners too.</p><a href="#enquire">Tell us about your group &rarr;</a></div>
+                </div>
             </div>
         </section>
 
-        <section class="lp-section lp-section--white">
+        <section class="gb-band" aria-label="Why sponsorship matters">
+            <img src="https://images.unsplash.com/photo-1627556704243-5f0771d90783?auto=format&fit=crop&w=1800&q=70" alt="Young graduates celebrating together" loading="lazy">
             <div class="ac-wrap">
-                <div class="lp-head">
-                    <h2>Programmes you can sponsor</h2>
-                    <p>Built for the work analysts do: real data, real tools and practice in every lesson. Learners need their own device and internet access.</p>
-                </div>
-                <div class="pt-grid">
-                    <div class="pt-card">
-                        <span class="pt-tag pt-tag--live">Running now</span>
-                        <h3>Data Science from Scratch</h3>
-                        <p>Python, statistics and machine learning on fraud and risk problems. 39 lessons and project parts, about 6.6 hours of video and 117 coding exercises that run in the browser.</p>
-                    </div>
-                    <div class="pt-card">
-                        <span class="pt-tag pt-tag--soon">In production</span>
-                        <h3>Data Analysis</h3>
-                        <p>Spreadsheets, SQL, Python and Power BI for business questions, with practice in the tool each lesson teaches. The first 9 lessons are built; we share the release schedule in the proposal.</p>
-                    </div>
-                    <div class="pt-card">
-                        <span class="pt-tag pt-tag--soon">Planned</span>
-                        <h3>Programmes for your goals</h3>
-                        <p>Fraud awareness and analytics, AI skills, or a track shaped around a sector you care about. Tell us what you need and we will say honestly what we can deliver and when.</p>
-                    </div>
-                </div>
+                <blockquote>One skill can change a family's future. Your support makes the start possible.</blockquote>
+                <p>Many talented young people cannot pay for training, a laptop's worth of data or the months it takes to learn. Sponsorship removes the cost, and the Academy does the rest.</p>
             </div>
         </section>
 
         <section class="lp-section">
-            <div class="ac-wrap pt-two">
-                <div>
-                    <div class="lp-head" style="margin-bottom:1.5rem">
-                        <h2>What you can measure</h2>
-                        <p>Our learning platform records every lesson, attempt and hour, so the results you receive come from the system, not from estimates.</p>
-                    </div>
-                    <div class="pt-card" style="margin-bottom:1rem">
-                        <h3>Learning you can trust</h3>
-                        <ul>
-                            <li>Copying and pasting is switched off in quizzes, coding practice and projects.</li>
-                            <li>Videos cannot be skipped ahead on first viewing.</li>
-                            <li>Accounts that try to game quizzes are paused for review.</li>
-                        </ul>
-                    </div>
-                    <div class="pt-card">
-                        <h3>Who sponsors learners</h3>
-                        <p>Government agencies and state programmes, elected representatives' youth empowerment schemes, foundations, development partners, and companies investing in skills or in their future talent.</p>
-                    </div>
+            <div class="ac-wrap">
+                <div class="lp-head">
+                    <h2>Sponsor at the size that suits you</h2>
+                    <p>Every sponsored learner gets the full programme. We send you the cost per learner in a short written proposal.</p>
                 </div>
-                <div class="pt-report" aria-label="Example of what a sponsor report covers">
-                    <h3>What a sponsor report covers</h3>
-                    <dl>
-                        <dt>Enrolment</dt><dd>Learners selected, started and active each week</dd>
-                        <dt>Progress</dt><dd>Lessons completed per learner and across the cohort</dd>
-                        <dt>Results</dt><dd>Quiz pass rates, first-attempt pass rates and average scores</dd>
-                        <dt>Effort</dt><dd>Hours of learning recorded on the platform</dd>
-                        <dt>Completion</dt><dd>Learners who finished, with certificate numbers you can check at openfraudlabs.com/verify</dd>
-                        <dt>Integrity</dt><dd>Practice and quiz activity that was blocked or paused</dd>
-                    </dl>
+                <div class="gb-tiers">
+                    <div class="gb-tier"><span class="gb-tag">Individuals and families</span><div class="n">1</div><div class="u">learner or more</div><h3>Sponsor a learner</h3><ul><li>A young person of your choice, or one we select</li><li>Progress updates and their certificate at the end</li></ul><a class="ac-btn ac-btn--secondary" href="#enquire">Ask for the cost</a></div>
+                    <div class="gb-tier gb-tier--feat"><span class="gb-tag">Associations and faith groups</span><div class="n">10&ndash;25</div><div class="u">learners</div><h3>Sponsor a class</h3><ul><li>Learners from your school, congregation or town</li><li>Your group named as sponsor of the class</li><li>A results report you can share with members</li></ul><a class="ac-btn ac-btn--primary" href="#enquire">Ask for the cost</a></div>
+                    <div class="gb-tier"><span class="gb-tag">Companies, government, foundations</span><div class="n">50&ndash;100+</div><div class="u">learners</div><h3>Sponsor a cohort</h3><ul><li>Selection criteria agreed with you</li><li>Mid-cohort and final outcome reports</li><li>Recognition in our communications, as you prefer</li></ul><a class="ac-btn ac-btn--secondary" href="#enquire">Ask for the cost</a></div>
                 </div>
             </div>
         </section>
 
-        <section class="lp-section lp-section--white" id="enquire">
-            <div class="ac-wrap pt-two">
+        <section class="lp-section lp-section--white" id="how">
+            <div class="ac-wrap">
                 <div class="lp-head">
-                    <h2>Talk to us about a cohort</h2>
-                    <p>Tell us a little about your organisation and what you have in mind. We reply by email with questions or a short proposal.</p>
-                    <p style="margin-top:1rem">You can also write to <a href="mailto:hello@openfraudlabs.com">hello@openfraudlabs.com</a>.</p>
+                    <h2>How it works</h2>
+                    <p>We agree everything with you in writing before anything starts, and you see progress throughout.</p>
+                </div>
+                <ol class="pt-steps">
+                    <li><h3>Talk to us</h3><p>Tell us who you want to reach, how many learners and which programme.</p></li>
+                    <li><h3>Agree the plan</h3><p>We send a short proposal: dates, learner numbers, selection criteria, cost per learner and what we report.</p></li>
+                    <li><h3>Select learners</h3><p>Learners apply openly and take a short assessment, using the criteria agreed with you.</p></li>
+                    <li><h3>We train</h3><p>Video lessons, practice in the browser, quizzes, projects and support from our team.</p></li>
+                    <li><h3>See the results</h3><p>Who completed, what they scored, hours of learning and certificates anyone can verify.</p></li>
+                </ol>
+            </div>
+        </section>
+
+        <section class="lp-section">
+            <div class="ac-wrap">
+                <div class="lp-head">
+                    <h2>What your learners study</h2>
+                    <p>Built for the work analysts do: real data, real tools and practice in every lesson. Learners need their own device and internet access.</p>
+                </div>
+                <div class="pt-grid">
+                    <div class="pt-card"><span class="pt-tag pt-tag--live">Running now</span><h3>Data Science from Scratch</h3><p>Python, statistics and machine learning on fraud and risk problems. 39 lessons and project parts, about 6.6 hours of video and 117 coding exercises that run in the browser.</p></div>
+                    <div class="pt-card"><span class="pt-tag pt-tag--soon">In production</span><h3>Data Analysis</h3><p>Spreadsheets, SQL, Python and Power BI for business questions, with practice in the tool each lesson teaches. The first 9 lessons are built.</p></div>
+                    <div class="pt-card"><span class="pt-tag pt-tag--soon">On request</span><h3>A programme for your goals</h3><p>Fraud awareness and analytics, AI skills, or a track shaped around a sector you care about. Tell us what you need and we will say honestly what we can deliver and when.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="lp-section lp-section--white">
+            <div class="ac-wrap pt-two">
+                <div class="gb-photo"><img src="https://images.unsplash.com/photo-1592234511588-15f20b429473?auto=format&fit=crop&w=1000&q=70" alt="A young man learning on his laptop" loading="lazy"></div>
+                <div>
+                    <div class="lp-head" style="margin-bottom:0">
+                        <h2>See exactly what your support achieved</h2>
+                        <p>Our platform records every lesson, quiz attempt and hour of study, so your report comes from the system, not from estimates. Copying is switched off in quizzes and practice, and videos cannot be skipped on first viewing, so results reflect real learning.</p>
+                    </div>
+                    <div class="pt-report" aria-label="What a sponsor report covers">
+                        <h3>Your sponsor report shows</h3>
+                        <dl>
+                            <dt>Who started</dt><dd>Learners selected and active each week</dd>
+                            <dt>Progress</dt><dd>Lessons completed per learner and in total</dd>
+                            <dt>Results</dt><dd>Quiz pass rates and average scores</dd>
+                            <dt>Effort</dt><dd>Hours of learning recorded on the platform</dd>
+                            <dt>Completion</dt><dd>Certificates you can check at openfraudlabs.com/verify</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="lp-section" id="enquire">
+            <div class="ac-wrap gb-enq">
+                <div>
+                    <h2>Start a conversation</h2>
+                    <p class="ac-muted" style="font-size:1.05rem;line-height:1.65">Tell us a little about your group and what you have in mind. We reply by email with questions or a short proposal. You can also write to <a href="mailto:hello@openfraudlabs.com">hello@openfraudlabs.com</a>.</p>
+                    <div class="gb-photo"><img src="https://images.unsplash.com/photo-1694175271713-a6e2cc378980?auto=format&fit=crop&w=900&q=70" alt="A young man holding his laptop" loading="lazy"></div>
                 </div>
                 <form class="pt-form" id="pt-form" novalidate>
                     <div class="row">
-                        <label><span>Organisation</span><input name="org_name" required maxlength="160" autocomplete="organization"></label>
-                        <label><span>Type of organisation</span>
+                        <label><span>Organisation or group</span><input name="org_name" required maxlength="160" autocomplete="organization" placeholder="For example, Class of 2005 old students"></label>
+                        <label><span>Type</span>
                             <select name="org_type" required>
                                 <option value="">Choose one</option>
-                                <option>Government or agency</option><option>Elected representative's office</option><option>Foundation or charity</option>
-                                <option>Development partner</option><option>Company</option><option>University or school</option><option>Other</option>
+                                <option>Old students' association</option><option>Church, mosque or faith group</option><option>Community or diaspora association</option>
+                                <option>Company</option><option>Government or agency</option><option>Elected representative's office</option>
+                                <option>Foundation or charity</option><option>Development partner</option><option>Family or individual</option><option>Other</option>
                             </select></label>
                     </div>
                     <div class="row">
@@ -192,19 +254,19 @@
                     </div>
                     <div class="row">
                         <label><span>Email</span><input name="email" type="email" required maxlength="160" autocomplete="email"></label>
-                        <label><span>Phone <span class="opt">(optional)</span></span><input name="phone" type="tel" maxlength="40" autocomplete="tel"></label>
+                        <label><span>Phone or WhatsApp <span class="opt">(optional)</span></span><input name="phone" type="tel" maxlength="40" autocomplete="tel"></label>
                     </div>
                     <div class="row">
                         <label><span>Country</span><input name="country" maxlength="80" autocomplete="country-name"></label>
-                        <label><span>Learners you would like to sponsor <span class="opt">(roughly)</span></span><input name="learners" type="number" min="1" max="1000000" inputmode="numeric"></label>
+                        <label><span>Learners to sponsor <span class="opt">(roughly)</span></span><input name="learners" type="number" min="1" max="1000000" inputmode="numeric"></label>
                     </div>
                     <label><span>Programme</span>
                         <select name="programme">
                             <option value="">Not sure yet</option><option>Data Analysis</option><option>Data Science from Scratch</option><option>A programme for our goals</option>
                         </select></label>
-                    <label><span>Anything else we should know <span class="opt">(optional)</span></span><textarea name="message" maxlength="3000" placeholder="Who you want to reach, timing, budget range or questions"></textarea></label>
-                    <div class="pt-hp" aria-hidden="true"><label><span>Website</span><input name="website" tabindex="-1" autocomplete="off"></label></div>
-                    <button class="ac-btn ac-btn--primary lp-btn-lg" type="submit" id="pt-send">Send enquiry</button>
+                    <label><span>Anything else we should know <span class="opt">(optional)</span></span><textarea name="message" maxlength="3000" placeholder="Who you want to reach, timing or questions"></textarea></label>
+                    <div class="pt-hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+                    <button class="ac-btn ac-btn--primary lp-btn-lg" type="submit" id="pt-send">Send</button>
                     <div id="pt-msg" style="margin-top:1rem" aria-live="polite"></div>
                     <p class="ac-muted" style="font-size:.85rem;margin:.8rem 0 0">We use your details only to reply about sponsorship. See our <a href="/privacy/">Privacy Policy</a>.</p>
                 </form>
@@ -236,7 +298,7 @@
                 </ul>
             </div>
         </div>
-        <div class="ac-wrap ac-footer__legal">&copy; 2026 Open Fraud Labs. Certificates are certificates of course completion, not accredited qualifications.</div>
+        <div class="ac-wrap ac-footer__legal">&copy; 2026 Open Fraud Labs. Certificates are certificates of course completion, not accredited qualifications. <span class="gb-credit">Photos from Unsplash; the people shown are not Academy learners.</span></div>
     </footer>
     <script src="/assets/js/vendor/supabase-2.117.2.js"></script>
     <script src="/assets/js/learn.js?v=20261016b"></script>
@@ -251,7 +313,7 @@
                 if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email || '')) return OFL.notice(msg, 'Please enter a valid email address.', 'error');
                 btn.disabled = true; btn.textContent = 'Sending…';
                 var r = await OFL.sb.rpc('submit_partner_enquiry', { p: data });
-                btn.disabled = false; btn.textContent = 'Send enquiry';
+                btn.disabled = false; btn.textContent = 'Send';
                 if (r.error) return OFL.notice(msg, OFL.friendlyError(r.error), 'error');
                 form.reset(); OFL.notice(msg, 'Thank you. Your enquiry has reached us, and we will reply by email.', 'success');
                 if (window.dataLayer) window.dataLayer.push({ event: 'partner_enquiry' });
