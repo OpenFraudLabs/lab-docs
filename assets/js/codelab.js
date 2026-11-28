@@ -174,7 +174,7 @@
         if (!window.OFLSheet) { say('The practice sheet could not be loaded. Refresh the page and try again.', 'error'); box.appendChild(verdict); return; }
         var saved = null; try { saved = JSON.parse(store(key) || 'null'); } catch (e) {}
         var checks = practice.checks || [];
-        var sheet = window.OFLSheet.create(holder, { data: practice.data, rows: practice.rows, cols: practice.cols, edits: saved, lock: practice.lock !== false,
+        var sheet = window.OFLSheet.create(holder, { data: practice.data, rows: practice.rows, cols: practice.cols, edits: saved, lock: practice.lock !== false, pivot: practice.pivot,
             targets: checks.map(function (c) { return c.cell; }), onChange: function (e) { store(key, JSON.stringify(e)); } });
         function test(c) {
             var raw = sheet.raw(c.cell), v = sheet.value(c.cell);

@@ -288,7 +288,7 @@
     // The data model: raw text per cell, values worked out when asked for.
     function Model(o) {
         var data = o.data || [], width = 0; data.forEach(function (r) { width = Math.max(width, r.length); });
-        var nR = Math.min(99, Math.max(o.rows || 0, data.length + 2, 8)), nC = Math.min(26, Math.max(o.cols || 0, width + 2, 6));
+        var pa = o.pivot && parseRef(o.pivot.at), nR = Math.min(99, Math.max(o.rows || 0, data.length + 2, 8, pa ? pa.r + 10 : 0)), nC = Math.min(26, Math.max(o.cols || 0, width + 2, 6, pa ? pa.c + 3 : 0));
         var base = {}, locked = {}, edits = {}, memo = {}, busy = {};
         data.forEach(function (row, r) { row.forEach(function (v, c) { if (v === null || v === undefined || v === '') return; var k = colName(c) + (r + 1); base[k] = String(v); if (o.lock) locked[k] = true; }); });
         (o.targets || []).forEach(function (k) { delete locked[k]; });
@@ -317,17 +317,35 @@
             delete busy[k]; return (memo[k] = res);
         }
         return {
-            rows: nR, cols: nC, raw: raw, cell: cell, locked: function (k) { return !!locked[k]; },
+            rows: nR, cols: nC, width: width, raw: raw, cell: cell, locked: function (k) { return !!locked[k]; },
+            // Summarise the table that starts in A1: group by one column, then sum, count or average another.
+            pivot: function (rc, vc, agg) {
+                var groups = {}, order = [], total = { s: 0, n: 0 };
+                for (var r = 1; r < nR; r++) {
+                    var g = cell(colName(rc) + (r + 1)).v;
+                    if (g === null || g === '' || g instanceof Err) { if (r > 1 && cell(colName(rc) + r).v === null) break; continue; }
+                    var key = typeof g === 'number' ? fmtNum(g) : String(g).trim();
+                    var v = vc == null ? 1 : cell(colName(vc) + (r + 1)).v, num = typeof v === 'number' ? v : (agg === 'count' && v !== null && v !== '' ? 1 : null);
+                    if (!groups[key]) { groups[key] = { s: 0, n: 0, label: g }; order.push(key); }
+                    if (agg === 'count') { if (vc == null || (v !== null && v !== '')) { groups[key].n++; total.n++; } }
+                    else if (num !== null) { groups[key].s += num; groups[key].n++; total.s += num; total.n++; }
+                }
+                order.sort(function (a, b) { return compare(groups[a].label, groups[b].label); });
+                function out(x) { return agg === 'count' ? x.n : agg === 'average' ? (x.n ? x.s / x.n : 0) : x.s; }
+                return { rows: order.map(function (k) { return [groups[k].label, out(groups[k])]; }), total: out(total) };
+            },
             set: function (k, s) { if (locked[k]) return false; if (s === (base[k] || '')) delete edits[k]; else edits[k] = s; memo = {}; return true; },
             reset: function () { edits = {}; memo = {}; }, edits: function () { return edits; },
             value: function (k) { var v = cell(k).v; return v instanceof Err ? v.code : v; }, text: function (k) { return show(cell(k)); }
         };
     }
 
-    var CSS = '.sh{margin-top:.9rem}.sh-bar{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:.5rem;align-items:center;margin-bottom:.5rem}' +
+    var CSS = '.sh{margin-top:.9rem}.sh-bar{display:grid;grid-template-columns:64px minmax(0,1fr) auto auto;gap:.5rem;align-items:center;margin-bottom:.5rem}' +
         '.sh-name{font-weight:700;text-align:center;background:#EEF2F9;border-radius:8px;padding:.55rem .3rem;color:#0B1F3A}' +
         '.sh-in{font:inherit;font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.92rem;padding:.55rem .7rem;border:1.5px solid #CBD5E1;border-radius:8px;width:100%;min-width:0;background:#fff}' +
         '.sh-fill{font:inherit;font-size:.85rem;font-weight:600;padding:.55rem .8rem;border:1.5px solid #CBD5E1;border-radius:8px;background:#fff;color:#0B1F3A;cursor:pointer;white-space:nowrap}.sh-fill:hover{border-color:#1D4ED8}.sh-fill:disabled{opacity:.45;cursor:default}' +
+        '.sh-piv{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end;background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:10px;padding:.7rem .8rem;margin-bottom:.5rem}.sh-piv label{display:grid;gap:.2rem;font-size:.8rem;font-weight:600;color:#475569}.sh-piv select{font:inherit;font-size:.88rem;padding:.4rem .5rem;border:1.5px solid #CBD5E1;border-radius:8px;background:#fff;min-width:130px}.sh-piv p{flex-basis:100%;margin:0;font-size:.8rem;color:#475569}' +
+        '@media(max-width:560px){.sh-bar{grid-template-columns:repeat(4,minmax(0,1fr))}.sh-name{grid-column:1}.sh-in{grid-column:2/-1}.sh-bar .sh-fill{grid-column:span 2}.sh-bar .sh-fill:only-of-type{grid-column:1/-1}}' +
         '.sh-in:focus{outline:2px solid #1D4ED8;outline-offset:1px}.sh-in:disabled{background:#F3F5F9;color:#475569}' +
         '.sh-scroll{overflow:auto;max-height:440px;border:1.5px solid #CBD5E1;border-radius:10px;background:#fff}' +
         '.sh-grid{border-collapse:separate;border-spacing:0;font-size:.9rem;min-width:100%}' +
@@ -351,6 +369,30 @@
         input.type = 'text'; input.setAttribute('aria-label', 'Contents of the selected cell'); input.autocomplete = 'off'; input.spellcheck = false; input.setAttribute('autocapitalize', 'off'); input.setAttribute('autocorrect', 'off');
         var fill = h('button', 'sh-fill', 'Fill down \u2193'); fill.type = 'button'; fill.title = 'Copy this cell to the cell below. References move down one row unless they are fixed with $.';
         bar.append(name, input, fill);
+        var piv = null, pivBtn = null;
+        if (o.pivot) {
+            var heads = []; for (var hc = 0; hc < m.width; hc++) { var hv = m.text(colName(hc) + '1'); if (hv) heads.push([hc, hv]); }
+            pivBtn = h('button', 'sh-fill', 'Pivot table'); pivBtn.type = 'button'; pivBtn.setAttribute('aria-expanded', 'false');
+            bar.appendChild(pivBtn);
+            piv = h('div', 'sh-piv'); piv.hidden = true;
+            function pick(label, opts, first) { var l = h('label', '', label), sl = h('select'); if (first) { var f0 = h('option', '', first); f0.value = ''; sl.appendChild(f0); } opts.forEach(function (x) { var op = h('option', '', x[1]); op.value = String(x[0]); sl.appendChild(op); }); l.appendChild(sl); piv.appendChild(l); return sl; }
+            var pRows = pick('Rows', heads), pVals = pick('Values', heads, '(count rows)'), pAgg = pick('Summarise by', [['sum', 'Sum'], ['count', 'Count'], ['average', 'Average']]);
+            if (heads.length > 1) pVals.value = String(heads[heads.length - 1][0]);
+            var pGo = h('button', 'sh-fill', 'Create'); pGo.type = 'button'; piv.appendChild(pGo);
+            piv.appendChild(h('p', '', 'The pivot table is placed with its top-left corner at ' + o.pivot.at + '. Creating it again replaces it.'));
+            pivBtn.addEventListener('click', function () { piv.hidden = !piv.hidden; pivBtn.setAttribute('aria-expanded', String(!piv.hidden)); });
+            pGo.addEventListener('click', function () {
+                var at = parseRef(o.pivot.at), rc = +pRows.value, vc = pVals.value === '' ? null : +pVals.value, agg = pAgg.value;
+                if (vc === null && agg !== 'count') { agg = 'count'; pAgg.value = 'count'; }
+                var res = m.pivot(rc, vc, agg), aggName = { sum: 'Sum', count: 'Count', average: 'Average' }[agg];
+                for (var rr = at.r; rr < m.rows; rr++) for (var cc = at.c; cc < Math.min(m.cols, at.c + 2); cc++) { var kk = colName(cc) + (rr + 1); if (!m.locked(kk)) m.set(kk, ''); }
+                function put(r2, c2, v) { var kk = colName(at.c + c2) + (at.r + r2 + 1); if (at.r + r2 < m.rows && at.c + c2 < m.cols && !m.locked(kk)) var t = String(v); m.set(kk, typeof v === 'number' ? fmtNum(v) : (typeof literal(t).v === 'string' && t[0] !== '=' && t[0] !== "'" ? t : "'" + t)); }
+                put(0, 0, m.text(colName(rc) + '1')); put(0, 1, vc === null ? 'Count of rows' : aggName + ' of ' + m.text(colName(vc) + '1'));
+                res.rows.forEach(function (row, i) { put(i + 1, 0, row[0]); put(i + 1, 1, row[1]); });
+                put(res.rows.length + 1, 0, 'Grand total'); put(res.rows.length + 1, 1, res.total);
+                if (o.onChange) o.onChange(m.edits()); select(o.pivot.at, false);
+            });
+        }
         var scroll = h('div', 'sh-scroll'), table = h('table', 'sh-grid'); table.setAttribute('role', 'grid'); table.setAttribute('aria-label', 'Practice spreadsheet');
         var thead = h('thead'), hr = h('tr'); hr.appendChild(h('th', '', ''));
         for (var c = 0; c < m.cols; c++) hr.appendChild(h('th', '', colName(c)));
@@ -365,7 +407,8 @@
         var help = h('details', 'sh-help'); help.appendChild(h('summary', '', 'How to use the sheet'));
         var hp = h('p', '', 'Select a cell, type a value or a formula in the box above and press Enter. A formula starts with =, for example =SUM(C2:C7). While you are typing a formula, click a cell to add it to the formula. Fill down copies the selected cell to the cell below, moving its references down one row unless they are fixed with $, as in $B$7. Blue cells are where your answers go. Grey cells hold the data and cannot be changed. Functions you can use include SUM, AVERAGE, COUNT, COUNTA, MIN, MAX, ROUND, IF, IFERROR, AND, OR, SUMIF, SUMIFS, COUNTIF, COUNTIFS, AVERAGEIFS, VLOOKUP, XLOOKUP, INDEX, MATCH, TRIM, UPPER, LOWER, PROPER, LEFT, RIGHT, MID, LEN, SUBSTITUTE, VALUE, TEXT, DATE, YEAR and MONTH.');
         help.appendChild(hp);
-        wrap.append(bar, scroll, help); host.appendChild(wrap);
+        wrap.append(bar); if (piv) wrap.appendChild(piv); wrap.append(scroll, help); host.appendChild(wrap);
+        if (o.pivot) hp.textContent += ' Pivot table summarises the table: choose the column to group by in Rows, the column to add up in Values, and how to summarise it, then press Create.';
 
         function paint() {
             Object.keys(cells).forEach(function (k) {
