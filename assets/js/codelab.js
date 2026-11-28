@@ -207,6 +207,7 @@
     function mount(box, practice, opts) {
         if (practice && practice.type === 'answer') return mountAnswer(box, practice, opts);
         if (practice && practice.type === 'sheet') return mountSheet(box, practice, opts);
+        if (practice && practice.type === 'sql') { if (window.OFLSql) return window.OFLSql.mount(box, practice, opts); box.textContent = 'The SQL practice could not be loaded. Refresh the page and try again.'; return; }
         var el = window.OFL.el;
         var key = 'ofl-lab:' + opts.course + ':' + opts.lesson + (opts.ex ? ':' + opts.ex : '');
         var ns = null, running = false;
