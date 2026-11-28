@@ -1386,7 +1386,7 @@
                     function read() { return { stipend: +f1[1].value || 0, data_allowance: +f2[1].value || 0, start_on: f3[1].value || null, months: +f4[1].value || 1 }; }
                     var tb = el('tbody'), tot = 0;
                     (d.schedule || []).forEach(function (x) { var m = (+x.stipend || 0) + (+x.data_allowance || 0); tot += m;
-                        tb.appendChild(el('tr', {}, el('td', { text: x.month }), el('td', { text: naira(x.data_allowance) + ' on ' + dDay(x.data_on) }), el('td', { text: naira(x.stipend) + ' on ' + dDay(x.stipend_on) }), el('td', { text: naira(m) }))); });
+                        tb.appendChild(el('tr', {}, el('td', { text: x.month }), el('td', { text: naira(x.data_allowance) + (x.data_on ? ' on ' + dDay(x.data_on) : ' after the onboarding checklist') }), el('td', { text: naira(x.stipend) + ' on ' + dDay(x.stipend_on) }), el('td', { text: naira(m) }))); });
                     var table = el('table', { class: 'of-pay' }, el('thead', {}, el('tr', {}, el('th', { text: 'Month' }), el('th', { text: 'Data allowance (first working day)' }), el('th', { text: 'Stipend (26th)' }), el('th', { text: 'Month total' }))), tb,
                         el('tfoot', {}, el('tr', {}, el('td', { colspan: '3', text: 'Total for the internship, ' + dOnly(t.start_on) + ' to ' + dOnly(t.end_on) }), el('td', { text: naira(tot) }))));
                     var emailBox = el('input', { type: 'checkbox' }); emailBox.checked = true;
