@@ -324,7 +324,7 @@
                 for (var r = 1; r < nR; r++) {
                     var g = cell(colName(rc) + (r + 1)).v;
                     if (g === null || g === '' || g instanceof Err) { if (r > 1 && cell(colName(rc) + r).v === null) break; continue; }
-                    var key = typeof g === 'number' ? fmtNum(g) : String(g).trim();
+                    var key = typeof g === 'number' ? fmtNum(g) : String(g);
                     var v = vc == null ? 1 : cell(colName(vc) + (r + 1)).v, num = typeof v === 'number' ? v : (agg === 'count' && v !== null && v !== '' ? 1 : null);
                     if (!groups[key]) { groups[key] = { s: 0, n: 0, label: g }; order.push(key); }
                     if (agg === 'count') { if (vc == null || (v !== null && v !== '')) { groups[key].n++; total.n++; } }
@@ -371,7 +371,7 @@
         bar.append(name, input, fill);
         var piv = null, pivBtn = null;
         if (o.pivot) {
-            var heads = []; for (var hc = 0; hc < m.width; hc++) { var hv = m.text(colName(hc) + '1'); if (hv) heads.push([hc, hv]); }
+            var heads = []; for (var hc = 0; hc < m.width; hc++) { var hv = m.text(colName(hc) + '1'); if (!hv) break; heads.push([hc, hv]); }
             pivBtn = h('button', 'sh-fill', 'Pivot table'); pivBtn.type = 'button'; pivBtn.setAttribute('aria-expanded', 'false');
             bar.appendChild(pivBtn);
             piv = h('div', 'sh-piv'); piv.hidden = true;
