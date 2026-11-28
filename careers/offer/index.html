@@ -325,7 +325,7 @@
                     form.hidden = true; return;
                 }
                 if (m.profile_status === 'submitted') {
-                    st.appendChild(el('div', { class: 'ap-state' }, el('span', { class: 'ap-state__tag', text: 'Submitted' }), el('h2', { text: 'Waiting for approval' }), el('p', { text: 'Your staff profile is with the founder. You can still update it below.' })));
+                    st.appendChild(el('div', { class: 'ap-state' }, el('span', { class: 'ap-state__tag', text: 'Submitted' }), el('h2', { text: 'Waiting for approval' }), el('p', { text: 'Your staff profile is with Admin for approval. You can still update it below.' })));
                 } else if (m.profile_status === 'returned') {
                     st.appendChild(el('div', { class: 'ap-state ap-state--fix' }, el('span', { class: 'ap-state__tag', text: 'Please update' }), el('h2', { text: 'A few changes needed' }), el('p', { class: 'ap-note', text: m.profile_note || '' })));
                 }
