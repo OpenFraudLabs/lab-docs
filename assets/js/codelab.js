@@ -145,7 +145,7 @@
         box.appendChild(status);
         box.appendChild(verdict);
         box.appendChild(out);
-        box.appendChild(el('p', { class: 'ac-muted lab-note', text: 'Your code runs privately in your browser, and is saved on this device. DATA_URL is the address of the practice loans dataset.' }));
+        box.appendChild(el('p', { class: 'ac-muted lab-note', text: 'Your work runs privately in your browser, and is saved on this device.' + (/DATA_URL/.test((practice.starter || '') + (practice.check || '')) ? ' DATA_URL is the address of the practice loans dataset.' : '') }));
 
         function say(t) { status.textContent = t || ''; }
         function busy(b) { running = b; runBtn.disabled = chkBtn.disabled = b; }
