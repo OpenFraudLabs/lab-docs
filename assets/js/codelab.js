@@ -163,7 +163,7 @@
 
     // Practice in a spreadsheet: the learner writes formulas in a small sheet that runs on the page, and named cells are checked.
     // practice = { type: 'sheet', title, prompt, hint, why, data: [[row 1], [row 2], ...], rows, cols,
-    //              checks: [{ cell: 'F2', value: 145, tol: 0.005, formula: true, uses: 'SUMIFS' or ['XLOOKUP', 'INDEX'], label }] }
+    //              checks: [{ cell: 'F2', value: 145, tol: 0.005, formula: true, uses: 'SUMIFS' or ['XLOOKUP', 'INDEX'], has: 'regex the formula must match', hasMsg }] }
     function mountSheet(box, practice, opts) {
         var el = window.OFL.el, key = 'ofl-sheet:' + opts.course + ':' + opts.lesson + (opts.ex ? ':' + opts.ex : '');
         box.textContent = '';
@@ -182,6 +182,7 @@
             if (c.formula !== false && raw[0] !== '=') return 'Cell ' + c.cell + ' needs a formula that starts with =, not a typed value.';
             var uses = c.uses ? [].concat(c.uses) : [];
             if (uses.length && !uses.some(function (u) { return new RegExp('(^|[^A-Za-z])' + u + '\\s*\\(', 'i').test(raw); })) return 'Use ' + uses.join(' or ') + ' in cell ' + c.cell + '.';
+            if (c.has && !new RegExp(c.has, 'i').test(raw)) return c.hasMsg || ('The formula in cell ' + c.cell + ' is missing something this exercise asks for.');
             var ok = typeof c.value === 'number' ? typeof v === 'number' && Math.abs(v - c.value) <= (c.tol != null ? c.tol : 0.005)
                 : String(v).trim().toLowerCase() === String(c.value).trim().toLowerCase();
             if (ok) return null;

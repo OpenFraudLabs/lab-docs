@@ -254,6 +254,19 @@
         throw new Err('#ERROR!');
     }
 
+    // Copy a formula to another cell the way a spreadsheet does: references move with it unless they are fixed with $.
+    function shift(raw, dr, dc) {
+        if (raw[0] !== '=') return raw;
+        return raw.split(/("(?:[^"]|"")*")/).map(function (part, i) {
+            if (i % 2) return part;
+            return part.replace(/(^|[^A-Za-z0-9_$])(\$?)([A-Za-z]{1,2})(\$?)(\d{1,3})(?![A-Za-z0-9_(])/g, function (all, pre, fc, col, fr, row) {
+                var p = parseRef(col + row); if (!p) return all;
+                var c = fc ? p.c : p.c + dc, r = fr ? p.r : p.r + dr; if (c < 0 || r < 0 || c > 701) return pre + '#REF!';
+                return pre + fc + colName(c) + fr + (r + 1);
+            });
+        }).join('');
+    }
+
     function literal(s) {
         if (s === '') return { v: null };
         if (s[0] === "'") return { v: s.slice(1) };
@@ -311,9 +324,10 @@
         };
     }
 
-    var CSS = '.sh{margin-top:.9rem}.sh-bar{display:grid;grid-template-columns:64px minmax(0,1fr);gap:.5rem;align-items:center;margin-bottom:.5rem}' +
+    var CSS = '.sh{margin-top:.9rem}.sh-bar{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:.5rem;align-items:center;margin-bottom:.5rem}' +
         '.sh-name{font-weight:700;text-align:center;background:#EEF2F9;border-radius:8px;padding:.55rem .3rem;color:#0B1F3A}' +
         '.sh-in{font:inherit;font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.92rem;padding:.55rem .7rem;border:1.5px solid #CBD5E1;border-radius:8px;width:100%;min-width:0;background:#fff}' +
+        '.sh-fill{font:inherit;font-size:.85rem;font-weight:600;padding:.55rem .8rem;border:1.5px solid #CBD5E1;border-radius:8px;background:#fff;color:#0B1F3A;cursor:pointer;white-space:nowrap}.sh-fill:hover{border-color:#1D4ED8}.sh-fill:disabled{opacity:.45;cursor:default}' +
         '.sh-in:focus{outline:2px solid #1D4ED8;outline-offset:1px}.sh-in:disabled{background:#F3F5F9;color:#475569}' +
         '.sh-scroll{overflow:auto;max-height:440px;border:1.5px solid #CBD5E1;border-radius:10px;background:#fff}' +
         '.sh-grid{border-collapse:separate;border-spacing:0;font-size:.9rem;min-width:100%}' +
@@ -335,7 +349,8 @@
         host.textContent = '';
         var wrap = h('div', 'sh'), bar = h('div', 'sh-bar'), name = h('div', 'sh-name', sel), input = h('input', 'sh-in');
         input.type = 'text'; input.setAttribute('aria-label', 'Contents of the selected cell'); input.autocomplete = 'off'; input.spellcheck = false; input.setAttribute('autocapitalize', 'off'); input.setAttribute('autocorrect', 'off');
-        bar.append(name, input);
+        var fill = h('button', 'sh-fill', 'Fill down \u2193'); fill.type = 'button'; fill.title = 'Copy this cell to the cell below. References move down one row unless they are fixed with $.';
+        bar.append(name, input, fill);
         var scroll = h('div', 'sh-scroll'), table = h('table', 'sh-grid'); table.setAttribute('role', 'grid'); table.setAttribute('aria-label', 'Practice spreadsheet');
         var thead = h('thead'), hr = h('tr'); hr.appendChild(h('th', '', ''));
         for (var c = 0; c < m.cols; c++) hr.appendChild(h('th', '', colName(c)));
@@ -348,7 +363,7 @@
         }
         table.appendChild(tbody); scroll.appendChild(table);
         var help = h('details', 'sh-help'); help.appendChild(h('summary', '', 'How to use the sheet'));
-        var hp = h('p', '', 'Select a cell, type a value or a formula in the box above and press Enter. A formula starts with =, for example =SUM(C2:C7). While you are typing a formula, click a cell to add it to the formula. Blue cells are where your answers go. Grey cells hold the data and cannot be changed. Functions you can use include SUM, AVERAGE, COUNT, COUNTA, MIN, MAX, ROUND, IF, IFERROR, AND, OR, SUMIF, SUMIFS, COUNTIF, COUNTIFS, AVERAGEIFS, VLOOKUP, XLOOKUP, INDEX, MATCH, TRIM, UPPER, LOWER, PROPER, LEFT, RIGHT, MID, LEN, SUBSTITUTE, VALUE, TEXT, DATE, YEAR and MONTH.');
+        var hp = h('p', '', 'Select a cell, type a value or a formula in the box above and press Enter. A formula starts with =, for example =SUM(C2:C7). While you are typing a formula, click a cell to add it to the formula. Fill down copies the selected cell to the cell below, moving its references down one row unless they are fixed with $, as in $B$7. Blue cells are where your answers go. Grey cells hold the data and cannot be changed. Functions you can use include SUM, AVERAGE, COUNT, COUNTA, MIN, MAX, ROUND, IF, IFERROR, AND, OR, SUMIF, SUMIFS, COUNTIF, COUNTIFS, AVERAGEIFS, VLOOKUP, XLOOKUP, INDEX, MATCH, TRIM, UPPER, LOWER, PROPER, LEFT, RIGHT, MID, LEN, SUBSTITUTE, VALUE, TEXT, DATE, YEAR and MONTH.');
         help.appendChild(hp);
         wrap.append(bar, scroll, help); host.appendChild(wrap);
 
@@ -364,6 +379,7 @@
         function select(k, focusCell) {
             if (!cells[k]) return; if (cells[sel]) cells[sel].tabIndex = -1;
             sel = k; cells[k].tabIndex = 0; name.textContent = k; input.value = m.raw(k); input.disabled = m.locked(k); before = null; paint();
+            var below = step(k, 1, 0); fill.disabled = m.locked(k) || below === k || m.locked(below);
             if (focusCell) cells[k].focus({ preventScroll: false });
         }
         function step(k, dr, dc) { var p = parseRef(k), r = Math.min(m.rows - 1, Math.max(0, p.r + dr)), c = Math.min(m.cols - 1, Math.max(0, p.c + dc)); return colName(c) + (r + 1); }
@@ -396,6 +412,12 @@
             else if (e.key === 'Escape') { e.preventDefault(); input.value = before === null ? m.raw(sel) : before; before = null; cells[sel].focus(); }
         });
         input.addEventListener('blur', function () { if (before !== null) commit(); });
+        fill.addEventListener('mousedown', function (e) { e.preventDefault(); });
+        fill.addEventListener('click', function () {
+            if (document.activeElement === input) commit();
+            var src = m.raw(sel), below = step(sel, 1, 0); if (src === '' || below === sel || m.locked(below)) return;
+            m.set(below, shift(src, 1, 0)); if (o.onChange) o.onChange(m.edits()); select(below, true);
+        });
 
         var first = (o.targets || [])[0]; select(first && cells[first] ? first : 'A1', false);
         return {
@@ -405,6 +427,6 @@
         };
     }
 
-    var api = { create: create, model: Model, colName: colName };
+    var api = { create: create, model: Model, colName: colName, shift: shift };
     if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OFLSheet = api;
 })(typeof window !== 'undefined' ? window : this);
