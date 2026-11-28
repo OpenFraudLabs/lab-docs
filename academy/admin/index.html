@@ -379,6 +379,7 @@
                 </section>
                 <section class="ac-admin__sec" id="staff-sec" data-cap="view_staff">
                     <div class="ac-admin__head"><h2>Staff and roles</h2><p class="ac-muted" id="staff-note">Who can use this page and what they can do. Only the owner can give or remove roles, and nobody can change the owner.</p></div>
+                    <div id="susp-box" class="org-card" hidden></div>
                     <div class="ac-table-wrap"><table class="ac-table" id="staff-table"></table></div>
                     <div id="rights-box" hidden><h3 style="margin:1.5rem 0 .3rem">Extra rights</h3><p class="ac-muted ac-small">On top of their role, tick any extra right a staff member should have. It works straight away, is recorded, and they get an email. Only you can change roles and rights.</p><div class="ac-table-wrap"><table class="ac-table" id="rights-table"></table></div></div>
                     <details class="ac-roles"><summary>What each role can do</summary>
@@ -1711,12 +1712,41 @@
             if (can('manage_applications') || can('manage_roles')) loadOrg();
             await loadCourses(); loadScholarships(); loadContent(); loadCohorts(); loadRoles(); loadIncomplete();
             var staffRoles = {};
+            async function loadSuspended() {
+                var box = document.getElementById('susp-box'); if (!box || !can('manage_learners')) return;
+                var r = await sb.rpc('admin_suspended'); if (r.error) return; var rows = r.data || [];
+                box.hidden = false; box.textContent = '';
+                box.append(el('h3', { text: 'Suspended accounts' + (rows.length ? ' (' + rows.length + ')' : '') }),
+                    el('p', { class: 'ac-muted ac-small', text: 'Suspended people are logged out and cannot use the site. The system suspends an account by itself when it sees quiz or lesson gaming: 10 attempts at one quiz in 10 minutes, 30 quiz attempts in an hour, or 8 lessons completed in an hour. You get an email each time. Only the owner can lift an automatic suspension.' }));
+                if (!rows.length) return box.appendChild(el('p', { class: 'ac-muted', text: 'No one is suspended.' }));
+                rows.forEach(function (x) {
+                    var who = x.name || x.email, row = el('div', { class: 'ofl-actions', style: 'justify-content:space-between;border-top:1px solid var(--line);padding:.6rem 0' },
+                        el('div', {}, el('b', { text: who + (x.staff_role ? ' (' + (ROLE_NAME[x.staff_role] || x.staff_role) + ')' : '') }), el('div', { class: 'ac-muted ac-small', text: x.email + ' \u00b7 ' + (x.auto ? 'by the system' : 'by staff') + ' on ' + dt(x.suspended_at) }), el('div', { class: 'ac-small', text: x.reason || 'No reason recorded.' })));
+                    if (!x.auto || role === 'owner') row.appendChild(el('button', { class: 'ac-btn ac-btn--primary ac-btn--sm', type: 'button', text: 'Unsuspend', onclick: async function () {
+                        if (!window.confirm('Unsuspend ' + who + '? They can log in again straight away.')) return;
+                        this.disabled = true; var res = await sb.rpc('admin_manage_user', { p_user: x.user_id, p_action: 'reactivate', p_value: null }); this.disabled = false;
+                        if (res.error) return OFL.notice(msg, OFL.friendlyError(res.error), 'error');
+                        OFL.notice(msg, who + ' is active again.', 'success'); loadSuspended(); } }));
+                    box.appendChild(row);
+                });
+            }
+            loadSuspended();
             if (can('view_staff')) (async function staff() {
                 var r = await sb.rpc('admin_staff'), t = document.getElementById('staff-table');
                 t.textContent = '';
-                t.appendChild(el('thead', {}, el('tr', {}, el('th', { text: 'Name' }), el('th', { text: 'Email' }), el('th', { text: 'Role' }))));
+                t.appendChild(el('thead', {}, el('tr', {}, el('th', { text: 'Name' }), el('th', { text: 'Email' }), el('th', { text: 'Role' }), el('th', { text: 'Account' }))));
                 var tb = el('tbody'); t.appendChild(tb);
                 (r.data || []).forEach(function (x) {
+                    var acc = el('td');
+                    if (x.staff_role === 'owner') acc.appendChild(el('span', { class: 'ac-muted', text: 'Active' }));
+                    else if (can('manage_roles')) acc.append(el('span', { class: 'ac-muted', text: x.suspended ? 'Suspended ' : 'Active ' }), el('button', { class: 'ac-btn ac-btn--' + (x.suspended ? 'primary' : 'danger') + ' ac-btn--sm', type: 'button', text: x.suspended ? 'Unsuspend' : 'Suspend now', onclick: async function () {
+                        var why = null;
+                        if (!x.suspended) { why = window.prompt('Suspend ' + (x.full_name || x.email) + ' now? They are logged out and lose all access until you unsuspend them. Reason (kept in the admin log):', ''); if (why === null) return; }
+                        else if (!window.confirm('Unsuspend ' + (x.full_name || x.email) + '? They can log in again straight away.')) return;
+                        this.disabled = true; var res = await sb.rpc('admin_manage_user', { p_user: x.user_id, p_action: x.suspended ? 'reactivate' : 'suspend', p_value: why }); this.disabled = false;
+                        if (res.error) return OFL.notice(msg, OFL.friendlyError(res.error), 'error');
+                        OFL.notice(msg, (x.full_name || x.email) + (x.suspended ? ' is active again.' : ' is suspended.'), 'success'); staff(); loadSuspended(); } }));
+                    else acc.appendChild(el('span', { class: 'ac-muted', text: x.suspended ? 'Suspended' : 'Active' }));
                     staffRoles[x.user_id] = x.staff_role;
                     var cell = el('td');
                     if (can('manage_roles') && x.staff_role !== 'owner') {
@@ -1730,7 +1760,7 @@
                         });
                         cell.appendChild(sel);
                     } else cell.appendChild(el('span', { class: 'ac-rolebadge' + (x.staff_role === 'owner' ? ' is-owner' : ''), text: ROLE_NAME[x.staff_role] || x.staff_role }));
-                    tb.appendChild(el('tr', {}, el('td', { text: x.full_name || '-' }), el('td', { text: x.email }), cell));
+                    tb.appendChild(el('tr', {}, el('td', { text: x.full_name || '-' }), el('td', { text: x.email }), cell, acc));
                 });
             })();
             if (can('manage_roles')) (async function rights() {
