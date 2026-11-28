@@ -65,6 +65,17 @@
         .ac-panel[data-panel="watch"]{background:radial-gradient(700px 300px at 50% -10%,rgba(72,118,255,.22),transparent 70%),#0B1322;border-color:#1B2A44;color:#C9D4EA;box-shadow:0 18px 40px rgba(11,19,34,.25)}
         .ac-panel[data-panel="watch"] h3,.ac-panel[data-panel="watch"] .ac-follow strong{color:#fff}
         .ac-panel[data-panel="watch"] .ac-watch__meta p,.ac-panel[data-panel="watch"] .ac-follow p,.ac-panel[data-panel="watch"] .ac-muted{color:#A9B8D6}
+        .ans-body{display:grid;gap:.6rem;margin-top:.9rem}
+        .ans-opt{display:flex;gap:.8rem;align-items:flex-start;text-align:left;font:inherit;background:#fff;border:1.5px solid var(--line-2);border-radius:12px;padding:.8rem 1rem;cursor:pointer;color:var(--ink)}
+        .ans-opt b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#EEF2F9;color:var(--blue);flex:none;font-size:.85rem}
+        .ans-opt:hover{border-color:var(--blue)}.ans-opt[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-wash)}.ans-opt[aria-pressed="true"] b{background:var(--blue);color:#fff}
+        .ans-order{list-style:none;margin:0;padding:0;display:grid;gap:.5rem;counter-reset:ans}
+        .ans-order li{counter-increment:ans;display:flex;align-items:center;justify-content:space-between;gap:.8rem;background:#fff;border:1.5px solid var(--line-2);border-radius:12px;padding:.6rem .7rem .6rem 1rem}
+        .ans-order li>span:first-child:before{content:counter(ans) ". ";font-weight:700;color:var(--blue)}
+        .ans-move{display:flex;gap:.35rem;flex:none}.ans-move button{width:38px;height:38px;border-radius:9px;border:1.5px solid var(--line-2);background:#fff;font-size:1rem;cursor:pointer}.ans-move button:disabled{opacity:.35;cursor:default}.ans-move button:not(:disabled):hover{border-color:var(--blue)}
+        .ans-row{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:.8rem;align-items:center;background:#fff;border:1.5px solid var(--line-2);border-radius:12px;padding:.7rem 1rem}
+        .ans-row select{font:inherit;padding:.5rem .6rem;border:1.5px solid var(--line-2);border-radius:9px;background:#fff;width:100%}
+        @media(max-width:560px){.ans-row{grid-template-columns:1fr}}
         .yt-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
         .yt-shield{position:absolute;inset:0 0 44px 0;background:transparent;border:0;cursor:pointer;z-index:2;padding:0}
         .yt-ctl{position:absolute;left:0;right:0;bottom:0;height:44px;display:flex;align-items:center;gap:10px;padding:0 12px;background:rgba(10,16,28,.94);z-index:3;color:#fff}
@@ -230,7 +241,7 @@
     <script src="/assets/js/learn.js?v=20261016b"></script>
     <script src="/assets/js/academy.js?v=20261128"></script>
     <script src="/assets/js/vendor/marked-18.0.14.js"></script>
-    <script src="/assets/js/codelab.js?v=20261128"></script>
+    <script src="/assets/js/codelab.js?v=20261128b"></script>
     <script src="/assets/js/integrity.js?v=20261128"></script>
     <script>OFLGuard.protect('[data-panel="quiz"]', 'quiz'); OFLGuard.protect('#lab', 'code');</script>
     <script>
@@ -549,7 +560,7 @@
                 if (peerKey && course === 'data-science') box.appendChild(el('p', { class: 'ac-callout' }, 'Finished the project? ',
                     el('a', { href: '/academy/review/?course=' + course + '&a=' + peerKey, text: 'Share it for peer review' }),
                     ': three learners score it with a rubric, you review three in return, and you get a reviewed portfolio piece.'));
-                if (exercisesOf(spec).length) box.appendChild(el('p', { class: 'ac-callout' }, 'Practise in your browser: the ', el('strong', { text: 'Practice' }), ' tab has ' + exercisesOf(spec).length + ' short coding exercises on this lesson. Python runs right in the page, nothing to install.'));
+                if (exercisesOf(spec).length) box.appendChild(el('p', { class: 'ac-callout' }, 'Practise in your browser: the ', el('strong', { text: 'Practice' }), ' tab has ' + exercisesOf(spec).length + (exercisesOf(spec).some(function (x) { return !x.type || x.type === 'python'; }) ? ' short coding exercises on this lesson. Python runs right in the page, nothing to install.' : ' short exercises on this lesson, checked as you go.')));
                 var d = el('details', {}, el('summary', { text: 'Full transcript' }));
                 (spec.transcript || []).forEach(function (c) {
                     d.appendChild(el('h3', { text: c.title }));

@@ -103,7 +103,66 @@
         try { if (val === undefined) return localStorage.getItem(key); localStorage.setItem(key, val); } catch (e) { return null; }
     }
 
+    // Practice without code: choose one answer, put steps in order, or match items. Used for lessons that teach ideas rather than a tool.
+    // practice = { type: 'answer', kind: 'choice' | 'order' | 'match', title, prompt, hint, why, ... }
+    function mountAnswer(box, practice, opts) {
+        var el = window.OFL.el, key = 'ofl-ans:' + opts.course + ':' + opts.lesson + (opts.ex ? ':' + opts.ex : '');
+        box.textContent = '';
+        box.appendChild(el('div', { class: 'lab-task' }, el('span', { class: 'lab-eyebrow', text: opts.label || 'Practice \u00b7 required before the quiz' }), el('h2', { text: practice.title }), el('p', { text: practice.prompt })));
+        var saved = null; try { saved = JSON.parse(store(key) || 'null'); } catch (e) {}
+        var body = el('div', { class: 'ans-body' }), verdict = el('div', { class: 'lab-verdict', 'aria-live': 'polite' }), read;
+        function keep(v) { store(key, JSON.stringify(v)); }
+        if (practice.kind === 'choice') {
+            var picked = typeof saved === 'number' ? saved : -1, cards = [];
+            practice.options.forEach(function (o, i) {
+                var b = el('button', { class: 'ans-opt', type: 'button', 'aria-pressed': String(i === picked) }, el('b', { text: String.fromCharCode(65 + i) }), el('span', { text: o }));
+                b.addEventListener('click', function () { picked = i; keep(i); cards.forEach(function (c, k) { c.setAttribute('aria-pressed', String(k === i)); }); });
+                cards.push(b); body.appendChild(b);
+            });
+            read = function () { return picked < 0 ? { empty: 'Choose one answer first.' } : { ok: picked === practice.answer }; };
+        } else if (practice.kind === 'order') {
+            var order = Array.isArray(saved) && saved.length === practice.items.length ? saved.slice() : practice.items.slice();
+            var list = el('ol', { class: 'ans-order' });
+            function draw() {
+                list.textContent = '';
+                order.forEach(function (t, i) {
+                    function move(d) { var j = i + d; if (j < 0 || j >= order.length) return; var x = order[i]; order[i] = order[j]; order[j] = x; keep(order); draw(); var bs = list.children[j].querySelectorAll('button'); (bs[d < 0 ? 0 : 1] || bs[0]).focus(); }
+                    list.appendChild(el('li', {}, el('span', { text: t }), el('span', { class: 'ans-move' },
+                        el('button', { type: 'button', 'aria-label': 'Move ' + t + ' up', disabled: i === 0 ? 'disabled' : null, text: '\u2191', onclick: function () { move(-1); } }),
+                        el('button', { type: 'button', 'aria-label': 'Move ' + t + ' down', disabled: i === order.length - 1 ? 'disabled' : null, text: '\u2193', onclick: function () { move(1); } }))));
+                });
+            }
+            draw(); body.appendChild(list);
+            read = function () { return { ok: order.join('|') === practice.answer.join('|') }; };
+        } else {
+            var picks = Array.isArray(saved) && saved.length === practice.rows.length ? saved.slice() : practice.rows.map(function () { return ''; });
+            practice.rows.forEach(function (r, i) {
+                var sel = el('select', { 'aria-label': 'Answer for: ' + r.text }, el('option', { value: '', text: 'Choose\u2026' }));
+                practice.options.forEach(function (o) { sel.appendChild(el('option', { value: o, text: o })); });
+                sel.value = picks[i] || ''; sel.addEventListener('change', function () { picks[i] = sel.value; keep(picks); });
+                body.appendChild(el('label', { class: 'ans-row' }, el('span', { text: r.text }), sel));
+            });
+            read = function () {
+                if (picks.some(function (p) { return !p; })) return { empty: 'Choose an answer for every line first.' };
+                var wrong = practice.rows.filter(function (r, i) { return picks[i] !== r.answer; });
+                return { ok: !wrong.length, note: wrong.length ? 'Look again at: ' + wrong[0].text : '' };
+            };
+        }
+        var chk = el('button', { class: 'ac-btn ac-btn--primary ac-btn--sm', type: 'button', text: 'Check my answer' }), hint = el('button', { class: 'ac-btn ac-btn--secondary ac-btn--sm', type: 'button', text: 'Hint', hidden: !practice.hint });
+        function say(text, kind) { verdict.textContent = ''; verdict.appendChild(el('div', { class: 'ofl-notice ofl-notice--' + kind, text: text })); }
+        chk.addEventListener('click', async function () {
+            var r = read();
+            if (r.empty) return say(r.empty, 'info');
+            if (r.ok) { say('Correct. ' + (practice.why || ''), 'success'); if (opts.onPass) opts.onPass(); }
+            else { say('Not quite yet. ' + (r.note || 'Have another look, or open the hint.'), 'info'); if (opts.onEvent) await opts.onEvent('practice_failed'); }
+        });
+        hint.addEventListener('click', function () { say(practice.hint, 'info'); });
+        box.append(body, el('div', { class: 'lab-actions' }, chk, hint), verdict,
+            el('p', { class: 'ac-muted lab-note', text: 'Your answers are saved on this device.' }));
+    }
+
     function mount(box, practice, opts) {
+        if (practice && practice.type === 'answer') return mountAnswer(box, practice, opts);
         var el = window.OFL.el;
         var key = 'ofl-lab:' + opts.course + ':' + opts.lesson + (opts.ex ? ':' + opts.ex : '');
         var ns = null, running = false;
@@ -263,11 +322,12 @@
     var preloaded = false;
     function preload(exercises) {
         if (preloaded) return; preloaded = true;
+        if (!(exercises || []).some(function (e) { return !e.type || e.type === 'python'; })) return;   // nothing here needs Python
         var c = navigator.connection || {};
         if (c.saveData || /(^|-)2g$/.test(c.effectiveType || '')) return;
         var go = function () {
             loadPython(null).then(function (py) {
-                var src = (exercises || []).map(function (e) { return (e.starter || '') + '\n' + (e.check || ''); }).join('\n');
+                var src = (exercises || []).filter(function (e) { return !e.type || e.type === 'python'; }).map(function (e) { return (e.starter || '') + '\n' + (e.check || ''); }).join('\n');
                 return py.loadPackagesFromImports(src);
             }).catch(function () { loading = null; });
         };
