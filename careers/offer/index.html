@@ -66,7 +66,7 @@
         .of-step.is-done .of-step__n{background:var(--green);color:#fff}
         .of-step h3{margin:.1rem 0 .25rem;font-size:1.05rem}
         .of-step p{margin:0 0 .6rem;color:var(--ink-2)}
-        .of-step input[type=file]{max-width:100%;font:inherit}
+        .of-step input[type=file]{max-width:100%;font:inherit}.of-decline{margin-top:.4rem;font-size:.93rem;color:var(--ink-2)}.of-decline summary{cursor:pointer;padding:.4rem 0}.of-decline textarea{width:100%;box-sizing:border-box;font:inherit;padding:.5rem .6rem;border:1.5px solid var(--line-2);border-radius:9px;margin-bottom:.6rem}
         .of-step .ofl-actions{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
         @media(max-width:640px){.lh-page{padding:1.4rem 1.15rem 3.6rem}.lh-head{flex-direction:column;gap:.8rem}.lh-org{text-align:left}.lh-two{grid-template-columns:1fr}.lh-foot{left:1.15rem;right:1.15rem}}
         @media print{.ac-header,.ac-footer,.of-steps,.of-actions,#sp-wrap,#msg,.sbar{display:none!important}.lh-page{box-shadow:none;border:0;border-radius:0;page-break-after:always;padding:0 0 2.5rem}.of-wrap{padding:0;max-width:none}}
@@ -235,6 +235,18 @@
                     s3._b.append(el('div', { class: 'ofl-actions' }, file, up));
                 }
                 steps.append(s1, s2, s3);
+                if (m.status === 'withdrawn') { steps.textContent = ''; steps.appendChild(el('div', { class: 'of-step' }, el('span', { class: 'of-step__n', text: '\u2013' }), el('div', {}, el('h3', { text: 'You declined this offer' }), el('p', { text: 'We have recorded your decision. If this was a mistake, email careers@openfraudlabs.com.' })))); }
+                else if (open && !uploaded && !late) {
+                    var dec = el('details', { class: 'of-decline' }, el('summary', { text: 'Not able to accept? Decline this offer' }));
+                    var why = el('textarea', { rows: '2', maxlength: '500', placeholder: 'Optional: tell us why, so we can improve', 'aria-label': 'Reason for declining' });
+                    dec.append(el('p', { text: 'If you decline, the offer closes and the role can be offered to someone else. This cannot be undone from this page.' }), why,
+                        el('div', { class: 'ofl-actions' }, el('button', { class: 'ac-btn ac-btn--secondary ac-btn--sm', type: 'button', text: 'Decline the offer', onclick: async function () {
+                            if (!window.confirm('Decline this offer? This cannot be undone from this page.')) return;
+                            this.disabled = true; var r = await sb.rpc('role_offer_decline', { p_slug: slug, p_reason: why.value || null }); this.disabled = false;
+                            if (r.error) return OFL.notice(msg, OFL.friendlyError(r.error), 'error');
+                            m.status = 'withdrawn'; OFL.notice(msg, 'You have declined the offer. Thank you for telling us.', 'success'); drawDocs(m); } })));
+                    steps.appendChild(dec);
+                }
                 if (uploaded) drawProfile(m);
             }
             function draw(m) {
