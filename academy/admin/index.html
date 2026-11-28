@@ -251,6 +251,7 @@
                         <div class="ac-admin__tools"><select id="role-pick" aria-label="Role"></select><select id="role-status" aria-label="Role status"><option value="open">Open (rolling)</option><option value="filled">Filled</option><option value="closed">Closed</option><option value="draft">Hidden</option></select>
                             <button class="ac-btn ac-btn--primary ac-btn--sm" type="button" id="role-assign-all">Assign assessment to all shortlisted</button> <button class="ac-btn ac-btn--secondary ac-btn--sm" type="button" id="role-csv">Download CSV</button></div></div>
                     <p class="app-line" id="role-line"></p>
+                    <p id="role-test-wrap" hidden><button class="ac-btn ac-btn--secondary ac-btn--sm" type="button" id="role-test-btn">Create a test application for me</button> <span class="ac-muted ac-small">Try the offer, signing and upload steps on yourself. Nothing goes to a real candidate, and you can delete the test afterwards.</span></p>
                     <div id="role-rank"></div>
                     <div class="ac-table-wrap"><table class="ac-table" id="role-table"></table></div>
                 </section>
@@ -1144,6 +1145,11 @@
                 loadRoleApps();
             }
             function curRole() { return roles.filter(function (r) { return r.id == roleId; })[0]; }
+            if (role === 'owner') { document.getElementById('role-test-wrap').hidden = false;
+                document.getElementById('role-test-btn').addEventListener('click', async function () {
+                    this.disabled = true; var res = await sb.rpc('role_test_create', { p_role: roleId }); this.disabled = false;
+                    if (res.error) return OFL.notice(msg, OFL.friendlyError(res.error), 'error');
+                    OFL.notice(msg, 'Test application created under your name. Open it in the list (marked TEST) and press Make offer.', 'success'); loadRoleApps(); }); }
             document.getElementById('role-pick').addEventListener('change', function (e) { roleId = e.target.value; loadRoleApps(); });
             document.getElementById('role-status').addEventListener('change', async function (e) {
                 var r = curRole(); if (!r) return;
@@ -1168,7 +1174,7 @@
                 if (!roleApps.length) tb.appendChild(el('tr', {}, el('td', { colspan: '7', class: 'ac-muted', text: 'No applications yet.' })));
                 roleApps.forEach(function (a) {
                     var an = a.answers || {}, st = RSTAGE[a.status] || [a.status, 'end'];
-                    tb.appendChild(el('tr', {}, el('td', {}, el('div', { text: a.full_name || '(no name)' }), el('small', { class: 'ac-muted', text: a.email })),
+                    tb.appendChild(el('tr', {}, el('td', {}, el('div', { text: (a.full_name || '(no name)') + (a.is_test ? ' (TEST)' : '') }), el('small', { class: 'ac-muted', text: a.email })),
                         el('td', {}, el('div', { text: RL.stage[an.stage] || '-' }), el('small', { class: 'ac-muted', text: an.institution || '' })),
                         el('td', {}, el('div', { text: [an.city, an.country].filter(Boolean).join(', ') || '-' }), el('small', { class: 'ac-muted', text: an.timezone || '' })),
                         el('td', { text: RL.hours[an.hours] || '-' }), el('td', {}, el('span', { class: 'app-st app-st--' + st[1], text: st[0] })),
@@ -1412,6 +1418,19 @@
                     if (d.on_hold) offer.appendChild(el('p', { class: 'of-hold', text: 'Offers are on hold. Save the company registration (RC) number under Documents, Company details, and this button will unlock.' }));
                     offer.append(el('label', { class: 'ap-check' }, emailBox, ' Email the candidate a link to the offer letter and agreement'), el('div', { class: 'ofl-actions' }, send, pdfBtn));
                     offer.scrollIntoView({ block: 'nearest' });
+                }
+                if (a.is_test) {
+                    var tc = el('div', { class: 'app-card' }, el('h3', { text: 'This is a test application' }),
+                        el('p', { class: 'ac-muted ac-small', text: 'How to test: 1. Press Make offer below and send it. 2. Open the candidate page, download the PDF, sign it and upload it. 3. Come back here and open this application again to see the signed copy. 4. Delete the test. The staff profile step is skipped for tests.' }));
+                    var tacts = el('div', { class: 'ofl-actions' }, el('a', { class: 'ac-btn ac-btn--secondary ac-btn--sm', href: '/careers/offer/?r=' + encodeURIComponent(r.slug), target: '_blank', rel: 'noopener', text: 'Open the candidate page' }));
+                    tacts.appendChild(el('button', { class: 'ac-btn ac-btn--danger ac-btn--sm', type: 'button', text: 'Delete this test', onclick: async function () {
+                        if (!window.confirm('Delete this test application, its offer letter and the uploaded signed copy? This cannot be undone.')) return;
+                        this.disabled = true;
+                        if (a.offer_signed_path) { try { await sb.storage.from('role-proofs').remove([a.offer_signed_path]); } catch (e) {} }
+                        var res = await sb.rpc('role_test_delete', { p_app: a.id }); this.disabled = false;
+                        if (res.error) return OFL.notice(document.getElementById('role-dlg-msg'), OFL.friendlyError(res.error), 'error');
+                        roleDlg.close(); OFL.notice(msg, 'Test application deleted.', 'success'); loadRoleApps(); } }));
+                    tc.appendChild(tacts); b.appendChild(tc);
                 }
                 var acts = el('div', { class: 'ofl-actions' });
                 [['shortlisted', 'Shortlist', 'primary'], ['interview', a.status === 'interview' ? 'Move the interview' : 'Invite to interview', 'secondary'], ['offered', a.status === 'offered' ? 'Send a revised offer' : 'Make offer (letter and agreement)', 'secondary'], ['not_progressed', 'Not progressing', 'danger']].forEach(function (x) {
