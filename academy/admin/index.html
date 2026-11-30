@@ -88,6 +88,7 @@
         .of-hold{background:#FFF8E6;border:1px solid #F0D58A;border-radius:10px;padding:.7rem .9rem;color:#5C4400;margin:.6rem 0}
         .org-card{border:1px solid var(--line);border-radius:14px;background:#fff;padding:1.1rem 1.2rem;margin-bottom:1.2rem}
         .org-card h3{margin:0 0 .3rem}
+        .doc-file{border:1px dashed var(--line);border-radius:10px;padding:.7rem .8rem;margin:.2rem 0 .6rem}
         .org-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin-top:.7rem}
         .org-form label{display:grid;gap:.25rem;font-size:.84rem;font-weight:600}
         .org-form input,.org-tpl textarea{font:inherit;padding:.5rem .6rem;border:1.5px solid var(--line-2);border-radius:9px;width:100%;box-sizing:border-box}
@@ -163,6 +164,8 @@
                     <form class="ac-form" id="doc-form" novalidate>
                         <label>Title<input name="title" maxlength="160" required placeholder="e.g. Office hours rota"></label>
                         <label><span>Link <em class="ac-muted">(Google Doc, Sheet, Drive file or a page on the site)</em></span><input name="url" maxlength="500" required placeholder="https://docs.google.com/..."></label>
+                        <div id="doc-file-row" class="doc-file" hidden><label><span>Or upload a private file <em class="ac-muted">(owner only: PDF, JPG or PNG, up to 10 MB)</em></span><input type="file" id="doc-file" accept="application/pdf,image/jpeg,image/png"></label>
+                            <p class="ac-muted ac-small" id="doc-file-msg">Uploaded files are stored privately. Only the owner account can open them, through a link that works for 5 minutes.</p></div>
                         <div class="co-two"><label>Category<input name="category" maxlength="60" list="doc-cats" placeholder="e.g. Founding Cohort 2026"><datalist id="doc-cats"></datalist></label>
                         <label>Who can see it<select name="audience"><option value="owner" id="doc-aud-owner" hidden>Owner only (just me)</option><option value="staff">Staff dashboard only</option><option value="team">Staff and interns (team calendar)</option><option value="learners">Staff, interns and cohort learners</option></select></label></div>
                         <label><span>Notes <em class="ac-muted">(optional)</em></span><textarea name="notes" rows="2" maxlength="500" placeholder="What it is and when to use it"></textarea></label>
@@ -1618,7 +1621,7 @@
             docDlg.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { docDlg.close(); }); });
             async function loadDocs() {
                 var r = await sb.rpc('documents_list'); if (r.error) return OFL.notice(msg, OFL.friendlyError(r.error), 'error');
-                docs = (r.data && r.data.documents) || []; var mg = !!(r.data && r.data.can_manage), own = !!(r.data && r.data.is_owner); var ao = document.getElementById('doc-aud-owner'); ao.hidden = !own; ao.disabled = !own; document.getElementById('doc-add').hidden = !mg;
+                docs = (r.data && r.data.documents) || []; var mg = !!(r.data && r.data.can_manage), own = !!(r.data && r.data.is_owner); docOwner = own; var ao = document.getElementById('doc-aud-owner'); ao.hidden = !own; ao.disabled = !own; document.getElementById('doc-add').hidden = !mg;
                 var q = document.getElementById('doc-q').value.trim().toLowerCase(), box = document.getElementById('doc-list'); box.textContent = '';
                 var groups = {}; docs.filter(function (d) { return !q || (d.title + ' ' + d.category + ' ' + (d.notes || '')).toLowerCase().indexOf(q) >= 0; })
                     .forEach(function (d) { (groups[d.category] = groups[d.category] || []).push(d); });
@@ -1627,8 +1630,8 @@
                 Object.keys(groups).forEach(function (cat) {
                     var ul = el('ul', { class: 'doc-group__list' });
                     groups[cat].forEach(function (d) {
-                        var href = /^\//.test(d.url) ? d.url : d.url, kind = /docs\.google\.com\/document/.test(d.url) ? 'Google Doc' : /docs\.google\.com\/spreadsheets/.test(d.url) ? 'Google Sheet' : /drive\.google\.com/.test(d.url) ? 'Drive file' : /\.(png|jpe?g)$/i.test(d.url) ? 'Image' : /^\//.test(d.url) ? 'Site page' : 'Link';
-                        var li = el('li', { class: 'doc-item' }, el('div', { class: 'doc-item__main' }, el('a', { href: href, target: '_blank', rel: 'noopener noreferrer', text: d.title }),
+                        var priv = /^\/_private\/company-docs\//.test(d.url), href = priv ? '#' : d.url, kind = priv ? 'Private file' : /docs\.google\.com\/document/.test(d.url) ? 'Google Doc' : /docs\.google\.com\/spreadsheets/.test(d.url) ? 'Google Sheet' : /drive\.google\.com/.test(d.url) ? 'Drive file' : /\.(png|jpe?g)$/i.test(d.url) ? 'Image' : /^\//.test(d.url) ? 'Site page' : 'Link';
+                        var li = el('li', { class: 'doc-item' }, el('div', { class: 'doc-item__main' }, el('a', { href: href, target: '_blank', rel: 'noopener noreferrer', text: d.title, onclick: priv ? function (ev) { ev.preventDefault(); openPrivate(d.url); } : null }),
                             el('span', { class: 'doc-tag', text: kind }), el('span', { class: 'doc-tag doc-tag--' + d.audience, text: DOC_AUD[d.audience] })),
                             d.notes ? el('p', { class: 'ac-muted ac-small', text: d.notes }) : null);
                         if (mg && (d.audience !== 'owner' || own)) li.appendChild(el('div', { class: 'doc-item__acts' },
@@ -1641,9 +1644,28 @@
                     box.appendChild(el('div', { class: 'doc-group' }, el('h3', { text: cat }), ul));
                 });
             }
+            async function openPrivate(u) {
+                var w = window.open('', '_blank'); var r = await sb.storage.from('company-docs').createSignedUrl(u.replace(/^\/_private\/company-docs\//, ''), 300);
+                if (r.error) { if (w) w.close(); return OFL.notice(msg, 'The file could not be opened: ' + OFL.friendlyError(r.error), 'error'); }
+                if (w) w.location = r.data.signedUrl; else window.location = r.data.signedUrl;
+            }
+            var docOwner = false;
+            document.getElementById('doc-file').addEventListener('change', async function () {
+                var f = this.files && this.files[0], m = document.getElementById('doc-file-msg'); if (!f) return;
+                if (f.size > 10485760) return OFL.notice(m, 'That file is over 10 MB.', 'error');
+                var safe = f.name.replace(/[^A-Za-z0-9._-]+/g, '_').slice(-80), cat = (docForm.category.value || 'general').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'general';
+                var path = cat + '/' + new Date().toISOString().slice(0, 10) + '-' + safe;
+                m.textContent = 'Uploading ' + f.name + '...';
+                var r = await sb.storage.from('company-docs').upload(path, f, { upsert: true, contentType: f.type });
+                if (r.error) return OFL.notice(m, 'Upload failed: ' + OFL.friendlyError(r.error), 'error');
+                docForm.url.value = '/_private/company-docs/' + path; docForm.audience.value = 'owner';
+                if (!docForm.title.value) docForm.title.value = f.name.replace(/\.[a-z]+$/i, '').replace(/[_-]+/g, ' ');
+                OFL.notice(m, 'Uploaded privately. Set the title and press Save.', 'success');
+            });
             function openDoc(d) {
                 docEdit = d || null; document.getElementById('doc-dlg-msg').textContent = ''; document.getElementById('doc-dlg-title').textContent = d ? 'Edit document' : 'Add document';
                 docForm.title.value = d ? d.title : ''; docForm.url.value = d ? d.url : ''; docForm.category.value = d ? d.category : ''; docForm.audience.value = d ? d.audience : 'staff'; docForm.notes.value = d && d.notes || '';
+                document.getElementById('doc-file-row').hidden = !docOwner; document.getElementById('doc-file').value = '';
                 docDlg.showModal();
             }
             document.getElementById('doc-add').addEventListener('click', function () { openDoc(null); });
