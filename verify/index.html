@@ -109,7 +109,7 @@
                                     <div><dt>Certificate ID</dt><dd id="c-id" class="cx-mono"></dd></div>
                                 </dl>
                             </div>
-                            <p class="cx-note">A certificate of course completion from Open Fraud Labs Academy, not an accredited academic qualification. Verify it at openfraudlabs.com/verify with the certificate ID.</p>
+                            <p class="cx-note"><span id="c-legal">Issued by OPENFRAUDLABS LIMITED (trading as Open Fraud Labs), registered in Nigeria, RC 10041987. </span>A certificate of course completion from Open Fraud Labs Academy, not an accredited academic qualification. Verify it at openfraudlabs.com/verify with the certificate ID.</p>
                         </div>
                     </div>
                 </div>
@@ -173,6 +173,8 @@
                 document.getElementById('c-course').textContent = r.data.course;
                 document.getElementById('c-date').textContent = OFL.formatDate(r.data.issued_at);
                 document.getElementById('c-id').textContent = r.data.id;
+                // The company was incorporated on 30 November 2026; earlier certificates don't carry its RC number.
+                document.getElementById('c-legal').hidden = new Date(r.data.issued_at) < new Date('2026-11-30T00:00:00+01:00');
                 document.title = r.data.full_name + ' – ' + r.data.course + ' certificate | Open Fraud Labs';
                 OFL.notice(msg, '✓ Genuine certificate issued by Open Fraud Labs to ' + r.data.full_name + ' on ' + OFL.formatDate(r.data.issued_at) + '.', 'success');
                 wrap.hidden = false;
