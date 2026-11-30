@@ -208,7 +208,126 @@
     // computer, and answers questions they can only read off that report.
     // practice = { type: 'powerbi', title, prompt, steps: [..], files: [{ name, url }], hint, why,
     //              questions: [{ q, answer: number, tol, prefix, suffix } or { q, options: [..], answer: index }] }
+    // Checkpoint mode (steps are objects): practice = { type: 'powerbi', title, prompt, files, why,
+    //   goal: { text, layout: [[{ k: 'card'|'bar'|'col'|'line'|'table'|'matrix'|'slicer'|'steps'|'model', t: 'label' }, ..], ..] },
+    //   steps: [{ t: 'short title', do: 'what to do; [Menu > Item] shows as a button path', see: 'what you should now see',
+    //             check: { q, answer: number, tol } or { q, options: [..], answer: index }, stuck: ['tip', ..] }] }
+    // One step is open at a time; a step with a check unlocks the next one only when the answer is right. Progress is kept on this device.
+    function mountPowerBICheckpoints(box, practice, opts) {
+        var el = window.OFL.el, key = 'ofl-pbi2:' + opts.course + ':' + opts.lesson + (opts.ex ? ':' + opts.ex : '');
+        var steps = practice.steps, files = practice.files || [];
+        var st = { at: 0, v: {} }; try { st = JSON.parse(store(key) || 'null') || st; } catch (e) {}
+        if (!st.v) st.v = {};
+        function save() { store(key, JSON.stringify(st)); }
+        function rich(text) {   // "[Home > Get data]" becomes a menu-path chip; everything else stays plain text
+            var p = el('p'), parts = String(text || '').split(/(\[[^\]]+\])/);
+            parts.forEach(function (s) { if (/^\[[^\]]+\]$/.test(s)) p.appendChild(el('span', { class: 'pbi-ui', text: s.slice(1, -1) })); else if (s) p.appendChild(document.createTextNode(s)); });
+            return p;
+        }
+        function num(s) { var t = String(s || '').replace(/[,\s ]/g, '').replace(/^[^\d.\-]+/, '').replace(/[^\d.\-]+$/, ''); return t === '' || isNaN(+t) ? null : +t; }
+        box.textContent = '';
+        box.appendChild(el('div', { class: 'lab-task' }, el('span', { class: 'lab-eyebrow', text: opts.label || 'Practice · required before the quiz' }), el('h2', { text: practice.title }), el('p', { text: practice.prompt })));
+        var wrap = el('div', { class: 'pbi' });
+        if (practice.goal) {   // the finished result first, drawn as a simple layout (no answers in it)
+            var g = el('div', { class: 'pbi-goal' }, el('span', { class: 'pbi-h', text: 'What you will build' }));
+            if (practice.goal.text) g.appendChild(el('p', { class: 'pbi-goal-text', text: practice.goal.text }));
+            var icons = { card: '123', bar: '▤', col: '▥', line: '📈', table: '▦', matrix: '⊞', slicer: '☰', steps: '✓', model: '⧉' };
+            var canvas = el('div', { class: 'pbi-canvas', 'aria-label': 'Sketch of the finished result' });
+            (practice.goal.layout || []).forEach(function (row) {
+                var r = el('div', { class: 'pbi-row' });
+                row.forEach(function (v) { r.appendChild(el('div', { class: 'pbi-vis pbi-vis--' + v.k }, el('b', { text: icons[v.k] || '▢' }), el('span', { text: v.t }))); });
+                canvas.appendChild(r);
+            });
+            if ((practice.goal.layout || []).length) g.appendChild(canvas);
+            wrap.appendChild(g);
+        }
+        if (files.length) {
+            var fl = el('div', { class: 'pbi-files' }, el('span', { class: 'pbi-h', text: 'Download the data first' }));
+            files.forEach(function (f) { fl.appendChild(el('a', { class: 'ac-btn ac-btn--secondary ac-btn--sm', href: f.url, download: f.name, text: '↓ ' + f.name })); });
+            wrap.appendChild(fl);
+        }
+        var prog = el('div', { class: 'pbi-prog' }), bar = el('span'), ptxt = el('small');
+        prog.append(el('div', { class: 'pbi-meter' }, bar), ptxt);
+        var list = el('ol', { class: 'pbi-cp' });
+        wrap.append(prog, list);
+        var done = el('div', { 'aria-live': 'polite' });
+        var reset = el('button', { class: 'ac-btn ac-btn--ghost ac-btn--sm', type: 'button', text: 'Start again' });
+        reset.addEventListener('click', function () { st = { at: 0, v: {} }; save(); draw(); });
+        function draw() {
+            list.textContent = ''; done.textContent = '';
+            var n = steps.length, at = Math.min(st.at, n);
+            bar.style.width = Math.round(100 * at / n) + '%';
+            ptxt.textContent = at >= n ? 'All ' + n + ' steps done' : 'Step ' + (at + 1) + ' of ' + n;
+            steps.forEach(function (s, i) {
+                var state = i < at ? 'done' : i === at ? 'open' : 'locked';
+                var li = el('li', { class: 'pbi-step is-' + state });
+                var head = el('div', { class: 'pbi-step-h' }, el('i', { text: state === 'done' ? '✓' : String(i + 1) }), el('strong', { text: s.t || ('Step ' + (i + 1)) }));
+                li.appendChild(head);
+                if (state === 'done') {
+                    var again = el('button', { class: 'pbi-link', type: 'button', text: 'Show again' });
+                    again.addEventListener('click', function () { st.at = i; save(); draw(); });
+                    if (s.check && st.v[i] != null) head.appendChild(el('span', { class: 'pbi-got', text: s.check.options ? s.check.options[+st.v[i]] : String(st.v[i]) }));
+                    head.appendChild(again);
+                }
+                if (state === 'open') {
+                    var body = el('div', { class: 'pbi-step-b' });
+                    body.appendChild(el('span', { class: 'pbi-lbl', text: 'Do this' })); body.appendChild(rich(s.do));
+                    if (s.see) { body.appendChild(el('span', { class: 'pbi-lbl', text: 'You should see' })); body.appendChild(rich(s.see)); }
+                    var say = el('div', { class: 'lab-verdict', 'aria-live': 'polite' });
+                    var stuck = null;
+                    if ((s.stuck || []).length) {
+                        stuck = el('details', { class: 'pbi-stuck' }, el('summary', { text: 'Stuck? Common problems at this step' }));
+                        var ul = el('ul'); s.stuck.forEach(function (t) { var x = el('li'); x.appendChild(rich(t)); ul.appendChild(x); }); stuck.appendChild(ul);
+                    }
+                    function next() { st.at = i + 1; save(); draw(); if (st.at >= steps.length) finish(true); else { var o = list.querySelector('.is-open'); if (o && o.scrollIntoView) o.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
+                    if (s.check) {
+                        var c = s.check, input;
+                        if (c.options) {
+                            input = el('select', { 'aria-label': c.q }, el('option', { value: '', text: 'Choose…' }));
+                            c.options.forEach(function (o, k) { input.appendChild(el('option', { value: String(k), text: o })); });
+                        } else input = el('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', 'aria-label': c.q, placeholder: 'Type the number' });
+                        if (st.v[i] != null) input.value = st.v[i];
+                        var go = el('button', { class: 'ac-btn ac-btn--primary ac-btn--sm', type: 'button', text: 'Check' });
+                        var test = async function () {
+                            var v = input.value;
+                            if (String(v).trim() === '') { say.textContent = ''; say.appendChild(el('div', { class: 'ofl-notice ofl-notice--info', text: 'Type what your report shows first.' })); return; }
+                            var ok = c.options ? +v === c.answer : (num(v) !== null && Math.abs(num(v) - c.answer) <= (c.tol == null ? 0.5 : c.tol));
+                            st.v[i] = v; save();
+                            if (ok) return next();
+                            say.textContent = '';
+                            say.appendChild(el('div', { class: 'ofl-notice ofl-notice--info', text: 'Not the number we expect yet. Open "Stuck?" below for the usual causes, fix it, and check again.' }));
+                            if (stuck) stuck.open = true;
+                            if (opts.onEvent) await opts.onEvent('practice_failed');
+                        };
+                        go.addEventListener('click', test);
+                        input.addEventListener('keydown', function (e) { if (e.key === 'Enter') test(); });
+                        body.appendChild(el('label', { class: 'ans-row pbi-q' }, el('span', { text: c.q }), input));
+                        body.appendChild(el('div', { class: 'lab-actions' }, go));
+                    } else {
+                        var ok = el('button', { class: 'ac-btn ac-btn--primary ac-btn--sm', type: 'button', text: 'Done, I can see this' });
+                        ok.addEventListener('click', next);
+                        body.appendChild(el('div', { class: 'lab-actions' }, ok));
+                    }
+                    body.appendChild(say);
+                    if (stuck) body.appendChild(stuck);
+                    li.appendChild(body);
+                }
+                list.appendChild(li);
+            });
+            if (st.at >= steps.length) finish(false);
+        }
+        function finish(fresh) {
+            done.textContent = '';
+            done.appendChild(el('div', { class: 'ofl-notice ofl-notice--success', text: 'All steps done. ' + (practice.why || '') }));
+            if (fresh && opts.onPass) opts.onPass();
+        }
+        box.append(wrap, done, el('div', { class: 'lab-actions' }, reset),
+            el('p', { class: 'ac-muted lab-note', text: (files.length ? 'Power BI Desktop is free from Microsoft and runs on Windows. If you use a Mac, you need a Windows computer for these lessons. ' : '') + 'Your progress is saved on this device, so you can stop and come back to the same step.' }));
+        draw();
+    }
+
     function mountPowerBI(box, practice, opts) {
+        if ((practice.steps || []).length && typeof practice.steps[0] === 'object') return mountPowerBICheckpoints(box, practice, opts);
         var el = window.OFL.el, key = 'ofl-pbi:' + opts.course + ':' + opts.lesson + (opts.ex ? ':' + opts.ex : '');
         box.textContent = '';
         box.appendChild(el('div', { class: 'lab-task' }, el('span', { class: 'lab-eyebrow', text: opts.label || 'Practice · required before the quiz' }), el('h2', { text: practice.title }), el('p', { text: practice.prompt })));
