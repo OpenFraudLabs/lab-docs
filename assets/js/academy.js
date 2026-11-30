@@ -31,7 +31,8 @@
             sb.from('lessons').select('n, title, released, video_url, video_path, video_seconds').eq('course_slug', course).order('n'),
             user ? sb.from('lesson_progress').select('lesson_n, best_score').eq('course_slug', course) : Promise.resolve({ data: [] }),
             user ? sb.from('profiles').select('is_admin, unlock_all, staff_role').eq('id', user.id).maybeSingle() : Promise.resolve({ data: null }),
-            user ? sb.from('enrollments').select('course_slug').eq('user_id', user.id).eq('course_slug', course).maybeSingle() : Promise.resolve({ data: null })
+            user ? sb.from('enrollments').select('course_slug').eq('user_id', user.id).eq('course_slug', course).maybeSingle() : Promise.resolve({ data: null }),
+            user ? sb.from('capstone_submissions').select('status').eq('course_slug', course).eq('assignment', 'capstone').order('submitted_at', { ascending: false }).limit(1) : Promise.resolve({ data: [] })
         ]);
         var prof = res[3].data || {};
         var lessons = res[1].data || [], passed = {};
@@ -44,7 +45,8 @@
         }
         var core = (res[0].data && res[0].data.total_lessons) || lessons.length;
         var done = Object.keys(passed).filter(function (n) { return +n <= core; }).length;
-        return { user: user, course: res[0].data, lessons: lessons, passed: passed, next: next, done: done, total: core,
+        var cap = (res[5].data || [])[0];
+        return { user: user, course: res[0].data, lessons: lessons, passed: passed, next: next, done: done, total: core, capstone: cap ? cap.status : null,
                  isAdmin: !!prof.is_admin, unlockAll: !!(prof.unlock_all || prof.is_admin || prof.staff_role === 'instructor'), enrolled: !!(res[4].data || prof.is_admin || prof.staff_role === 'instructor') };
     }
 
@@ -103,6 +105,21 @@
             det.appendChild(list);
             box.appendChild(det);
         });
+        // The capstone is the last step of every course: brief and submission on the capstone page.
+        if (st.course) {
+            var cs = st.capstone, allDone = st.done >= st.total;
+            var capLabel = cs === 'approved' ? null : cs === 'submitted' ? 'Under review' : cs === 'changes_requested' ? 'Changes requested' : allDone ? 'Up next' : 'Brief';
+            var cst = el('span', { class: 'ac-row__s' });
+            if (cs === 'approved') { cst.innerHTML = '<span class="ac-tick">' + TICK + '</span>'; cst.setAttribute('aria-label', 'Approved'); } else cst.textContent = capLabel;
+            var capRow = el(st.user ? 'a' : 'div', { class: 'ac-row is-' + (cs === 'approved' ? 'done' : allDone ? 'current' : 'open'), href: st.user ? '/academy/capstone/?course=' + opts.course : null },
+                el('span', { class: 'ac-row__n', text: '\u2605' }), el('span', { class: 'ac-row__t', text: 'Capstone project: your own analysis, peer reviewed' }), cst);
+            var capDet = el('details', { class: 'ac-mod' }, el('summary', { class: 'ac-mod__sum' },
+                el('span', { class: 'ac-mod__name', text: 'Capstone' }),
+                el('span', { class: 'ac-mod__meta num' + (cs === 'approved' ? ' is-complete' : ''), text: cs === 'approved' ? 'Approved' : 'Final step' })));
+            if (allDone || opts.openAll) capDet.open = true;
+            capDet.appendChild(el('ol', {}, el('li', {}, capRow)));
+            box.appendChild(capDet);
+        }
         if (opts.currentN) {
             var here = box.querySelector('[aria-current="step"]');
             var scroller = box.closest('.ac-player__side');
