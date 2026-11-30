@@ -1888,3 +1888,9 @@ body.is-console .adm-top { padding-top: 28px; }
 .ac-back:hover { text-decoration: underline; }
 .ac-back::before { content: '\2190'; font-size: 1.05rem; }
 .ac-pager { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 1.6rem; padding-top: 1.2rem; border-top: 1px solid var(--line); }
+
+/* Certificate: registered company line in the side band; Data Analysis's 8 skill areas sit in 4 columns so the footer note stays on the page. */
+.cx-band__legal { margin: 1.2cqi 0 0; font: 500 clamp(.5rem, .95cqi, .66rem)/1.5 var(--font); letter-spacing: .12em; color: rgba(255,255,255,.6); text-align: center; }
+#c-skills-da { margin: 1.3cqi 0 1cqi; padding-top: 1.1cqi; }
+@media (min-width: 761px) { #c-skills-da .cx-skills__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.1cqi 2cqi; } }
+.cx-fixed #c-skills-da .cx-skills__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.1cqi 2cqi; }
