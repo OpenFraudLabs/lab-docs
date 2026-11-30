@@ -323,6 +323,14 @@
                 if (st.user) { btn.replaceWith(el('span', { class: 'ac-btn ac-btn--secondary cp-card__cta', 'aria-disabled': 'true', text: 'Opening soon' })); }
                 return;
             }
+            var acc = false; if (st.user) { try { var ar = await OFL.sb.rpc('has_course_access', { p_course: C }); acc = !!ar.data; } catch (e) {} }
+            if (!acc) {
+                status.textContent = 'Released \u00b7 locked'; status.className = 'ac-status ac-status--soon';
+                note.textContent = 'All 39 lessons are released. Lessons unlock with a course pass (opening soon), a scholarship or a sponsored place. Browse the full outline below.';
+                btn.textContent = st.user ? 'Ask about access' : 'Create a free account';
+                btn.href = st.user ? 'mailto:academy@openfraudlabs.com?subject=' + encodeURIComponent('Access to the Data Analysis course') : '/account/?next=/academy/courses/' + C + '/';
+                return;
+            }
             if (!st.user) { btn.textContent = 'Sign up to enrol'; return; }
             if (!st.enrolled) {
                 var b2 = el('button', { class: 'ac-btn ac-btn--primary cp-card__cta', type: 'button', id: 'start-btn', text: 'Enrol' });

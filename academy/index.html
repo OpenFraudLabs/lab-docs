@@ -338,7 +338,7 @@ Monthly    0.250</pre></div>
             function page(slug) { return OWN.indexOf(slug) >= 0 ? '/academy/courses/' + slug + '/' : '/academy/courses/?c=' + encodeURIComponent(slug); }
             var live = r.data.filter(function (c) { return c.status === 'live' && c.slug !== 'data-science' && c.slug !== 'data-analysis'; });
             var da = r.data.filter(function (c) { return c.slug === 'data-analysis'; })[0], ds = document.getElementById('home-da-status');
-            if (da && ds && da.status === 'live') { ds.textContent = 'Open for enrolment'; ds.className = 'ac-status ac-status--live'; }
+            if (da && ds && da.status === 'live') { ds.textContent = da.access === 'paid' ? 'Released \u00b7 paid course' : 'Open for enrolment'; ds.className = 'ac-status ' + (da.access === 'paid' ? 'ac-status--soon' : 'ac-status--live'); }
             more.textContent = '';
             live.forEach(function (c) {
                 more.appendChild(el('article', { class: 'lp-more__card' }, el('span', { class: 'ac-status ac-status--live', text: 'Open for enrolment' }),
