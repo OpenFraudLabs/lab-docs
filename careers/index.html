@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://www.googletagmanager.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://virxrqwxvgsbcnmhdwlp.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.googletagmanager.com; media-src 'self' blob: https://virxrqwxvgsbcnmhdwlp.supabase.co; connect-src 'self' https://virxrqwxvgsbcnmhdwlp.supabase.co wss://virxrqwxvgsbcnmhdwlp.supabase.co https://cdn.jsdelivr.net https://raw.githubusercontent.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self' blob:; frame-src https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://www.googletagmanager.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://images.unsplash.com https://virxrqwxvgsbcnmhdwlp.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.googletagmanager.com; media-src 'self' blob: https://virxrqwxvgsbcnmhdwlp.supabase.co; connect-src 'self' https://virxrqwxvgsbcnmhdwlp.supabase.co wss://virxrqwxvgsbcnmhdwlp.supabase.co https://cdn.jsdelivr.net https://raw.githubusercontent.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self' blob:; frame-src https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <script>if (window.top !== window.self) { try { window.top.location = window.self.location.href; } catch (e) { document.documentElement.style.display = 'none'; } }</script>
     <!-- Google Tag Manager -->
@@ -30,7 +30,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/academy.css?v=20261130j">
+    <link rel="stylesheet" href="/assets/css/academy.css?v=20261130k">
 </head>
 <body>
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WGCFJFHR" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -53,31 +53,42 @@
         </div>
     </header>
     <main id="main">
-        <section class="cp-hero">
-            <div class="ac-wrap">
+        <section class="cr-hero">
+            <img class="cr-hero__bg" src="https://images.unsplash.com/photo-1739303987830-ca19742b19bc?auto=format&amp;fit=crop&amp;w=2000&amp;q=70" alt="" fetchpriority="high">
+            <div class="ac-wrap cr-hero__in">
                 <p class="ac-eyebrow">Careers</p>
                 <h1>Work and learn with Open Fraud Labs</h1>
-                <p class="cp-hero__lead">Open Fraud Labs builds practical, trustworthy data and AI skills for Africa and beyond. Join us as a learner or as part of the team that runs the Academy.</p>
+                <p class="cr-hero__lead">We are building Africa's fraud intelligence lab and an Academy that trains the analysts fraud work needs. Join us as a learner in a free cohort, or as part of the team when roles open.</p>
+                <div class="cr-hero__btns"><a class="ac-btn ac-btn--primary" href="#programmes">Free programmes</a><a class="ac-btn cr-btn--ghost" href="#roles">Open roles</a></div>
             </div>
         </section>
-        <section class="ac-section">
-            <div class="ac-narrow">
-                <h2 class="cr-h">Academy internships</h2>
-                <p class="ac-muted cr-sub">Join the small team running Open Fraud Labs Academy, our online school for data and AI skills.</p>
-                <div id="cr-roles"><p class="ac-muted">Loading&hellip;</p></div>
-                <h2 class="cr-h">Academy programmes</h2>
-                <article class="cr-job" id="cr-cohort">
-                    <div>
+
+        <section class="ac-section" id="programmes">
+            <div class="ac-wrap">
+                <div class="cr-head"><p class="cr-kick">Learn with us</p><h2>Academy programmes</h2><p class="ac-muted">Free, structured cohorts with a clear weekly rhythm, real projects and a certificate anyone can verify.</p></div>
+                <article class="cr-feature" id="cr-cohort">
+                    <div class="cr-feature__img"><img src="https://images.unsplash.com/photo-1655720348590-c739c860beed?auto=format&amp;fit=crop&amp;w=900&amp;h=700&amp;q=70" alt="Young people smiling together with their laptops" loading="lazy"></div>
+                    <div class="cr-feature__body">
                         <span class="ac-status ac-status--live" id="cr-state">Places open</span>
                         <p class="cr-org">Open Fraud Labs Academy</p>
                         <h3>Cohort 2: Data Science from Scratch (free)</h3>
-                        <p class="ac-muted">Three months of practical, beginner-friendly data science: video lessons, coding practice in your browser, projects and a certificate anyone can verify. Runs from Saturday 9 January to Friday 9 April 2027. You need your own laptop or tablet. Apply with a short form and we reply by email within 24 hours.</p>
-                        <p class="cr-meta" id="cr-meta">Online · Free · 9 January to 9 April 2027</p>
+                        <p class="ac-muted">Three months of practical, beginner-friendly data science: video lessons, coding practice in your browser, projects and a certificate anyone can verify. You need your own laptop or tablet. Apply with a short form and we reply by email within 24 hours.</p>
+                        <ul class="cr-facts" id="cr-meta"><li>Online</li><li>Free</li><li>9 January to 9 April 2027</li></ul>
+                        <a class="ac-btn ac-btn--primary" href="/academy/join/?c=cohort-2-2027" id="cr-apply">Apply for Cohort 2</a>
                     </div>
-                    <a class="ac-btn ac-btn--primary" href="/academy/join/?c=cohort-2-2027" id="cr-apply">Apply for Cohort 2</a>
                 </article>
-                <h2 class="cr-h">Paid roles</h2>
-                <p class="ac-muted">No paid roles are open right now. Follow Open Fraud Labs on <a href="https://www.linkedin.com/company/open-fraud-labs/" target="_blank" rel="noopener noreferrer">LinkedIn</a> to hear when they are. Questions about careers: <a href="mailto:academy@openfraudlabs.com">academy@openfraudlabs.com</a>.</p>
+            </div>
+        </section>
+
+        <section class="ac-section cr-alt" id="roles">
+            <div class="ac-wrap">
+                <div class="cr-head"><p class="cr-kick">Join the team</p><h2>Open roles</h2><p class="ac-muted">Internships come with a monthly stipend and a data allowance, and every role is remote-first.</p></div>
+                <div id="cr-roles" class="cr-roles"><p class="ac-muted">Loading&hellip;</p></div>
+                <div class="cr-why">
+                    <div><b>Real responsibility</b><span>Work on live products and a live Academy, not practice tasks.</span></div>
+                    <div><b>Shape something new</b><span>Help decide how a young lab and its Academy run, from the early days.</span></div>
+                    <div><b>Remote-first</b><span>Work online, with a clear weekly rhythm and check-ins.</span></div>
+                </div>
             </div>
         </section>
     </main>
@@ -118,18 +129,27 @@
         (async function () {
             var el = OFL.el, box = document.getElementById('cr-roles');
             function closeTxt(r) { if (!r.closes_at) return ''; var d = new Date(r.closes_at); return d.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Africa/Lagos' }) + ', ' + d.toLocaleString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Africa/Lagos' }).replace(' ', ''); }
-            var roles = ((await OFL.sb.from('roles').select('slug, title, summary, paid, kind, location, commitment, duration, status, rolling, closes_at, urgency, pay_label').in('status', ['open', 'filled']).order('sort')).data || []);
+            var roles = ((await OFL.sb.from('roles').select('slug, title, summary, paid, kind, location, commitment, duration, status, rolling, closes_at, urgency, pay_label').in('status', ['open']).order('sort')).data || []);
+            var now = new Date();
+            roles = roles.filter(function (r) { return r.status === 'open' && !(r.closes_at && new Date(r.closes_at) < now); });
             box.textContent = '';
-            if (!roles.length) box.appendChild(el('p', { class: 'ac-muted', text: 'No internships are open right now.' }));
+            if (!roles.length) {
+                box.appendChild(el('div', { class: 'cr-empty' },
+                    el('span', { class: 'cr-empty__ic', 'aria-hidden': 'true', text: '\u2709' }),
+                    el('div', {}, el('h3', { text: 'No roles are open right now' }),
+                        el('p', { class: 'ac-muted', text: 'New internships are announced here and on LinkedIn. Follow us so you hear first, or write to us about working together.' }),
+                        el('div', { class: 'cr-empty__btns' },
+                            el('a', { class: 'ac-btn ac-btn--primary', href: 'https://www.linkedin.com/company/open-fraud-labs/', target: '_blank', rel: 'noopener noreferrer', text: 'Follow on LinkedIn' }),
+                            el('a', { class: 'ac-btn ac-btn--secondary', href: 'mailto:academy@openfraudlabs.com', text: 'Email us' })))));
+                return;
+            }
             roles.forEach(function (r) {
-                if (r.status === 'open' && r.closes_at && new Date(r.closes_at) < new Date()) r.status = 'closed';
-                var open = r.status === 'open';
                 box.appendChild(el('article', { class: 'cr-job' }, el('div', {},
-                    el('span', { class: 'ac-status ' + (open ? 'ac-status--live' : 'ac-status--soon'), text: open ? (r.closes_at ? 'Open: closes ' + closeTxt(r) : r.rolling ? 'Open: rolling applications' : 'Open') : r.status === 'closed' ? 'Applications closed' : 'Filled' }),
-                    open && r.urgency ? el('span', { class: 'ac-status', style: 'margin-left:.4rem;' + (r.urgency === 'urgent' ? 'background:#FEF0EE;color:#B42318' : 'background:#FEF4E6;color:#B45309'), text: r.urgency === 'urgent' ? 'Urgent' : 'High priority' }) : null,
+                    el('span', { class: 'ac-status ac-status--live', text: r.closes_at ? 'Open: closes ' + closeTxt(r) : r.rolling ? 'Open: rolling applications' : 'Open' }),
+                    r.urgency ? el('span', { class: 'ac-status', style: 'margin-left:.4rem;' + (r.urgency === 'urgent' ? 'background:#FEF0EE;color:#B42318' : 'background:#FEF4E6;color:#B45309'), text: r.urgency === 'urgent' ? 'Urgent' : 'High priority' }) : null,
                     el('p', { class: 'cr-org', text: 'Open Fraud Labs Academy' }), el('h3', { text: r.title }), el('p', { class: 'ac-muted', text: r.summary }),
-                    el('p', { class: 'cr-meta', text: [r.paid ? (r.pay_label || 'Paid') : 'Unpaid', r.location, r.commitment].filter(Boolean).join(' · ') })),
-                    el('a', { class: 'ac-btn ac-btn--' + (open ? 'primary' : 'secondary'), href: '/careers/role/?r=' + encodeURIComponent(r.slug), text: open ? 'See role and apply' : 'See role' })));
+                    el('p', { class: 'cr-meta', text: [r.paid ? (r.pay_label || 'Stipend') : 'Unpaid', r.location, r.commitment].filter(Boolean).join(' \u00b7 ') })),
+                    el('a', { class: 'ac-btn ac-btn--primary', href: '/careers/role/?r=' + encodeURIComponent(r.slug), text: 'See role and apply' })));
             });
         })();
     </script>
