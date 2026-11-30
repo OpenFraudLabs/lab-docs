@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://www.googletagmanager.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://virxrqwxvgsbcnmhdwlp.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.googletagmanager.com; media-src 'self' blob: https://virxrqwxvgsbcnmhdwlp.supabase.co; connect-src 'self' https://ifbkvqazedhghtguanjf.supabase.co https://virxrqwxvgsbcnmhdwlp.supabase.co wss://virxrqwxvgsbcnmhdwlp.supabase.co https://cdn.jsdelivr.net https://raw.githubusercontent.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self' blob:; frame-src https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://www.googletagmanager.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://images.unsplash.com https://virxrqwxvgsbcnmhdwlp.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.googletagmanager.com; media-src 'self' blob: https://virxrqwxvgsbcnmhdwlp.supabase.co; connect-src 'self' https://ifbkvqazedhghtguanjf.supabase.co https://virxrqwxvgsbcnmhdwlp.supabase.co wss://virxrqwxvgsbcnmhdwlp.supabase.co https://cdn.jsdelivr.net https://raw.githubusercontent.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self' blob:; frame-src https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <script>if (window.top !== window.self) { try { window.top.location = window.self.location.href; } catch (e) { document.documentElement.style.display = 'none'; } }</script>
     <!-- Google Tag Manager -->
@@ -23,6 +23,32 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        .hp-img{display:block;margin:-1.8rem -1.8rem 1.2rem;aspect-ratio:16/10;overflow:hidden;background:#E8EEF7}
+        .hp-img img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+        .course-card:hover .hp-img img{transform:scale(1.06)}
+        #products .course-card .course-card__badge{position:absolute;top:14px;left:14px;z-index:1;background:#fff;box-shadow:0 4px 14px rgba(11,27,43,.15)}
+        #products .course-card .service-card__icon{display:none}
+        .hp-vm{position:relative;overflow:hidden;background:#0B1B2B}
+        .hp-vm__bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+        .hp-vm::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,17,31,.6),rgba(6,17,31,.88))}
+        .hp-vm .container{position:relative;z-index:1}
+        .hp-vm .section-kicker{color:#E9B949}.hp-vm h2{color:#fff}
+        .hp-vm .vm-card{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+        .hp-vm .vm-card__label{color:#E9B949!important}.hp-vm .vm-card__text{color:#fff}
+        .hp-vm .vm-values li{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
+        .hp-vm .btn-secondary{background:#E9B949;color:#1B1300;border-color:#E9B949}
+        .hp-learn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,3.5rem);align-items:center;margin-bottom:2rem}
+        .hp-learn .section-header{margin-bottom:1.2rem}
+        .hp-mosaic{display:grid;grid-template-columns:1.2fr 1fr;grid-template-rows:1fr 1fr;gap:12px;height:clamp(300px,36vw,440px)}
+        .hp-mosaic img{width:100%;height:100%;object-fit:cover;border-radius:20px}
+        .hp-mosaic img:first-child{grid-row:1/3}
+        #learn .course-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+        .hp-approach-img{margin:1.8rem 0 0}
+        .hp-approach-img img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:24px;box-shadow:0 24px 60px rgba(11,27,43,.16)}
+        @media (max-width:900px){.hp-learn{grid-template-columns:1fr}#learn .course-grid{grid-template-columns:1fr}}
+        @media (max-width:560px){.hp-mosaic{height:240px}}
+    </style>
 </head>
 <body>
     <!-- Google Tag Manager (noscript) -->
@@ -121,6 +147,7 @@
 
                 <div class="course-grid">
                     <a class="course-card course-card--live card card--interactive" href="/checkam/">
+                        <span class="hp-img"><img src="https://images.unsplash.com/photo-1739269552505-9263189ce9eb?auto=format&amp;fit=crop&amp;w=700&amp;h=440&amp;q=70" alt="A smiling young woman checking her phone" loading="lazy"></span>
                         <span class="course-card__badge">Live on WhatsApp</span>
                         <span class="service-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.4 3 8.3 7 10 4-1.7 7-5.6 7-10V6z"></path><path d="m9 12 2 2 4-4"></path></svg></span>
                         <h3>CheckAm</h3>
@@ -128,6 +155,7 @@
                         <span class="service-card__link">Check before you pay <span aria-hidden="true">→</span></span>
                     </a>
                     <a class="course-card course-card--live card card--interactive" href="/academy/">
+                        <span class="hp-img"><img src="https://images.unsplash.com/photo-1655720348590-c739c860beed?auto=format&amp;fit=crop&amp;w=700&amp;h=440&amp;q=70" alt="Young people smiling together with their laptops" loading="lazy"></span>
                         <span class="course-card__badge">Available now</span>
                         <span class="service-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8l9-4 9 4-9 4z"></path><path d="M7 10v5c0 1.7 2.2 3 5 3s5-1.3 5-3v-5"></path></svg></span>
                         <h3>Open Fraud Labs Academy</h3>
@@ -135,6 +163,7 @@
                         <span class="service-card__link">Visit the Academy <span aria-hidden="true">→</span></span>
                     </a>
                     <a class="course-card course-card--live card card--interactive" href="/checkam/business/">
+                        <span class="hp-img"><img src="https://images.unsplash.com/photo-1677058698151-1ba91e4c2a39?auto=format&amp;fit=crop&amp;w=700&amp;h=440&amp;q=70" alt="A card payment being made on a POS terminal" loading="lazy"></span>
                         <span class="course-card__badge">Pilots open</span>
                         <span class="service-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m8 10 -2 2 2 2"></path><path d="m16 10 2 2-2 2"></path></svg></span>
                         <h3>CheckAm Shield</h3>
@@ -142,6 +171,7 @@
                         <span class="service-card__link">Request a pilot <span aria-hidden="true">→</span></span>
                     </a>
                     <a class="course-card course-card--live card card--interactive" href="/fraud-training/">
+                        <span class="hp-img"><img src="https://images.unsplash.com/photo-1739303987830-ca19742b19bc?auto=format&amp;fit=crop&amp;w=700&amp;h=440&amp;q=70" alt="Two women working together on laptops" loading="lazy"></span>
                         <span class="course-card__badge">For organisations</span>
                         <span class="service-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path><path d="M16 4.5a3 3 0 0 1 0 6"></path><path d="M18 14.5c1.8.8 3 2.6 3 4.5"></path></svg></span>
                         <h3>Fraud and cyber training</h3>
@@ -164,7 +194,8 @@
             </div>
         </section>
 
-        <section id="about" class="section vm-section" aria-labelledby="vm-heading">
+        <section id="about" class="section vm-section hp-vm" aria-labelledby="vm-heading">
+            <img class="hp-vm__bg" src="https://images.unsplash.com/photo-1569706971306-de5d78f6418e?auto=format&amp;fit=crop&amp;w=2000&amp;q=70" alt="" loading="lazy">
             <div class="container">
                 <div class="section-header section-heading">
                     <p class="section-kicker">Why we exist</p>
@@ -189,13 +220,19 @@
 
         <section id="learn" class="section learn-section" aria-labelledby="learn-heading">
             <div class="container">
+                <div class="hp-learn">
+                <div>
                 <div class="section-header section-heading">
                     <p class="section-kicker">Open Fraud Labs Academy</p>
                     <h2 id="learn-heading">Practical data skills for the next generation of analysts</h2>
                     <p>Courses by Ayodele Odugbile with video lessons, hands-on practice in the tool each lesson teaches, quizzes, guided projects and certificates anyone can verify.</p>
                 </div>
+                <p style="margin:0 0 1.5rem"><a class="btn btn-primary btn--primary" href="/academy/">Visit the Academy</a></p>
+                </div>
+                <div class="hp-mosaic" aria-hidden="true"><img src="https://images.unsplash.com/photo-1627556704243-5f0771d90783?auto=format&amp;fit=crop&amp;w=700&amp;h=900&amp;q=70" alt="" loading="lazy"><img src="https://images.unsplash.com/photo-1675250719891-37d4747c9e3d?auto=format&amp;fit=crop&amp;w=600&amp;h=450&amp;q=70" alt="" loading="lazy"><img src="https://images.unsplash.com/photo-1592234511588-15f20b429473?auto=format&amp;fit=crop&amp;w=600&amp;h=450&amp;q=70" alt="" loading="lazy"></div>
+                </div>
 
-                <p style="margin:0 0 1.5rem"><a class="btn btn-secondary" href="/academy/">Visit the Academy</a></p>
+                
 
                 <div class="course-grid">
                     <a class="course-card course-card--live card card--interactive" href="/academy/courses/data-science/">
@@ -330,6 +367,7 @@
                         <li><span class="approach-trust-list__icon" aria-hidden="true">✓</span><span>Continuous client feedback</span></li>
                         <li><span class="approach-trust-list__icon" aria-hidden="true">✓</span><span>Confidential handling of client data</span></li>
                     </ul>
+                    <figure class="hp-approach-img"><img src="https://images.unsplash.com/photo-1645620766046-b129a9c5f658?auto=format&amp;fit=crop&amp;w=900&amp;h=700&amp;q=70" alt="Two young people reviewing work together on a laptop" loading="lazy"></figure>
                 </div>
 
                 <div class="approach-timeline" aria-label="AI data lifecycle timeline">
