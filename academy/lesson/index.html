@@ -74,6 +74,11 @@
         .ans-order li>span:first-child:before{content:counter(ans) ". ";font-weight:700;color:var(--blue)}
         .ans-move{display:flex;gap:.35rem;flex:none}.ans-move button{width:38px;height:38px;border-radius:9px;border:1.5px solid var(--line-2);background:#fff;font-size:1rem;cursor:pointer}.ans-move button:disabled{opacity:.35;cursor:default}.ans-move button:not(:disabled):hover{border-color:var(--blue)}
         .ans-row{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:.8rem;align-items:center;background:#fff;border:1.5px solid var(--line-2);border-radius:12px;padding:.7rem 1rem}
+        .pbi{display:grid;gap:1.1rem;margin-top:1rem}.pbi-h{display:block;font-weight:700;font-size:.92rem;margin-bottom:.5rem;color:var(--ink)}
+        .pbi-files{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.pbi-files .pbi-h{width:100%}
+        .pbi-steps{margin:0;padding-left:1.3rem;display:grid;gap:.45rem;line-height:1.55}
+        .ans-row input{font:inherit;padding:.5rem .6rem;border:1.5px solid var(--line-2);border-radius:9px;background:#fff;width:100%;min-width:0}
+        @media(max-width:560px){.ans-row{grid-template-columns:1fr}}
         .ans-row select{font:inherit;padding:.5rem .6rem;border:1.5px solid var(--line-2);border-radius:9px;background:#fff;width:100%}
         @media(max-width:560px){.ans-row{grid-template-columns:1fr}}
         .yt-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -243,7 +248,7 @@
     <script src="/assets/js/vendor/marked-18.0.14.js"></script>
     <script src="/assets/js/sheet.js?v=20261128d"></script>
     <script src="/assets/js/sqllab.js?v=20261128"></script>
-    <script src="/assets/js/codelab.js?v=20261128f"></script>
+    <script src="/assets/js/codelab.js?v=20261130a"></script>
     <script src="/assets/js/integrity.js?v=20261128"></script>
     <script>OFLGuard.protect('[data-panel="quiz"]', 'quiz'); OFLGuard.protect('#lab', 'code');</script>
     <script>

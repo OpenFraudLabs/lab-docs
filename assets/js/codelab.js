@@ -204,8 +204,63 @@
             el('p', { class: 'ac-muted lab-note', text: 'Your sheet is saved on this device.' }));
     }
 
+    // Practice in Power BI Desktop: it cannot run in a web page, so the learner downloads the data, builds the report on their own
+    // computer, and answers questions they can only read off that report.
+    // practice = { type: 'powerbi', title, prompt, steps: [..], files: [{ name, url }], hint, why,
+    //              questions: [{ q, answer: number, tol, prefix, suffix } or { q, options: [..], answer: index }] }
+    function mountPowerBI(box, practice, opts) {
+        var el = window.OFL.el, key = 'ofl-pbi:' + opts.course + ':' + opts.lesson + (opts.ex ? ':' + opts.ex : '');
+        box.textContent = '';
+        box.appendChild(el('div', { class: 'lab-task' }, el('span', { class: 'lab-eyebrow', text: opts.label || 'Practice · required before the quiz' }), el('h2', { text: practice.title }), el('p', { text: practice.prompt })));
+        var saved = []; try { saved = JSON.parse(store(key) || '[]') || []; } catch (e) {}
+        var wrap = el('div', { class: 'pbi' });
+        if ((practice.files || []).length) {
+            var fl = el('div', { class: 'pbi-files' }, el('span', { class: 'pbi-h', text: '1. Download the data' }));
+            practice.files.forEach(function (f) { fl.appendChild(el('a', { class: 'ac-btn ac-btn--secondary ac-btn--sm', href: f.url, download: f.name, text: '↓ ' + f.name })); });
+            wrap.appendChild(fl);
+        }
+        if ((practice.steps || []).length) {
+            var ol = el('ol', { class: 'pbi-steps' });
+            practice.steps.forEach(function (s) { ol.appendChild(el('li', { text: s })); });
+            wrap.appendChild(el('div', {}, el('span', { class: 'pbi-h', text: (practice.files || []).length ? '2. Build it in Power BI Desktop' : 'Build it in Power BI Desktop' }), ol));
+        }
+        var qs = el('div', { class: 'ans-body' }), inputs = [];
+        practice.questions.forEach(function (q, i) {
+            var input;
+            if (q.options) {
+                input = el('select', { 'aria-label': q.q }, el('option', { value: '', text: 'Choose…' }));
+                q.options.forEach(function (o, k) { input.appendChild(el('option', { value: String(k), text: o })); });
+            } else {
+                input = el('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', 'aria-label': q.q, placeholder: 'Your answer' });
+            }
+            input.value = saved[i] == null ? '' : saved[i];
+            input.addEventListener('input', function () { saved[i] = input.value; store(key, JSON.stringify(saved)); });
+            input.addEventListener('change', function () { saved[i] = input.value; store(key, JSON.stringify(saved)); });
+            inputs.push(input);
+            qs.appendChild(el('label', { class: 'ans-row pbi-q' }, el('span', { text: q.q }), input));
+        });
+        wrap.appendChild(el('div', {}, el('span', { class: 'pbi-h', text: practice.ask || ((practice.files || []).length ? '3. Answer from your report' : 'Answer from your report') }), qs));
+        var verdict = el('div', { class: 'lab-verdict', 'aria-live': 'polite' });
+        function say(text, kind) { verdict.textContent = ''; verdict.appendChild(el('div', { class: 'ofl-notice ofl-notice--' + kind, text: text })); }
+        function num(s) { var t = String(s || '').replace(/[,\s ]/g, '').replace(/^[^\d.\-]+/, '').replace(/[^\d.\-]+$/, ''); return t === '' || isNaN(+t) ? null : +t; }
+        var chk = el('button', { class: 'ac-btn ac-btn--primary ac-btn--sm', type: 'button', text: 'Check my answers' }), hint = el('button', { class: 'ac-btn ac-btn--secondary ac-btn--sm', type: 'button', text: 'Hint', hidden: !practice.hint });
+        chk.addEventListener('click', async function () {
+            for (var i = 0; i < practice.questions.length; i++) {
+                var q = practice.questions[i], v = inputs[i].value;
+                if (String(v).trim() === '') return say('Answer every question first.', 'info');
+                var ok = q.options ? +v === q.answer : (num(v) !== null && Math.abs(num(v) - q.answer) <= (q.tol == null ? 0.5 : q.tol));
+                if (!ok) { say('Not quite yet. Look again at: ' + q.q + (q.options ? '' : ' Type the number only, as your report shows it.'), 'info'); if (opts.onEvent) await opts.onEvent('practice_failed'); return; }
+            }
+            say('Correct. ' + (practice.why || ''), 'success'); if (opts.onPass) opts.onPass();
+        });
+        hint.addEventListener('click', function () { say(practice.hint, 'info'); });
+        box.append(wrap, el('div', { class: 'lab-actions' }, chk, hint), verdict,
+            el('p', { class: 'ac-muted lab-note', text: ((practice.files || []).length ? 'Power BI Desktop is free from Microsoft and runs on Windows. If you use a Mac, you need a Windows computer for these lessons. ' : '') + 'Your answers are saved on this device.' }));
+    }
+
     function mount(box, practice, opts) {
         if (practice && practice.type === 'answer') return mountAnswer(box, practice, opts);
+        if (practice && practice.type === 'powerbi') return mountPowerBI(box, practice, opts);
         if (practice && practice.type === 'sheet') return mountSheet(box, practice, opts);
         if (practice && practice.type === 'sql') { if (window.OFLSql) return window.OFLSql.mount(box, practice, opts); box.textContent = 'The SQL practice could not be loaded. Refresh the page and try again.'; return; }
         var el = window.OFL.el;
