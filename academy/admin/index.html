@@ -378,6 +378,11 @@
                     <div class="ac-admin__head"><h2>Recent activity</h2><p class="ac-muted">Enrolments, completed courses, certificates and project results, newest first. Learners get the same messages on the site and by email.</p></div>
                     <ul class="ac-activity" id="activity"><li class="ac-muted">Loading…</li></ul>
                 </section>
+                <section class="ac-admin__sec" data-cap="view_finance" id="waitlist-sec">
+                    <div class="ac-admin__head"><h2>Payment waitlist</h2><p class="ac-muted">Learners who clicked Enrol on a paid course and asked to be told when payment opens. Email them all when the course pass goes on sale.</p>
+                        <div class="ac-admin__tools"><select id="wl-course" aria-label="Course"><option value="data-analysis">Data Analytics</option></select><button class="ac-btn ac-btn--secondary ac-btn--sm" type="button" id="wl-copy">Copy emails</button><button class="ac-btn ac-btn--secondary ac-btn--sm" type="button" id="wl-csv">Download CSV</button></div></div>
+                    <div id="wl-box"><p class="ac-muted">Loading&hellip;</p></div>
+                </section>
                 <section class="ac-admin__sec" data-cap="view_finance" id="finance-sec">
                     <div class="ac-admin__head"><h2>Finance</h2><p class="ac-muted">Paystack payments and passes. Amounts are what learners paid, before Paystack's fees.</p></div>
                     <div class="ac-kpis" id="fin-kpis"></div>
@@ -593,7 +598,7 @@
                     ['Hiring and team', '\uD83D\uDC65', [['roles-sec', 'Internship applications'], ['link:/academy/admin/positions/', 'Positions (careers page)', 'manage_applications'], ['staff-sec', 'Staff and roles'], ['link:/academy/admin/pay/', 'Staff pay and leave', 'pay_or_leave'], ['link:/academy/staff/review/', 'Staff checklists', 'manage_checklists'], ['link:/academy/admin/rewards/', 'Rewards', 'manage_rewards'], ['link:/academy/team/', 'Team calendar']]],
                     ['Messages', '\u2709\uFE0F', [['link:/academy/admin/messages/', 'Email learners', 'send_messages'], ['link:/academy/chat/', 'Learner chat']]],
                     ['Sponsors', '\uD83E\uDD1D', [['partners-sec', 'Sponsor enquiries'], ['link:/academy/partners/', 'Sponsor learners page', 'manage_learners']]],
-                    ['Reports and money', '\uD83D\uDCCA', [['analysis-sec', 'Learning analysis'], ['funnel-sec', 'Lesson funnel'], ['who-sec', 'Who is learning'], ['finance-sec', 'Finance']]],
+                    ['Reports and money', '\uD83D\uDCCA', [['analysis-sec', 'Learning analysis'], ['funnel-sec', 'Lesson funnel'], ['who-sec', 'Who is learning'], ['finance-sec', 'Finance'], ['waitlist-sec', 'Payment waitlist']]],
                     ['Products', '\uD83D\uDEE1\uFE0F', [['link:/checkam/admin/', 'CheckAm scam checker', 'manage_roles']]]];
                 var act = document.getElementById('activity-sec'), ovs = document.getElementById('overview-sec');
                 if (act && ovs && !act.hidden) { ovs.appendChild(act); act.classList.add('adm-embed'); }
@@ -1686,6 +1691,24 @@
             document.getElementById('co-edit').addEventListener('click', function () { coEditing = !coEditing; this.textContent = coEditing ? 'Stop editing' : 'Edit details'; drawCompany(); });
             document.getElementById('co-docs').addEventListener('click', function () { var q = document.getElementById('doc-q'); q.value = 'Company registration'; location.hash = '#doc-sec'; q.dispatchEvent(new Event('input')); });
             if (role === 'owner') loadCompany();
+            // ---- Payment waitlist (owner and finance)
+            var WL = [];
+            async function loadWaitlist() {
+                var box = document.getElementById('wl-box'); if (!box || document.getElementById('waitlist-sec').hidden) return;
+                var r = await sb.rpc('payment_interest_list', { p_course: document.getElementById('wl-course').value });
+                box.textContent = ''; if (r.error) return OFL.notice(box, OFL.friendlyError(r.error), 'error');
+                WL = r.data || [];
+                if (!WL.length) return box.appendChild(el('p', { class: 'ac-muted', text: 'No one on the waitlist yet.' }));
+                box.appendChild(el('p', { class: 'ac-muted', text: WL.length + (WL.length === 1 ? ' person is' : ' people are') + ' waiting to pay.' }));
+                var t = el('table', { class: 'ac-table' }), tb = el('tbody');
+                t.appendChild(el('thead', {}, el('tr', {}, el('th', { text: 'Name' }), el('th', { text: 'Email' }), el('th', { text: 'Joined the list' }))));
+                WL.forEach(function (w) { tb.appendChild(el('tr', {}, el('td', { text: w.name || '' }), el('td', {}, el('a', { href: 'mailto:' + w.email, text: w.email })), el('td', { text: OFL.formatDate(w.at) }))); });
+                t.appendChild(tb); box.appendChild(el('div', { class: 'ac-table-wrap' }, t));
+            }
+            document.getElementById('wl-course').addEventListener('change', loadWaitlist);
+            document.getElementById('wl-copy').addEventListener('click', async function () { var e = WL.map(function (w) { return w.email; }).join(', '); if (!e) return; try { await navigator.clipboard.writeText(e); this.textContent = 'Copied'; } catch (x) { window.prompt('Copy these emails', e); } });
+            document.getElementById('wl-csv').addEventListener('click', function () { if (!WL.length) return; var rows = [['name', 'email', 'joined']].concat(WL.map(function (w) { return [w.name || '', w.email, w.at]; })); var csv = rows.map(function (r) { return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(','); }).join('\n'); var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'payment-waitlist-' + document.getElementById('wl-course').value + '.csv'; a.click(); });
+            loadWaitlist();
             // ---- Documents library
             var docs = [], docEdit = null, docDlg = document.getElementById('doc-dlg'), docForm = document.getElementById('doc-form');
             var DOC_AUD = { owner: 'Owner only', staff: 'Staff only', team: 'Staff and interns', learners: 'Staff, interns and learners' };
