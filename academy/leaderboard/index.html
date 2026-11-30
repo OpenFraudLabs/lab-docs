@@ -14,9 +14,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Leaderboard | Open Fraud Labs Academy</title>
-    <meta name="description" content="Who is making the most progress in Data Science from Scratch this month, this week and of all time.">
+    <meta name="description" content="Who is making the most progress in each Open Fraud Labs Academy course this month, this week and of all time.">
     <meta property="og:title" content="Leaderboard | Open Fraud Labs Academy">
-    <meta property="og:description" content="Who is making the most progress in Data Science from Scratch this month, this week and of all time.">
+    <meta property="og:description" content="Who is making the most progress in each Open Fraud Labs Academy course this month, this week and of all time.">
     <meta property="og:site_name" content="Open Fraud Labs Academy">
     <meta property="og:type" content="website">
     <meta property="og:image" content="https://openfraudlabs.com/assets/og-academy.png">
@@ -56,7 +56,7 @@
         <div class="ac-wrap lb">
             <div class="lb-head">
                 <div>
-                    <p class="lb-eyebrow">Data Science from Scratch</p>
+                    <p class="lb-eyebrow" id="lb-course">Data Science from Scratch</p>
                     <h1>Leaderboard</h1>
                     <p class="ac-muted">Points for verified progress: every lesson you pass, every practice exercise you solve, every peer review, project and certificate.</p>
                 </div>
@@ -66,7 +66,7 @@
                     <button type="button" class="ofl-tab" data-p="all" role="tab" aria-selected="false">All time</button>
                 </div>
             </div>
-            <a class="lb-mvp" href="/academy/mvp/" style="display:flex;align-items:center;gap:.75rem;padding:.9rem 1.1rem;margin-bottom:1rem;border-radius:12px;background:linear-gradient(135deg,#0E1A2B,#2453E6);color:#fff;text-decoration:none;box-shadow:0 8px 24px rgba(14,26,43,.12)"><span style="font-size:1.6rem" aria-hidden="true">🏆</span><span><b style="display:block">October MVP: Nifesimi O. · 1,558 XP</b><span style="opacity:.85;font-size:.9rem">See the hall of fame and October's top 5 →</span></span></a>
+            <a class="lb-mvp" id="lb-mvp" href="/academy/mvp/" style="display:flex;align-items:center;gap:.75rem;padding:.9rem 1.1rem;margin-bottom:1rem;border-radius:12px;background:linear-gradient(135deg,#0E1A2B,#2453E6);color:#fff;text-decoration:none;box-shadow:0 8px 24px rgba(14,26,43,.12)"><span style="font-size:1.6rem" aria-hidden="true">🏆</span><span><b style="display:block">October MVP: Nifesimi O. · 1,558 XP</b><span style="opacity:.85;font-size:.9rem">See the hall of fame and October's top 5 →</span></span></a>
             <div id="msg"></div>
             <div id="lb-me" class="lb-me" hidden></div>
             <ol class="lb-list" id="lb-list" aria-live="polite"></ol>
@@ -90,12 +90,13 @@
         <div class="ac-wrap ac-footer__grid">
             <div>
                 <h3>Open Fraud Labs Academy</h3>
-                <p class="ac-muted">Free, practical data courses from Open Fraud Labs. Video lessons, coding practice in the browser, quizzes and verifiable certificates.</p>
+                <p class="ac-muted">Practical data courses from Open Fraud Labs. Video lessons, hands-on practice in the browser, quizzes and verifiable certificates.</p>
             </div>
             <div>
                 <h3>Learn</h3>
                 <ul>
                     <li><a href="/academy/courses/data-science/">Data Science from Scratch</a></li>
+                    <li><a href="/academy/courses/data-analysis/">Data Analysis</a></li>
                     <li><a href="/academy/dashboard/">My learning</a></li>
                     <li><a href="/verify/">Verify a certificate</a></li>
                     <li><a href="https://www.tiktok.com/@_drhola">Lessons on TikTok</a></li>
@@ -120,10 +121,21 @@
     <script>
         (async function () {
             var sb = OFL.sb, el = OFL.el, msg = document.getElementById('msg'), period = 'month';
+            var stored = null; try { stored = localStorage.getItem('ofl-dash-course'); } catch (e) {}
+            var courses = ((await sb.from('courses').select('slug, title, status').neq('status', 'hidden').order('sort')).data || []);
+            var course = OFL.qs('course') || stored || 'data-science';
+            if (!courses.some(function (c) { return c.slug === course; })) course = 'data-science';
+            var cur = courses.filter(function (c) { return c.slug === course; })[0];
+            var eb = document.getElementById('lb-course'); eb.textContent = '';
+            var shown = courses.filter(function (c) { return c.status === 'live' || c.slug === course; });
+            if (shown.length > 1) shown.forEach(function (c, i) { if (i) eb.appendChild(document.createTextNode(' \u00b7 '));
+                eb.appendChild(c.slug === course ? el('b', { text: c.title }) : el('a', { href: '/academy/leaderboard/?course=' + c.slug, text: c.title })); });
+            else eb.textContent = cur ? cur.title : 'Data Science from Scratch';
+            if (course !== 'data-science') { var mv = document.getElementById('lb-mvp'); if (mv) mv.remove(); }
             var list = document.getElementById('lb-list'), meBox = document.getElementById('lb-me');
             function medal(r) { return r === 1 ? 'lb-1' : r === 2 ? 'lb-2' : r === 3 ? 'lb-3' : ''; }
             async function load() {
-                var r = await sb.rpc('leaderboard', { p_course: 'data-science', p_period: period, p_limit: 100 });
+                var r = await sb.rpc('leaderboard', { p_course: course, p_period: period, p_limit: 100 });
                 if (r.error) return OFL.notice(msg, OFL.friendlyError(r.error), 'error');
                 var d = r.data || {}; list.textContent = '';
                 if (!(d.rows || []).length) list.appendChild(el('li', { class: 'lb-empty' }, period === 'week' ? 'No points yet this week. Pass a lesson to be the first on the board.' : period === 'month' ? 'No points yet this month. Pass a lesson to be the first on the board.' : 'No points yet. Pass your first lesson to get on the board.'));

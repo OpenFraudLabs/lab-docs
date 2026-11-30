@@ -31,7 +31,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/academy.css?v=20261016b">
-    <style>
+    <style>.dx-switch{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:0 0 .8rem}.dx-switch[hidden]{display:none}.dx-switch__l{font-size:.85rem;color:#5B6782;margin-right:.2rem}.dx-switch__c{border:1.5px solid #D5DDEC;border-radius:99px;padding:.3rem .85rem;font-size:.88rem;font-weight:600;color:#0E1A2B;text-decoration:none;background:#fff}.dx-switch__c:hover{border-color:#2453E6}.dx-switch__c.is-on{background:#0E1A2B;border-color:#0E1A2B;color:#fff}
         .gc{margin:1.25rem 0;border:1px solid #E3E7EF;border-radius:14px;background:#fff;overflow:hidden}
         .gc-head{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;padding:1rem 1.2rem;border-bottom:1px solid #E3E7EF;background:#F7F8FB}
         .gc-head h2{margin:0 0 .2rem;font-size:1.15rem}.gc-head p{margin:0;font-size:.9rem}
@@ -154,13 +154,14 @@
             <h2 class="dx-h">Quick actions</h2>
             <div class="dx-quick">
                 <a class="dx-qa dx-qa--d" href="/academy/tutor/"><span class="dx-qa__ic" aria-hidden="true">👩🏽‍🏫</span><b>Book a 1-to-1 tutor</b><span class="dx-qa__t">Stuck? Get help with any lesson</span></a>
-                <a class="dx-qa" href="/academy/capstone/?course=data-science"><span class="dx-qa__ic" aria-hidden="true">📝</span><b>Capstone brief</b><span class="dx-qa__t">Read it now, plan as you learn</span></a>
+                <a class="dx-qa" id="qa-capstone" href="/academy/capstone/?course=data-science"><span class="dx-qa__ic" aria-hidden="true">📝</span><b>Capstone brief</b><span class="dx-qa__t">Read it now, plan as you learn</span></a>
                 <a class="dx-qa dx-qa--g" href="#group-chat"><span class="dx-qa__ic" aria-hidden="true">💬</span><b>Group chat</b><span class="dx-qa__t">Talk with your cohort and the team</span></a>
-                <a class="dx-qa dx-qa--a" href="/academy/leaderboard/"><span class="dx-qa__ic" aria-hidden="true">🏆</span><b>This month’s leaderboard</b><span class="dx-qa__t">Climb to become MVP</span></a>
+                <a class="dx-qa dx-qa--a" id="qa-board" href="/academy/leaderboard/"><span class="dx-qa__ic" aria-hidden="true">🏆</span><b>This month’s leaderboard</b><span class="dx-qa__t">Climb to become MVP</span></a>
             </div>
             <div id="dx-pace"></div>
             <section id="dx-learn">
-                <h2 class="dx-h">Data Science from Scratch</h2>
+                <div class="dx-switch" id="dx-switch" hidden></div>
+                <h2 class="dx-h" id="dx-course-h">Your course</h2>
                 <div class="ac-two">
                     <div>
                         <div class="ac-ledger" id="ledger"><div class="ac-ledger__head"><strong>Loading…</strong></div></div>
@@ -193,12 +194,13 @@
         <div class="ac-wrap ac-footer__grid">
             <div>
                 <h3>Open Fraud Labs Academy</h3>
-                <p class="ac-muted">Free, practical data courses from Open Fraud Labs. Video lessons, coding practice in the browser, quizzes and verifiable certificates.</p>
+                <p class="ac-muted">Practical data courses from Open Fraud Labs. Video lessons, hands-on practice in the browser, quizzes and verifiable certificates.</p>
             </div>
             <div>
                 <h3>Learn</h3>
                 <ul>
                     <li><a href="/academy/courses/data-science/">Data Science from Scratch</a></li>
+                    <li><a href="/academy/courses/data-analysis/">Data Analysis</a></li>
                     <li><a href="/academy/dashboard/">My learning</a></li>
                     <li><a href="/verify/">Verify a certificate</a></li>
                     <li><a href="https://www.tiktok.com/@_drhola">Lessons on TikTok</a></li>
@@ -231,7 +233,6 @@
             document.getElementById('dx-date').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
             function tile(id, value, cls) { var v = document.querySelector('#' + id + ' .dx-stat__v'); if (!v) return; v.textContent = value; if (cls) v.className = 'dx-stat__v ' + cls; }
             var eno = (await sb.rpc('my_enrollment_no')).data;
-            sb.rpc('leaderboard', { p_course: 'data-science', p_period: 'all', p_limit: 1 }).then(function (r) { var me = r.data && r.data.me; if (me) { tile('t-xp', me.points.toLocaleString('en-GB') + ' XP'); tile('t-rank', 'Rank #' + me.rank); } else { tile('t-xp', '0 XP'); tile('t-rank', 'Not ranked yet', 'is-note'); } });
             sb.rpc('chat_list', { p_limit: 40 }).then(function (r) {
                 var d = r.data; if (!d || !d.allowed) return;
                 var top = (d.messages || []).filter(function (m) { return !m.parent_id && !m.hidden && m.is_staff; }).sort(function (a, b) { return (b.pinned - a.pinned) || (b.id - a.id); });
@@ -249,21 +250,41 @@
             if (!bg) { location.replace('/academy/welcome/?next=/academy/dashboard/'); return; }
             if (OFL.qs('welcome')) OFL.notice(msg, 'Thank you! Your answers are saved. You can change them any time from your account page.', 'success');
             else if (!bg.completed_at) msg.appendChild(el('div', { class: 'ofl-notice ac-nudge' }, 'Help us build better lessons: ', el('a', { href: '/academy/welcome/?next=/academy/dashboard/', text: 'tell us a little about you' }), ' (about a minute).'));
-            var course = 'data-science';
-            var acc = (await sb.rpc('my_access')).data || {}, live = ((await sb.from('courses').select('slug, title, description, status').eq('status', 'live').order('sort')).data || []);
+            var acc = (await sb.rpc('my_access')).data || {};
+            var allCourses = ((await sb.from('courses').select('slug, title, description, status, enrol_mode').neq('status', 'hidden').order('sort')).data || []);
+            var live = allCourses.filter(function (c) { return c.status === 'live'; });
+            var mine = ((await sb.from('enrollments').select('course_slug').eq('user_id', user.id)).data || []).map(function (e) { return e.course_slug; });
+            var staff = (await sb.from('profiles').select('is_admin, staff_role').eq('id', user.id).maybeSingle()).data || {};
+            var isStaff = !!(staff.is_admin || staff.staff_role === 'instructor');
+            // Which course this dashboard shows: the one asked for, the last one viewed, or the first one the learner is enrolled in.
+            var choices = isStaff ? allCourses.map(function (c) { return c.slug; }) : mine.slice();
+            var stored = null; try { stored = localStorage.getItem('ofl-dash-course'); } catch (e) {}
+            var course = [OFL.qs('course'), stored].filter(function (x) { return x && choices.indexOf(x) >= 0; })[0] || (choices.indexOf('data-science') >= 0 && !mine.length ? 'data-science' : mine[0]) || 'data-science';
+            try { localStorage.setItem('ofl-dash-course', course); } catch (e) {}
+            function coursePage(slug) { return (slug === 'data-science' || slug === 'data-analysis') ? '/academy/courses/' + slug + '/' : '/academy/courses/?c=' + encodeURIComponent(slug); }
+            var cTitle = (allCourses.filter(function (c) { return c.slug === course; })[0] || {}).title || 'Your course';
+            document.getElementById('qa-capstone').href = '/academy/capstone/?course=' + course;
+            document.getElementById('qa-board').href = '/academy/leaderboard/?course=' + course;
+            document.querySelectorAll('#t-xp, #t-rank').forEach(function (a) { a.href = '/academy/leaderboard/?course=' + course; });
+            sb.rpc('leaderboard', { p_course: course, p_period: 'all', p_limit: 1 }).then(function (r) { var me = r.data && r.data.me; if (me) { tile('t-xp', me.points.toLocaleString('en-GB') + ' XP'); tile('t-rank', 'Rank #' + me.rank); } else { tile('t-xp', '0 XP'); tile('t-rank', 'Not ranked yet', 'is-note'); } });
+            if (choices.length > 1) {
+                var sw = document.getElementById('dx-switch'); sw.hidden = false;
+                sw.appendChild(el('span', { class: 'dx-switch__l', text: 'Showing' }));
+                choices.forEach(function (slug) { var c = allCourses.filter(function (x) { return x.slug === slug; })[0]; if (!c) return;
+                    sw.appendChild(el('a', { class: 'dx-switch__c' + (slug === course ? ' is-on' : ''), href: '/academy/dashboard/?course=' + slug, 'aria-current': slug === course ? 'page' : null, text: c.title + (c.status !== 'live' ? ' (preview)' : '') })); });
+            }
             var titles = {}; live.forEach(function (c) { titles[c.slug] = c.title; });
             (acc.scholarships || []).forEach(function (x) {
                 msg.appendChild(el('div', { class: 'ac-sch-banner' }, '\uD83C\uDF93 Scholarship: full access to ' + (x.course ? (titles[x.course] || x.course) : 'every Academy course') +
                     (x.until ? ' until ' + new Date(new Date(x.until).getTime() - 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '') + '.'));
             });
-            var mine = ((await sb.from('enrollments').select('course_slug').eq('user_id', user.id)).data || []).map(function (e) { return e.course_slug; });
             var others = live.filter(function (c) { return c.slug !== course; });
             function otherCourses(box, heading) {
                 if (!others.length) return;
                 var wrap = el('div', { class: 'lp-more' });
                 others.forEach(function (c) { var on = mine.indexOf(c.slug) >= 0;
                     wrap.appendChild(el('article', { class: 'lp-more__card' }, el('h3', { text: c.title }), c.description ? el('p', { text: c.description }) : null,
-                        el('a', { class: 'ac-btn ac-btn--' + (on ? 'primary' : 'secondary') + ' ac-btn--sm', href: '/academy/courses/?c=' + encodeURIComponent(c.slug), text: on ? 'Continue' : 'View course and enrol' }))); });
+                        el('a', { class: 'ac-btn ac-btn--' + (on ? 'primary' : 'secondary') + ' ac-btn--sm', href: on ? '/academy/dashboard/?course=' + c.slug : coursePage(c.slug), text: on ? 'Open in My learning' : 'View course' }))); });
                 box.appendChild(el('div', { class: 'ac-panel' }, el('h2', { text: heading }), wrap));
             }
             var st = await A.courseState(course);
@@ -271,26 +292,26 @@
                 document.getElementById('hello').textContent = first ? 'Welcome, ' + first : 'Welcome';
                 document.getElementById('dx-sub').textContent = 'Pick a course below to get started. Your progress, projects and certificates will appear here.';
                 document.getElementById('dx-learn').hidden = true; document.getElementById('t-lessons').remove();
+                var pick = el('div', { class: 'lp-more' });
+                allCourses.forEach(function (c) {
+                    var cta = c.status !== 'live' ? 'Opening soon: see the outline' : c.enrol_mode === 'application' ? 'Apply to join' : 'View course and enrol';
+                    pick.appendChild(el('article', { class: 'lp-more__card' }, el('h3', { text: c.title }), c.description ? el('p', { text: c.description }) : null,
+                        el('a', { class: 'ac-btn ac-btn--' + (c.status === 'live' ? 'primary' : 'secondary') + ' ac-btn--sm', href: c.status === 'live' && c.enrol_mode === 'application' && c.slug === 'data-science' ? '/academy/join/?c=cohort-2-2027' : coursePage(c.slug), text: cta })));
+                });
                 document.getElementById('dx-body').appendChild(el('div', { class: 'ac-panel' },
                     el('h2', { text: 'Choose your first course' }),
-                    el('p', { class: 'ac-muted', text: 'Look through what each course covers, then enrol in the one you want. Your progress, projects and certificates will appear here.' }),
-                    el('div', { class: 'ac-choose' },
-                        el('img', { src: '/assets/academy/lesson-frame.jpg', alt: '', width: '320', height: '180', loading: 'lazy' }),
-                        el('div', {}, el('h3', { text: 'Data Science from Scratch' }),
-                            el('p', { class: 'ac-muted', text: 'From your first dataset to machine learning models you can explain. ' + st.total + ' lessons and projects for beginners, with a certificate.' }),
-                            el('a', { class: 'ac-btn ac-btn--primary', href: st.course && st.course.enrol_mode === 'application' ? '/academy/join/?c=cohort-2-2027' : '/academy/courses/data-science/', text: st.course && st.course.enrol_mode === 'application' ? 'Apply for the Founding Cohort' : 'View course and enrol' }))),
-                    el('p', { class: 'ac-muted ac-small' }, others.length ? '' : 'More courses are on the way, starting with Data Analysis. ', el('a', { href: '/academy/courses/', text: 'See all courses' }))));
-                otherCourses(document.getElementById('dx-body'), mine.length ? 'Your other courses' : 'Also open for enrolment');
+                    el('p', { class: 'ac-muted', text: 'Look through what each course covers, then enrol in the one you want. Your progress, projects and certificates will appear here.' }), pick));
                 return;
             }
             A.renderLedger(document.getElementById('ledger'), st, { course: course, title: false });
+            document.getElementById('dx-course-h').textContent = cTitle;
             var pctAll = Math.round(100 * st.done / Math.max(1, st.total));
             tile('t-lessons', st.done + ' / ' + st.total);
             document.getElementById('dx-ring').hidden = false; document.getElementById('dx-ring').setAttribute('aria-label', 'Course progress: ' + pctAll + ' percent');
             document.getElementById('dx-pct').textContent = pctAll + '%';
             requestAnimationFrame(function () { setTimeout(function () { document.getElementById('dx-ring-fg').style.strokeDashoffset = (326.7 * (1 - pctAll / 100)).toFixed(1); }, 80); });
-            document.getElementById('dx-sub').textContent = st.done >= st.total ? 'You have completed every lesson in Data Science from Scratch. The capstone is your last step to the certificate.'
-                : st.done ? 'You have completed ' + st.done + ' of ' + st.total + ' lessons in Data Science from Scratch. Keep the momentum going.'
+            document.getElementById('dx-sub').textContent = st.done >= st.total ? 'You have completed every lesson in ' + cTitle + '. The capstone is your last step to the certificate.'
+                : st.done ? 'You have completed ' + st.done + ' of ' + st.total + ' lessons in ' + cTitle + '. Keep the momentum going.'
                 : 'Your first lesson is ready. A little every day adds up.';
             var cap = ((await sb.from('capstone_submissions').select('status, feedback, submitted_at').eq('course_slug', course).eq('assignment', 'capstone').order('submitted_at', { ascending: false }).limit(1)).data || [])[0];
             var cs = ((await sb.rpc('my_certificate_status', { p_course: course })).data) || { state: 'none' };
@@ -355,6 +376,7 @@
                 paceBox.appendChild(box);
             })();
             (async function referral() {
+                if (course !== 'data-science') return;   // the referral drive is for the Data Science cohort
                 var rr = await sb.rpc('my_referral'); if (rr.error || !rr.data) return; var d = rr.data;
                 var wa = 'https://wa.me/?text=' + encodeURIComponent('Cohort 2 of Data Science from Scratch at Open Fraud Labs Academy is open: free, online, 9 January to 9 April 2027 (you need your own laptop or tablet). Apply here: ' + d.link);
                 var copyBtn = el('button', { class: 'ac-btn ac-btn--sm', type: 'button', style: 'background:#fff;color:#0E1A2B', text: 'Copy my link', onclick: function () {

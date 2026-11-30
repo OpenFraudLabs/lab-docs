@@ -166,7 +166,7 @@ Monthly    0.250</pre></div>
             <div class="ac-wrap">
                 <div class="lp-head">
                     <h2>Courses</h2>
-                    <p>Start with Data Science from Scratch. More tracks open as they're ready.</p>
+                    <p>Start with Data Science from Scratch. Data Analysis opens next, and more tracks follow as they're ready.</p>
                 </div>
                 <article class="lp-course">
                     <div class="lp-course__body">
@@ -193,7 +193,7 @@ Monthly    0.250</pre></div>
                 <div class="ac-coming">
                     <h3>Coming to the Academy</h3>
                     <ul id="coming-list">
-<li><strong>Data Analysis</strong><span>Spreadsheets, SQL and dashboards that turn raw data into clear business answers.</span><em>In preparation</em></li>
+<li><strong>Data Analysis</strong><span>Spreadsheets, SQL, Python and Power BI: turn raw data into clear business answers.</span><em>In preparation</em></li>
 <li><strong>Data Engineering</strong><span>Pipelines, warehouses and data models: how reliable data reaches analysts and models.</span><em>In preparation</em></li>
 <li><strong>Machine Learning</strong><span>Build, evaluate and explain models, from regression to gradient boosting.</span><em>In preparation</em></li>
 <li><strong>Financial Analysis</strong><span>Financial statements, ratios, forecasting and valuation for better decisions.</span><em>In preparation</em></li>
@@ -248,12 +248,13 @@ Monthly    0.250</pre></div>
         <div class="ac-wrap ac-footer__grid">
             <div>
                 <h3>Open Fraud Labs Academy</h3>
-                <p class="ac-muted">Free, practical data courses from Open Fraud Labs. Video lessons, coding practice in the browser, quizzes and verifiable certificates.</p>
+                <p class="ac-muted">Practical data courses from Open Fraud Labs. Video lessons, hands-on practice in the browser, quizzes and verifiable certificates.</p>
             </div>
             <div>
                 <h3>Learn</h3>
                 <ul>
                     <li><a href="/academy/courses/data-science/">Data Science from Scratch</a></li>
+                    <li><a href="/academy/courses/data-analysis/">Data Analysis</a></li>
                     <li><a href="/academy/dashboard/">My learning</a></li>
                     <li><a href="/verify/">Verify a certificate</a></li>
                     <li><a href="/academy/partners/">Sponsor learners</a></li>
@@ -300,13 +301,15 @@ Monthly    0.250</pre></div>
             var r = await OFL.sb.from('courses').select('slug, title, description, level, status, access, total_lessons, sort').neq('status', 'hidden').order('sort');
             if (r.error || !r.data) return;
             var el = OFL.el, more = document.getElementById('more-courses'), ul = document.getElementById('coming-list');
+            var OWN = ['data-science', 'data-analysis'];   // courses with their own full course page
+            function page(slug) { return OWN.indexOf(slug) >= 0 ? '/academy/courses/' + slug + '/' : '/academy/courses/?c=' + encodeURIComponent(slug); }
             var live = r.data.filter(function (c) { return c.status === 'live' && c.slug !== 'data-science'; });
             more.textContent = '';
             live.forEach(function (c) {
                 more.appendChild(el('article', { class: 'lp-more__card' }, el('span', { class: 'ac-status ac-status--live', text: 'Open for enrolment' }),
                     el('h3', { text: c.title }), c.description ? el('p', { text: c.description }) : null,
                     el('small', { class: 'ac-muted', text: [c.level, c.total_lessons ? c.total_lessons + ' lessons' : null, c.access === 'paid' ? 'Paid' : 'Free'].filter(Boolean).join(' · ') }),
-                    el('a', { class: 'ac-btn ac-btn--secondary ac-btn--sm', href: '/academy/courses/?c=' + encodeURIComponent(c.slug), text: 'View course and enrol' })));
+                    el('a', { class: 'ac-btn ac-btn--secondary ac-btn--sm', href: page(c.slug), text: 'View course and enrol' })));
             });
             more.hidden = !live.length;
             var soon = r.data.filter(function (c) { return c.status === 'coming_soon'; });
@@ -314,17 +317,20 @@ Monthly    0.250</pre></div>
             ul.textContent = '';
             var staffView = false;
             try { var me = await OFL.getUser(); if (me) { var pf = (await OFL.sb.from('profiles').select('is_admin').eq('id', me.id).maybeSingle()).data; staffView = !!(pf && pf.is_admin); } } catch (e) {}
-            soon.forEach(function (c) { ul.appendChild(el('li', {}, el('strong', { text: c.title }), el('span', { text: c.description || '' }), el('em', { text: 'In preparation' }),
-                staffView && c.total_lessons ? el('a', { href: '/academy/courses/?c=' + encodeURIComponent(c.slug), text: ' Staff preview' }) : null)); });
+            soon.forEach(function (c) {
+                var link = OWN.indexOf(c.slug) >= 0 ? el('a', { href: page(c.slug), text: 'See the full outline' }) : staffView && c.total_lessons ? el('a', { href: page(c.slug), text: 'Staff preview' }) : null;
+                ul.appendChild(el('li', {}, el('strong', { text: c.title }), el('span', {}, (c.description || '') + (link ? ' ' : ''), link), el('em', { text: OWN.indexOf(c.slug) >= 0 ? 'Opening soon' : 'In preparation' }))); });
             keep.forEach(function (li) { ul.appendChild(li); });
         })();
         (async function () {
             var user = await OFL.getUser();
             if (!user) return;
-            var st = await ACADEMY.courseState('data-science');
+            var hc = 'data-science'; try { hc = localStorage.getItem('ofl-dash-course') || hc; } catch (e) {}
+            var st = await ACADEMY.courseState(hc);
+            if (!st.enrolled && hc !== 'data-science') { hc = 'data-science'; st = await ACADEMY.courseState(hc); }
             var cta = document.getElementById('hero-cta');
             if (!st.enrolled) return;
-            if (st.next) { cta.textContent = 'Continue: Lesson ' + st.next.n; cta.href = '/academy/lesson/?course=data-science&n=' + st.next.n; }
+            if (st.next) { cta.textContent = 'Continue: Lesson ' + st.next.n; cta.href = '/academy/lesson/?course=' + hc + '&n=' + st.next.n; }
             else if (st.done) { cta.textContent = 'Go to my learning'; cta.href = '/academy/dashboard/'; }
         })();
     </script>

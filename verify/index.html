@@ -101,6 +101,7 @@
                             <p class="cx-course" id="c-course"></p>
                             <p class="cx-desc" id="c-desc">including all lesson quizzes and an approved capstone project.</p>
                             <section class="cx-skills" id="c-skills" aria-label="Skills covered"><p class="cx-skills__h">Skills covered <span>39 lessons in 6 modules, each with a passed quiz</span></p><ol class="cx-skills__grid"><li><b><i>01</i>Foundations</b><span>Data science workflow, types of data, rows, columns and features</span></li><li><b><i>02</i>Statistics and EDA</b><span>Descriptive statistics, distributions, outliers, missing data, cleaning, charts, sampling, probability</span></li><li><b><i>03</i>Tools of the trade</b><span>Python, pandas DataFrames and SQL queries (SELECT, WHERE, GROUP BY)</span></li><li><b><i>04</i>Machine learning</b><span>Regression, classification, decision trees, feature engineering, cross-validation, precision and recall, imbalanced data</span></li><li><b><i>05</i>Responsible data science</b><span>Explainable AI, data ethics and bias in models</span></li><li><b><i>06</i>Portfolio projects</b><span>Credit risk modelling, clinic no-show prediction and rent price modelling, with error analysis</span></li></ol></section>
+                            <section class="cx-skills" id="c-skills-da" hidden aria-label="Skills covered"><p class="cx-skills__h">Skills covered <span>39 lessons in 7 parts and 3 guided projects, each with a passed quiz</span></p><ol class="cx-skills__grid"><li><b><i>01</i>The analyst's job</b><span>Turning requests into clear questions, metrics and KPIs, where data lives</span></li><li><b><i>02</i>Spreadsheets</b><span>Tidy tables, IF, SUMIFS and COUNTIFS, XLOOKUP and INDEX MATCH, cleaning, pivot tables</span></li><li><b><i>03</i>SQL for analysis</b><span>Filtering and grouping, joins and join traps, CASE WHEN and dates, CTEs, window functions</span></li><li><b><i>04</i>Python for analysis</b><span>pandas: loading, filtering, grouping, pivoting, merging and time series</span></li><li><b><i>05</i>Power BI</b><span>Power Query, data models and star schemas, DAX measures and time intelligence, report and dashboard design</span></li><li><b><i>06</i>Analysis techniques</b><span>Cohort analysis, funnel analysis and reading A/B tests</span></li><li><b><i>07</i>Telling the story</b><span>Data storytelling, recommendations and an honest analyst portfolio</span></li><li><b><i>08</i>Guided projects</b><span>Retail sales review in SQL and a spreadsheet, clinic waiting times in Power BI, rider retention in Python and Power BI</span></li></ol></section>
                             <div class="cx-foot">
                                 <div class="cx-sig"><img src="/assets/academy/signature-ayodele.png" alt="Signature of Ayodele Odugbile"><span class="cx-line"></span><b>Ayodele Odugbile</b><span>Founder, Open Fraud Labs</span></div>
                                 <dl class="cx-meta">
@@ -126,12 +127,13 @@
         <div class="ac-wrap ac-footer__grid">
             <div>
                 <h3>Open Fraud Labs Academy</h3>
-                <p class="ac-muted">Free, practical data courses from Open Fraud Labs. Video lessons, coding practice in the browser, quizzes and verifiable certificates.</p>
+                <p class="ac-muted">Practical data courses from Open Fraud Labs. Video lessons, hands-on practice in the browser, quizzes and verifiable certificates.</p>
             </div>
             <div>
                 <h3>Learn</h3>
                 <ul>
                     <li><a href="/academy/courses/data-science/">Data Science from Scratch</a></li>
+                    <li><a href="/academy/courses/data-analysis/">Data Analysis</a></li>
                     <li><a href="/academy/dashboard/">My learning</a></li>
                     <li><a href="/verify/">Verify a certificate</a></li>
                     <li><a href="https://www.tiktok.com/@_drhola">Lessons on TikTok</a></li>
@@ -165,6 +167,7 @@
                 if (r.data.revoked_at) return OFL.notice(msg, 'Certificate ' + r.data.id + ' was issued to ' + r.data.full_name + ' but was revoked on ' + OFL.formatDate(r.data.revoked_at) + '. It is no longer valid.', 'error');
                 document.getElementById('c-sample').hidden = true;
                 document.getElementById('c-skills').hidden = !/^Data Science from Scratch$/i.test(r.data.course || '');
+                document.getElementById('c-skills-da').hidden = !/^Data Analysis$/i.test(r.data.course || '');
                 document.getElementById('c-desc').textContent = r.data.award_type === 'awarded' ? 'awarded by Open Fraud Labs in recognition of completing this programme.' : 'including all lesson quizzes and an approved capstone project.';
                 document.getElementById('c-name').textContent = r.data.full_name;
                 document.getElementById('c-course').textContent = r.data.course;
@@ -229,7 +232,9 @@
                 var who = 'Your Name Here', u = await OFL.getUser();
                 if (u) { var pr = (await sb.from('profiles').select('full_name').eq('id', u.id).maybeSingle()).data; if (pr && pr.full_name) who = pr.full_name; }
                 document.getElementById('c-name').textContent = who;
-                document.getElementById('c-course').textContent = 'Data Science from Scratch';
+                var sampleDA = OFL.qs('sample') === 'data-analysis';
+                document.getElementById('c-course').textContent = sampleDA ? 'Data Analysis' : 'Data Science from Scratch';
+                document.getElementById('c-skills').hidden = sampleDA; document.getElementById('c-skills-da').hidden = !sampleDA;
                 document.getElementById('c-date').textContent = OFL.formatDate(new Date().toISOString());
                 document.getElementById('c-id').textContent = 'OFL-SAMPLE';
                 document.getElementById('c-sample').hidden = false;

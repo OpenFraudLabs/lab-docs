@@ -342,7 +342,7 @@
                     <div class="ac-table-wrap"><table class="ac-table cm-lessons" id="lessons-table"></table></div>
                 </dialog>
                 <section class="ac-admin__sec" id="funnel-sec" data-cap="view_stats">
-                    <div class="ac-admin__head"><h2>Lesson funnel: Data Science from Scratch</h2></div>
+                    <div class="ac-admin__head"><h2>Lesson funnel</h2><select id="funnel-course" aria-label="Course"><option value="data-science">Data Science from Scratch</option><option value="data-analysis">Data Analysis</option></select></div>
                     <p class="ac-muted">Learners at each step of every released lesson. Video and notes counts start from 1 October 2026, when the step-by-step rules began.</p>
                     <div class="ac-table-wrap"><table class="ac-table" id="funnel"></table></div>
                 </section>
@@ -436,13 +436,12 @@
         <div class="ac-wrap ac-footer__grid">
             <div>
                 <h3>Open Fraud Labs Academy</h3>
-                <p class="ac-muted">Free, practical data courses from Open Fraud Labs. Video lessons, coding practice in the browser, quizzes and verifiable certificates.</p>
+                <p class="ac-muted">Practical data courses from Open Fraud Labs. Video lessons, hands-on practice in the browser, quizzes and verifiable certificates.</p>
             </div>
             <div>
                 <h3>Learn</h3>
                 <ul>
-                    <li><a href="/academy/courses/data-science/">Data Science from Scratch</a></li>
-                    <li><a href="/academy/dashboard/">My learning</a></li>
+                                        <li><a href="/academy/dashboard/">My learning</a></li>
                     <li><a href="/verify/">Verify a certificate</a></li>
                     <li><a href="https://www.tiktok.com/@_drhola">Lessons on TikTok</a></li>
                 </ul>
@@ -801,7 +800,7 @@
                         el('div', { class: 'cm-card__actions' },
                             el('button', { class: 'ac-btn ac-btn--secondary ac-btn--sm', type: 'button', text: 'Edit', onclick: function () { openCourse(c); } }),
                             el('button', { class: 'ac-btn ac-btn--secondary ac-btn--sm', type: 'button', text: 'Lessons', onclick: function () { openLessons(c.slug); } }),
-                            el('a', { class: 'ac-btn ac-btn--ghost ac-btn--sm', href: c.slug === 'data-science' ? '/academy/courses/data-science/' : '/academy/courses/?c=' + c.slug, target: '_blank', rel: 'noopener', text: 'View page' }))));
+                            el('a', { class: 'ac-btn ac-btn--ghost ac-btn--sm', href: (c.slug === 'data-science' || c.slug === 'data-analysis') ? '/academy/courses/' + c.slug + '/' : '/academy/courses/?c=' + c.slug, target: '_blank', rel: 'noopener', text: 'View page' }))));
                 });
             }
             var courseDlg = document.getElementById('course-dlg');
@@ -2092,7 +2091,8 @@
                 document.body.appendChild(a); a.click(); a.remove();
             });
 
-            var fr = await sb.rpc('admin_lesson_funnel', { p_course: 'data-science' }), f = document.getElementById('funnel');
+            async function loadFunnel() {
+            var fr = await sb.rpc('admin_lesson_funnel', { p_course: document.getElementById('funnel-course').value }), f = document.getElementById('funnel'); f.textContent = '';
             var fh = ['Lesson', 'Opened', 'Watched video', 'Read notes', 'Took quiz', 'Passed', 'Avg best score', 'Solved practice'];
             var hr2 = el('tr'); fh.forEach(function (h) { hr2.appendChild(el('th', { text: h })); }); f.appendChild(el('thead', {}, hr2));
             var fb = el('tbody');
@@ -2101,6 +2101,9 @@
                     .forEach(function (v) { tr.appendChild(el('td', { text: String(v) })); }); fb.appendChild(tr);
             });
             f.appendChild(fb);
+            }
+            document.getElementById('funnel-course').addEventListener('change', loadFunnel);
+            await loadFunnel();
 
             var status = 'submitted';
             document.querySelectorAll('#filters .ofl-tab').forEach(function (t) {

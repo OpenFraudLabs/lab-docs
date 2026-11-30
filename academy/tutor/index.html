@@ -15,9 +15,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>1-to-1 with a tutor | Open Fraud Labs Academy</title>
-    <meta name="description" content="Who is making the most progress in Data Science from Scratch this month, this week and of all time.">
+    <meta name="description" content="Book a short 1-to-1 with an Open Fraud Labs Academy tutor about any lesson, project or the capstone.">
     <meta property="og:title" content="1-to-1 with a tutor | Open Fraud Labs Academy">
-    <meta property="og:description" content="Who is making the most progress in Data Science from Scratch this month, this week and of all time.">
+    <meta property="og:description" content="Book a short 1-to-1 with an Open Fraud Labs Academy tutor about any lesson, project or the capstone.">
     <meta property="og:site_name" content="Open Fraud Labs Academy">
     <meta property="og:type" content="website">
     <meta property="og:image" content="https://openfraudlabs.com/assets/og-academy.png">
@@ -119,7 +119,7 @@
     </header>
     <main id="main">
         <div class="ac-wrap rv" style="max-width:860px">
-            <p class="rv-eyebrow">Data Science from Scratch</p>
+            <p class="rv-eyebrow">Open Fraud Labs Academy</p>
             <h1>1-to-1 with a tutor</h1>
             <p class="ac-muted">Stuck on a lesson or a concept? Book a short 1-to-1 with a tutor for course clarity. Tell us which module or lesson, what the problem is, how you would like to meet and two times that suit you. You will get an email as soon as the tutor confirms.</p>
             <div id="msg"></div>
@@ -130,12 +130,13 @@
         <div class="ac-wrap ac-footer__grid">
             <div>
                 <h3>Open Fraud Labs Academy</h3>
-                <p class="ac-muted">Free, practical data courses from Open Fraud Labs. Video lessons, coding practice in the browser, quizzes and verifiable certificates.</p>
+                <p class="ac-muted">Practical data courses from Open Fraud Labs. Video lessons, hands-on practice in the browser, quizzes and verifiable certificates.</p>
             </div>
             <div>
                 <h3>Learn</h3>
                 <ul>
                     <li><a href="/academy/courses/data-science/">Data Science from Scratch</a></li>
+                    <li><a href="/academy/courses/data-analysis/">Data Analysis</a></li>
                     <li><a href="/academy/dashboard/">My learning</a></li>
                     <li><a href="/verify/">Verify a certificate</a></li>
                     <li><a href="https://www.tiktok.com/@_drhola">Lessons on TikTok</a></li>
@@ -167,7 +168,11 @@
             function when(t) { return new Date(t).toLocaleString('en-GB', { timeZone: 'Africa/Lagos', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }) + ' (Lagos)'; }
             function localInput(name, label, opt) { return el('label', {}, el('span', { text: label + (opt ? ' (optional)' : '') }), el('input', { type: 'datetime-local', name: name })); }
             function toIso(v) { return v ? new Date(v).toISOString() : null; }
-            var lessons = ((await sb.from('lessons').select('n, title').eq('course_slug', 'data-science').order('n')).data || []);
+            // Lessons from every course the learner is enrolled in (Data Science if none yet), grouped by course.
+            var mineC = ((await sb.from('enrollments').select('course_slug').eq('user_id', user.id)).data || []).map(function (e) { return e.course_slug; });
+            if (!mineC.length) mineC = ['data-science'];
+            var cinfo = ((await sb.from('courses').select('slug, title, sort').in('slug', mineC).order('sort')).data || []);
+            var lessons = ((await sb.from('lessons').select('course_slug, n, title').in('course_slug', mineC).order('n')).data || []);
             async function load() {
                 var r = await sb.rpc('meetings_mine'); if (r.error) return OFL.notice(msg, OFL.friendlyError(r.error), 'error');
                 var list = r.data || []; app.textContent = '';
@@ -190,8 +195,12 @@
                 });
                 if (open.length) return;
                 var sel = el('select', { name: 'lesson' }, el('option', { value: '', text: 'Choose…' }));
-                lessons.forEach(function (l) { sel.appendChild(el('option', { value: String(l.n), text: 'Lesson ' + l.n + ': ' + l.title })); });
-                sel.appendChild(el('option', { value: 'projects', text: 'Projects or the capstone' })); sel.appendChild(el('option', { value: 'general', text: 'General: how to study, tools, Python setup' }));
+                cinfo.forEach(function (c) {
+                    var g = el('optgroup', { label: c.title });
+                    lessons.filter(function (l) { return l.course_slug === c.slug; }).forEach(function (l) { g.appendChild(el('option', { value: c.slug + ':' + l.n, text: 'Lesson ' + l.n + ': ' + l.title, 'data-course': c.title })); });
+                    sel.appendChild(g);
+                });
+                sel.appendChild(el('option', { value: 'projects', text: 'Projects or the capstone' })); sel.appendChild(el('option', { value: 'general', text: 'General: how to study, tools and setup' }));
                 var modeSel = el('select', { name: 'mode' }); Object.keys(MODE).forEach(function (k) { modeSel.appendChild(el('option', { value: k, text: MODE[k] })); });
                 var prob = el('textarea', { name: 'problem', maxlength: '2000', style: 'min-height:130px', placeholder: 'What exactly is unclear? Where did you get stuck? Paste any error message.' });
                 var f = el('form', { class: 'rv-form rv-card', novalidate: true }, el('h2', { text: 'Request a 1-to-1', style: 'margin:0' }),
@@ -203,9 +212,10 @@
                     el('button', { class: 'ac-btn ac-btn--primary', type: 'submit', text: 'Send my request' }));
                 f.addEventListener('submit', async function (e) {
                     e.preventDefault(); msg.textContent = '';
-                    var v = sel.value, topic = v === 'projects' ? 'Projects or the capstone' : v === 'general' ? 'General help' : v ? sel.options[sel.selectedIndex].text : '';
+                    var v = sel.value, o = sel.options[sel.selectedIndex], ln = (v.match(/:(\d+)$/) || [])[1] || '';
+                    var topic = v === 'projects' ? 'Projects or the capstone' : v === 'general' ? 'General help' : v ? (cinfo.length > 1 ? o.getAttribute('data-course') + ': ' : '') + o.text : '';
                     var b = f.querySelector('button'); b.disabled = true;
-                    var x = await sb.rpc('meeting_request', { p: { topic: topic, lesson_n: /^\d+$/.test(v) ? v : '', problem: prob.value, mode: modeSel.value, preferred_1: toIso(f.p1.value), preferred_2: toIso(f.p2.value) } });
+                    var x = await sb.rpc('meeting_request', { p: { topic: topic, lesson_n: ln, problem: prob.value, mode: modeSel.value, preferred_1: toIso(f.p1.value), preferred_2: toIso(f.p2.value) } });
                     b.disabled = false;
                     if (x.error) return OFL.notice(msg, OFL.friendlyError(x.error), 'error');
                     OFL.notice(msg, 'Request sent. We have emailed you a copy and will email again when the tutor confirms.', 'success'); load();
