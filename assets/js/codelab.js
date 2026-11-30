@@ -231,11 +231,11 @@
         if (practice.goal) {   // the finished result first, drawn as a simple layout (no answers in it)
             var g = el('div', { class: 'pbi-goal' }, el('span', { class: 'pbi-h', text: 'What you will build' }));
             if (practice.goal.text) g.appendChild(el('p', { class: 'pbi-goal-text', text: practice.goal.text }));
-            var icons = { card: '123', bar: '▤', col: '▥', line: '📈', table: '▦', matrix: '⊞', slicer: '☰', steps: '✓', model: '⧉' };
+            var icons = { card: 'Card', bar: 'Bar chart', col: 'Column chart', line: 'Line chart', table: 'Table', matrix: 'Matrix', slicer: 'Slicer', steps: 'Power Query', model: 'Model view' };
             var canvas = el('div', { class: 'pbi-canvas', 'aria-label': 'Sketch of the finished result' });
             (practice.goal.layout || []).forEach(function (row) {
                 var r = el('div', { class: 'pbi-row' });
-                row.forEach(function (v) { r.appendChild(el('div', { class: 'pbi-vis pbi-vis--' + v.k }, el('b', { text: icons[v.k] || '▢' }), el('span', { text: v.t }))); });
+                row.forEach(function (v) { r.appendChild(el('div', { class: 'pbi-vis pbi-vis--' + v.k }, el('b', { text: icons[v.k] || 'Visual' }), el('span', { text: v.t }))); });
                 canvas.appendChild(r);
             });
             if ((practice.goal.layout || []).length) g.appendChild(canvas);
