@@ -33,6 +33,16 @@
     <link rel="stylesheet" href="/assets/css/academy.css?v=20261130k">
     <style>
         .da-tools{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;margin:1.1rem 0 0;padding:0}.da-tools li{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;border-radius:99px;padding:.3rem .85rem;font-size:.88rem;font-weight:600}
+        .cp-cta{display:flex;flex-wrap:wrap;gap:.7rem;margin:1.6rem 0 .5rem}
+        .cp-cta__main{font-size:1.05rem;padding:.85rem 1.6rem;box-shadow:0 10px 28px rgba(36,83,230,.35)}
+        .cp-cta__ghost{border:1.5px solid rgba(255,255,255,.5);color:#fff;background:transparent}
+        .cp-cta__ghost:hover{background:rgba(255,255,255,.1);color:#fff}
+        .cp-cta__note{color:#B9C6DD;font-size:.92rem;margin:0 0 1rem}
+        .cp-sticky{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 16px;background:#fff;border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(11,27,43,.12)}
+        .cp-sticky[hidden]{display:none}
+        .cp-sticky b{display:block;font-size:.95rem}.cp-sticky span{font-size:.8rem;color:var(--ink-3)}
+        @media (min-width:900px){.cp-sticky{display:none!important}}
+        @media (max-width:899px){body:has(.cp-sticky:not([hidden])) .ac-footer{padding-bottom:70px}}
         .da-preview{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#0B1322;box-shadow:0 18px 40px rgba(11,19,34,.18)}.da-preview iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
         .da-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.8rem;counter-reset:ds}.da-steps li{counter-increment:ds;background:#fff;border:1px solid var(--line);border-radius:14px;padding:1rem}.da-steps b{display:flex;align-items:center;gap:.5rem;font-size:1.02rem;margin-bottom:.35rem}.da-steps b:before{content:counter(ds);display:grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:50%;background:#2453E6;color:#fff;font-size:.85rem}.da-steps span{font-size:.92rem;line-height:1.55;color:var(--ink-2,#33415C)}
         .da-who{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem}.da-who div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:1rem}.da-who h3{margin:0 0 .35rem;font-size:1rem}.da-who p{margin:0;font-size:.92rem;line-height:1.55;color:var(--ink-2,#33415C)}
@@ -74,6 +84,11 @@
                         <li><b>Certificate</b>with public verification</li>
                     </ul>
                     <ul class="da-tools" aria-label="Tools you will use"><li>Excel and Google Sheets</li><li>SQL</li><li>Python and pandas</li><li>Power BI</li></ul>
+                    <div class="cp-cta" id="hero-cta">
+                        <a class="ac-btn ac-btn--primary cp-cta__main" id="hero-enrol" href="/account/?next=%2Facademy%2Fcheckout%2F%3Fcourse%3Ddata-analysis">Enrol now</a>
+                        <a class="ac-btn cp-cta__ghost" href="#preview">&#9654; Watch Lesson 1 free</a>
+                    </div>
+                    <p class="cp-cta__note" id="hero-note">Create your account, then pay to unlock all 39 lessons, practice, projects and your certificate.</p>
                     <p class="cp-by">Taught by <strong>Ayodele Odugbile</strong>, data and analytics professional and founder of Open Fraud Labs</p>
                 </div>
             </div>
@@ -122,7 +137,7 @@
                 <section class="cp-sec">
                     <h2>Watch a lesson before you start</h2>
                     <p class="cp-sec__intro">Lesson 1, free to watch: what a data analyst actually does all day.</p>
-                    <div class="da-preview"><iframe src="https://www.youtube-nocookie.com/embed/aMrBIjt7mAU?rel=0" title="Data Analytics, Lesson 1: What a data analyst actually does all day" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>
+                    <div class="da-preview" id="preview"><iframe src="https://www.youtube-nocookie.com/embed/aMrBIjt7mAU?rel=0" title="Data Analytics, Lesson 1: What a data analyst actually does all day" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>
                 </section>
 
                 <section class="cp-sec">
@@ -266,6 +281,7 @@
                 </section>
             </div>
         </div>
+        <div class="cp-sticky" id="cp-sticky" hidden><div><b>Data Analytics</b><span>39 lessons &middot; certificate</span></div><a class="ac-btn ac-btn--primary" id="sticky-enrol" href="/account/?next=%2Facademy%2Fcheckout%2F%3Fcourse%3Ddata-analysis">Enrol now</a></div>
     </main>
     <footer class="ac-footer">
         <div class="ac-wrap ac-footer__grid">
@@ -324,12 +340,23 @@
                 return;
             }
             var acc = false; if (st.user) { try { var ar = await OFL.sb.rpc('has_course_access', { p_course: C }); acc = !!ar.data; } catch (e) {} }
+            var heroCta = document.getElementById('hero-cta'), heroNote = document.getElementById('hero-note'), heroBtn = document.getElementById('hero-enrol'), sticky = document.getElementById('cp-sticky'), stickyBtn = document.getElementById('sticky-enrol');
+            var payUrl = '/academy/checkout/?course=' + C, regUrl = '/account/?next=' + encodeURIComponent(payUrl);
             if (!acc) {
+                heroBtn.href = st.user ? payUrl : regUrl; stickyBtn.href = heroBtn.href;
+                heroNote.textContent = st.user ? 'Pay to unlock all 39 lessons, practice, projects and your certificate.' : 'Create your account, then pay to unlock all 39 lessons, practice, projects and your certificate.';
+                sticky.hidden = false;
+                btn.href = heroBtn.href;
                 status.textContent = 'Released \u00b7 paid course'; status.className = 'ac-status ac-status--live';
                 note.textContent = 'Watch the opening lesson free below. Enrol to unlock all 39 lessons, practice, projects and your certificate.';
-                btn.textContent = 'Enrol'; btn.href = '/academy/checkout/?course=' + C;
+                btn.textContent = 'Enrol now';
                 return;
             }
+            // Learners with access (paid, scholarship, staff): the hero button does what the card button does.
+            function syncHero(t) { heroBtn.textContent = t; heroBtn.onclick = function (e) { var cb = document.getElementById('start-btn'); if (cb.tagName === 'BUTTON') { e.preventDefault(); cb.click(); } else { heroBtn.href = cb.href; } }; var cb0 = document.getElementById('start-btn'); if (cb0.href) heroBtn.href = cb0.href; }
+            var staff = st.isAdmin || st.unlockAll;
+            heroNote.textContent = staff ? 'You have full access as staff. Learners see Enrol now, which takes them to sign up and then to payment.' : 'You have access to every lesson in this course.';
+            if (staff) heroCta.appendChild(el('a', { class: 'ac-btn cp-cta__ghost', href: payUrl, text: 'See the learner payment page' }));
             if (!st.user) { btn.textContent = 'Sign up to enrol'; return; }
             if (!st.enrolled) {
                 var b2 = el('button', { class: 'ac-btn ac-btn--primary cp-card__cta', type: 'button', id: 'start-btn', text: 'Enrol' });
@@ -341,11 +368,13 @@
                     if (r.error) { b2.disabled = false; note.textContent = OFL.friendlyError(r.error); if (/Terms of Service/.test(r.error.message)) location.href = '/account/?next=/academy/courses/' + C + '/'; return; }
                     location.href = '/academy/lesson/?course=' + C + '&n=1&enrolled=1';
                 });
+                syncHero('Enrol now');
                 return;
             }
             note.textContent = st.done + ' of ' + st.total + ' lessons complete';
             if (st.next) { btn.textContent = st.done ? 'Continue: Lesson ' + st.next.n : 'Start Lesson 1'; btn.href = '/academy/lesson/?course=' + C + '&n=' + st.next.n; }
             else { btn.textContent = 'Go to my learning'; btn.href = '/academy/dashboard/?course=' + C; }
+            syncHero(btn.textContent);
         })();
     </script>
 </body>
