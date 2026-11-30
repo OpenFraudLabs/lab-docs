@@ -1,0 +1,121 @@
+customer_id,name,country,signup_date
+1,Amara A.,Egypt,2025-11-10
+2,Lucas H.,United Kingdom,2026-02-05
+3,Priya O.,United Kingdom,2025-07-25
+4,Hannah V.,Brazil,2025-12-23
+5,Kwame C.,South Africa,2026-01-31
+6,Sofia J.,United Kingdom,2025-09-18
+7,Chidi Q.,Kenya,2025-01-01
+8,Wanjiru X.,Nigeria,2025-08-01
+9,Thabo E.,United States,2025-09-24
+10,Mona L.,Brazil,2026-01-21
+11,Rafael S.,India,2025-06-20
+12,Arjun Z.,Brazil,2025-02-26
+13,Lena G.,India,2025-11-09
+14,James N.,South Africa,2025-03-04
+15,Emily U.,Nigeria,2026-03-21
+16,Tunde B.,United States,2025-07-22
+17,Akosua I.,Ghana,2025-11-06
+18,Otieno P.,South Africa,2025-02-01
+19,Zanele W.,Germany,2025-10-30
+20,Omar D.,Nigeria,2025-03-08
+21,Camila K.,Nigeria,2024-12-21
+22,Ananya R.,Kenya,2025-01-29
+23,Felix Y.,Nigeria,2024-11-24
+24,Olivia F.,United States,2025-08-09
+25,Daniel M.,Nigeria,2025-04-03
+26,Ngozi T.,India,2024-11-24
+27,Yaw A.,United States,2025-12-10
+28,Achieng H.,South Africa,2025-07-30
+29,Sipho O.,United Kingdom,2025-07-21
+30,Laila V.,Brazil,2025-09-24
+31,Amara C.,United States,2025-11-15
+32,Lucas J.,India,2025-07-09
+33,Priya Q.,Nigeria,2026-03-24
+34,Hannah X.,India,2025-07-24
+35,Kwame E.,Egypt,2026-02-26
+36,Sofia L.,Ghana,2025-09-21
+37,Chidi S.,Ghana,2026-02-12
+38,Wanjiru Z.,United Kingdom,2025-04-18
+39,Thabo G.,United States,2024-10-31
+40,Mona N.,Germany,2025-08-10
+41,Rafael U.,Ghana,2026-01-19
+42,Arjun B.,India,2025-07-19
+43,Lena I.,Brazil,2025-09-10
+44,James P.,India,2025-01-31
+45,Emily W.,Nigeria,2025-10-15
+46,Tunde D.,Nigeria,2025-05-21
+47,Akosua K.,Germany,2024-12-19
+48,Otieno R.,India,2025-07-26
+49,Zanele Y.,Brazil,2025-01-19
+50,Omar F.,South Africa,2025-12-21
+51,Camila M.,Brazil,2025-11-09
+52,Ananya T.,Nigeria,2025-11-27
+53,Felix A.,Kenya,2025-08-03
+54,Olivia H.,Kenya,2025-06-09
+55,Daniel O.,Nigeria,2024-12-07
+56,Ngozi V.,Nigeria,2024-10-08
+57,Yaw C.,Germany,2025-07-25
+58,Achieng J.,Kenya,2025-05-05
+59,Sipho Q.,Egypt,2024-11-19
+60,Laila X.,Egypt,2025-10-21
+61,Amara E.,Kenya,2024-11-02
+62,Lucas L.,United Kingdom,2026-03-08
+63,Priya S.,Germany,2026-02-25
+64,Hannah Z.,Nigeria,2024-11-24
+65,Kwame G.,United Kingdom,2025-02-21
+66,Sofia N.,Egypt,2026-02-25
+67,Chidi U.,Nigeria,2025-04-19
+68,Wanjiru B.,Brazil,2025-06-25
+69,Thabo I.,United Kingdom,2024-12-23
+70,Mona P.,Brazil,2024-11-11
+71,Rafael W.,South Africa,2026-01-31
+72,Arjun D.,Kenya,2024-11-11
+73,Lena K.,India,2025-08-22
+74,James R.,Ghana,2025-03-29
+75,Emily Y.,United States,2025-01-16
+76,Tunde F.,Nigeria,2025-06-17
+77,Akosua M.,United Kingdom,2025-11-13
+78,Otieno T.,Brazil,2026-03-16
+79,Zanele A.,Germany,2026-02-27
+80,Omar H.,Ghana,2026-03-21
+81,Camila O.,Brazil,2025-05-31
+82,Ananya V.,Germany,2025-11-17
+83,Felix C.,Ghana,2025-06-27
+84,Olivia J.,Nigeria,2026-03-09
+85,Daniel Q.,Nigeria,2026-02-19
+86,Ngozi X.,Nigeria,2025-05-18
+87,Yaw E.,South Africa,2025-10-13
+88,Achieng L.,Ghana,2024-10-04
+89,Sipho S.,United States,2025-11-18
+90,Laila Z.,India,2025-07-27
+91,Amara G.,Kenya,2025-10-03
+92,Lucas N.,Kenya,2025-01-16
+93,Priya U.,Nigeria,2025-06-27
+94,Hannah B.,Egypt,2024-11-22
+95,Kwame I.,India,2025-03-11
+96,Sofia P.,Nigeria,2025-04-16
+97,Chidi W.,United States,2024-10-13
+98,Wanjiru D.,United Kingdom,2025-09-06
+99,Thabo K.,Brazil,2025-04-10
+100,Mona R.,Ghana,2026-01-15
+101,Rafael Y.,India,2025-08-01
+102,Arjun F.,India,2025-11-14
+103,Lena M.,United Kingdom,2025-09-05
+104,James T.,Ghana,2025-03-24
+105,Emily A.,United States,2024-10-11
+106,Tunde H.,Kenya,2024-11-29
+107,Akosua O.,India,2025-08-12
+108,Otieno V.,Brazil,2025-04-01
+109,Zanele C.,South Africa,2025-09-05
+110,Omar J.,Brazil,2025-08-04
+111,Camila Q.,Germany,2024-11-12
+112,Ananya X.,India,2025-10-26
+113,Felix E.,Germany,2024-12-01
+114,Olivia L.,India,2024-11-05
+115,Daniel S.,Egypt,2025-01-30
+116,Ngozi Z.,India,2025-10-28
+117,Yaw G.,Nigeria,2025-11-19
+118,Achieng N.,Ghana,2024-11-30
+119,Sipho U.,South Africa,2024-12-11
+120,Laila B.,Nigeria,2025-12-05
