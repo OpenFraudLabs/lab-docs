@@ -143,6 +143,27 @@
         @media (max-width:1060px){.ab-vals{grid-template-columns:repeat(3,minmax(0,1fr))}.ab-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
         @media (max-width:820px){.ab-split,.ab-acad,.ab-co,.ab-founder,.ab-vm__grid{grid-template-columns:1fr}.ab-vals{grid-template-columns:1fr 1fr}.ab-chat{right:4%}.ab-photo img{aspect-ratio:4/4.2}.ab-founder__side{min-height:0}}
         @media (max-width:560px){.ab-vals,.ab-cards{grid-template-columns:1fr}.ab-dl{grid-template-columns:1fr}.ab-dl dt{border-bottom:0;padding-bottom:.2rem}.ab-dl dd{padding-top:.1rem}.ab-mosaic{height:auto;grid-template-columns:1fr 1fr;grid-template-rows:auto}.ab-mosaic img{aspect-ratio:1}.ab-mosaic img:first-child{grid-row:auto;grid-column:1/3;aspect-ratio:16/10}}
+        .ab-how{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(2rem,5vw,4rem);align-items:center;margin-bottom:clamp(2.5rem,6vw,4rem)}
+        .ab-steps{list-style:none;counter-reset:st;margin:1.6rem 0 0;padding:0;display:grid;gap:.9rem}
+        .ab-steps li{counter-increment:st;position:relative;padding:1rem 1.2rem 1rem 4.2rem;background:#fff;border:1px solid #E3E9F2;border-radius:18px}
+        .ab-steps li::before{content:counter(st);position:absolute;left:1.1rem;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--ab-blue);color:#fff;font-weight:800}
+        .ab-steps b{display:block;color:var(--ab-ink);margin-bottom:.15rem}
+        .ab-steps span{color:var(--ab-ink3);font-size:.95rem;line-height:1.55}
+        .ab-how__img{position:relative;margin:0}
+        .ab-how__img img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:28px;box-shadow:0 30px 70px rgba(11,27,43,.2)}
+        .ab-how__img figcaption{position:absolute;left:1rem;bottom:1rem;background:#fff;border-radius:999px;padding:.5rem .9rem;font-weight:700;font-size:.88rem;color:var(--ab-ink);box-shadow:0 10px 30px rgba(11,27,43,.2)}
+        .ab-h3{font-size:clamp(1.4rem,2.6vw,1.8rem);margin:0;color:var(--ab-ink);letter-spacing:-.01em}
+        .ab-founder__role{display:block;margin-top:.8rem;color:#C9D4E6;font-size:.92rem;line-height:1.5}
+        .ab-links{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+        .ab-fgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:1.6rem;margin-top:1.4rem;padding-top:1.4rem;border-top:1px solid #EEF2F7}
+        .ab-fgrid h4{margin:0 0 .7rem;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ab-blue)}
+        .ab-rlist,.ab-edu{list-style:none;margin:0 0 1.2rem;padding:0;display:grid;gap:.8rem}
+        .ab-rlist li{padding-left:.9rem;border-left:3px solid var(--ab-gold)}
+        .ab-rlist b,.ab-edu b{display:block;color:var(--ab-ink);font-size:.95rem;line-height:1.4}
+        .ab-rlist span,.ab-edu span{display:block;color:var(--ab-ink3);font-size:.88rem;line-height:1.5;margin-top:.15rem}
+        .ab-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.4rem}
+        .ab-chips li{font-size:.8rem;font-weight:600;padding:.3rem .65rem;border-radius:999px;background:#EAF1FF;color:#1E3A8A}
+        @media (max-width:900px){.ab-how,.ab-fgrid{grid-template-columns:1fr}.ab-how__img img{aspect-ratio:16/11}}
     </style>
 </head>
 <body>
@@ -234,8 +255,21 @@
 
         <section id="values" class="ab-sec ab-sec--tint" aria-labelledby="values-h">
             <div class="ab-wrap">
-                <p class="ab-kick">How we work</p>
-                <h2 id="values-h" class="ab-h2">The values behind every answer</h2>
+                <div class="ab-how">
+                    <div class="ab-reveal">
+                        <p class="ab-kick">How we work</p>
+                        <h2 id="values-h" class="ab-h2">From one person's report to everyone's warning</h2>
+                        <p class="ab-p">Every scam someone reports makes the next person safer. This is how a check works on CheckAm.</p>
+                        <ol class="ab-steps">
+                            <li><b>You forward it</b><span>A suspicious message, link, account number or phone number, straight from WhatsApp.</span></li>
+                            <li><b>We check it</b><span>Against scam reports from other people and the warning signs of known scam patterns.</span></li>
+                            <li><b>You get the reasons</b><span>A clear verdict and the reasons behind it, so you can decide before you click, pay or release goods.</span></li>
+                            <li><b>Your report protects others</b><span>Report a scammer and the next person who checks that account is warned.</span></li>
+                        </ol>
+                    </div>
+                    <figure class="ab-how__img ab-reveal"><img src="https://images.unsplash.com/photo-1740069642426-fadfb89420eb?auto=format&fit=crop&w=800&h=1000&q=70" alt="A woman reading a message on her phone" loading="lazy"><figcaption>Free for everyone, on WhatsApp</figcaption></figure>
+                </div>
+                <h3 class="ab-h3">The values behind every answer</h3>
                 <div class="ab-vals">
                     <article class="ab-val ab-reveal"><span class="ab-ic" style="background:#EAF1FF;color:#2453E6"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg></span><h3>Evidence, not accusation</h3><p>A verdict says what we found and why. We do not label anyone a scammer without evidence behind it.</p></article>
                     <article class="ab-val ab-reveal"><span class="ab-ic" style="background:#F3EEFF;color:#6D3FD9"><svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-3 6a3 3 0 0 0 6 0z"/><path d="M19 7l-3 6a3 3 0 0 0 6 0z"/></svg></span><h3>Fair to everyone</h3><p>The same rules apply whoever is being checked, whatever their bank, network or size.</p></article>
@@ -283,15 +317,39 @@
         <section id="founder" class="ab-sec" aria-labelledby="founder-h">
             <div class="ab-wrap">
                 <p class="ab-kick">Our founder</p>
-                <h2 id="founder-h" class="ab-h2">Built by someone who has seen the losses up close</h2>
+                <h2 id="founder-h" class="ab-h2">Led by a computer scientist and machine learning researcher</h2>
                 <article class="ab-founder ab-reveal">
                     <div class="ab-founder__side">
-                        <div><div class="ab-mono" aria-hidden="true">AO</div><h3>Ayodele Odugbile</h3><p>Founder and director</p></div>
-                        <a href="https://www.linkedin.com/in/ayodele-odugbile-939b97185/" target="_blank" rel="noopener noreferrer">Connect on LinkedIn &rarr;</a>
+                        <div><div class="ab-mono" aria-hidden="true">AO</div><h3>Ayodele Odugbile</h3><p>Founder and director</p><span class="ab-founder__role">Computer scientist &middot; Machine learning researcher &middot; Trustworthy AI</span></div>
+                        <ul class="ab-links">
+                            <li><a href="https://scholar.google.com/citations?hl=en&amp;user=xQu8Qf0AAAAJ" target="_blank" rel="noopener noreferrer">Google Scholar &rarr;</a></li>
+                            <li><a href="https://www.linkedin.com/in/ayodele-odugbile-939b97185/" target="_blank" rel="noopener noreferrer">LinkedIn &rarr;</a></li>
+                        </ul>
                     </div>
                     <div class="ab-founder__note">
-                        <p class="ab-p">Ayodele is a data and analytics professional with more than six years of experience across credit risk analytics, fraud detection, portfolio management and data engineering. He holds an M.Sc. in Financial Technology and is studying for an M.Sc. in Financial Engineering.</p>
-                        <p class="ab-p">Working in credit and fraud, he saw how often people lose money to scams they could have been warned about. He founded Open Fraud Labs to put that experience to work for the people scams target most, and he teaches the Academy's courses himself.</p>
+                        <p class="ab-p">Ayodele Odugbile is a computer scientist and machine learning researcher working on trustworthy and explainable AI for financial risk. He brings more than six years of hands-on experience across credit risk analytics, fraud detection, portfolio management and data engineering, building the models, data pipelines and dashboards that lending and collections teams rely on.</p>
+                        <p class="ab-p">His research asks a simple question with serious consequences: when an AI model explains a credit or fraud decision, can people trust that explanation? He studies how explanations hold up when the evidence changes, and when AI systems are confidently wrong.</p>
+                        <div class="ab-fgrid">
+                            <div>
+                                <h4>Research</h4>
+                                <ul class="ab-rlist">
+                                    <li><b>Beyond Fidelity: A Defeater-Sensitivity Framework for Evaluating Post-Hoc AI Explanations</b><span>ICICPE 2026, accepted for oral presentation. Introduces two measures of how SHAP explanations of a credit-risk model drift when the evidence is perturbed.</span></li>
+                                    <li><b>High-confidence errors in AI systems</b><span>Preprint on SSRN on why confident but wrong AI outputs lead people to over-rely on them.</span></li>
+                                    <li><b>Explainable AI for credit risk prediction</b><span>Compared logistic regression, random forests and gradient boosting on 104,805 borrower records, explained with SHAP and LIME, and deployed as a working app.</span></li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4>Education</h4>
+                                <ul class="ab-edu">
+                                    <li><b>M.Sc. Financial Technology</b><span>Federal University of Technology, Akure</span></li>
+                                    <li><b>B.Sc. Computer Science</b><span>Joseph Ayo Babalola University</span></li>
+                                    <li><b>M.Sc. Financial Engineering (candidate)</b><span>WorldQuant University</span></li>
+                                </ul>
+                                <h4>Expertise</h4>
+                                <ul class="ab-chips"><li>Machine learning</li><li>Explainable AI (SHAP, LIME)</li><li>Fraud detection</li><li>Credit risk modelling</li><li>AI evaluation</li><li>Python</li><li>SQL</li><li>Data engineering</li><li>Power BI</li></ul>
+                            </div>
+                        </div>
+                        <p class="ab-p" style="margin-top:1.2rem">He also evaluates large language models and AI agents for AI training platforms. He founded Open Fraud Labs to put this work where it matters most, in the moment before someone sends money to a scammer, and he teaches the Academy's courses himself.</p>
                         <img class="ab-sign" src="/assets/academy/signature-ayodele.png" alt="Signature of Ayodele Odugbile" loading="lazy">
                     </div>
                 </article>
@@ -336,6 +394,7 @@
             if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('is-in'); }); return; }
             var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
             els.forEach(function (e) { io.observe(e); });
+            setTimeout(function () { els.forEach(function (e) { e.classList.add('is-in'); }); }, 2500);
         })();
     </script>
 
