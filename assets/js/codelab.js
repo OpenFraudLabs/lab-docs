@@ -213,6 +213,33 @@
     //   steps: [{ t: 'short title', do: 'what to do; [Menu > Item] shows as a button path', see: 'what you should now see',
     //             check: { q, answer: number, tol } or { q, options: [..], answer: index }, stuck: ['tip', ..] }] }
     // One step is open at a time; a step with a check unlocks the next one only when the answer is right. Progress is kept on this device.
+    // "See it on the real screen": short parts of reputable YouTube walkthroughs of Power BI Desktop, embedded (not copied) and credited.
+    // practice.watch = { intro, videos: [{ id, title, by, url }], clips: [{ v: index into videos, start, end, label }] }
+    function realScreen(practice) {
+        var el = window.OFL.el, w = practice.watch;
+        if (!w || !(w.clips || []).length) return null;
+        var frame = el('iframe', { title: 'Power BI Desktop walkthrough', allow: 'accelerometer; encrypted-media; picture-in-picture; fullscreen', allowfullscreen: 'allowfullscreen', loading: 'lazy' });
+        var credit = el('p', { class: 'pbi-rs__credit' });
+        var list = el('ol', { class: 'pbi-rs__clips' });
+        function fmt(t) { return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+        function play(i, auto) {
+            var c = w.clips[i], v = w.videos[c.v];
+            frame.src = 'https://www.youtube-nocookie.com/embed/' + v.id + '?rel=0&start=' + c.start + '&end=' + c.end + (auto ? '&autoplay=1' : '');
+            credit.textContent = ''; credit.append('Video: ', el('a', { href: v.url, target: '_blank', rel: 'noopener noreferrer', text: v.title }), ' by ' + v.by + ' on YouTube. Open Fraud Labs is not affiliated with them or with Microsoft.');
+            [].forEach.call(list.children, function (li, k) { li.classList.toggle('is-on', k === i); });
+        }
+        w.clips.forEach(function (c, i) {
+            var b = el('button', { type: 'button' }, el('b', { text: fmt(c.start) + '\u2013' + fmt(c.end) }), el('span', { text: c.label }));
+            b.addEventListener('click', function () { play(i, true); });
+            list.appendChild(el('li', {}, b));
+        });
+        var box = el('details', { class: 'pbi-rs', open: 'open' }, el('summary', { text: 'See it on the real Power BI screen' }),
+            w.intro ? el('p', { class: 'pbi-rs__intro', text: w.intro }) : null,
+            el('div', { class: 'pbi-rs__video' }, frame), list, credit);
+        play(0, false);
+        return box;
+    }
+
     function mountPowerBICheckpoints(box, practice, opts) {
         var el = window.OFL.el, key = 'ofl-pbi2:' + opts.course + ':' + opts.lesson + (opts.ex ? ':' + opts.ex : '');
         var steps = practice.steps, files = practice.files || [];
@@ -246,6 +273,7 @@
             if ((practice.goal.layout || []).length) g.appendChild(canvas);
             wrap.appendChild(g);
         }
+        var rs = realScreen(practice); if (rs) wrap.appendChild(rs);
         if (files.length) {
             var fl = el('div', { class: 'pbi-files' }, el('span', { class: 'pbi-h', text: 'Download the data first' }));
             files.forEach(function (f) { fl.appendChild(el('a', { class: 'ac-btn ac-btn--secondary ac-btn--sm', href: f.url, download: f.name, text: '↓ ' + f.name })); });
@@ -338,6 +366,7 @@
         box.appendChild(el('div', { class: 'lab-task' }, el('span', { class: 'lab-eyebrow', text: opts.label || 'Practice · required before the quiz' }), el('h2', { text: practice.title }), el('p', { text: practice.prompt })));
         var saved = []; try { saved = JSON.parse(store(key) || '[]') || []; } catch (e) {}
         var wrap = el('div', { class: 'pbi' });
+        var rs0 = realScreen(practice); if (rs0) wrap.appendChild(rs0);
         if ((practice.files || []).length) {
             var fl = el('div', { class: 'pbi-files' }, el('span', { class: 'pbi-h', text: '1. Download the data' }));
             practice.files.forEach(function (f) { fl.appendChild(el('a', { class: 'ac-btn ac-btn--secondary ac-btn--sm', href: f.url, download: f.name, text: '↓ ' + f.name })); });
