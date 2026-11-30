@@ -10,3 +10,4 @@
 tools/cardgen/node_modules/
 tools/cardgen/logo-round.png
 !academy/data/shop/*.csv
+!academy/data/hospital/*.csv
