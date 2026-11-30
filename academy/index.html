@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://www.googletagmanager.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://virxrqwxvgsbcnmhdwlp.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.googletagmanager.com; media-src 'self' blob: https://virxrqwxvgsbcnmhdwlp.supabase.co; connect-src 'self' https://virxrqwxvgsbcnmhdwlp.supabase.co wss://virxrqwxvgsbcnmhdwlp.supabase.co https://cdn.jsdelivr.net https://raw.githubusercontent.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self' blob:; frame-src https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://www.googletagmanager.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://images.unsplash.com https://virxrqwxvgsbcnmhdwlp.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.googletagmanager.com; media-src 'self' blob: https://virxrqwxvgsbcnmhdwlp.supabase.co; connect-src 'self' https://virxrqwxvgsbcnmhdwlp.supabase.co wss://virxrqwxvgsbcnmhdwlp.supabase.co https://cdn.jsdelivr.net https://raw.githubusercontent.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self' blob:; frame-src https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <script>if (window.top !== window.self) { try { window.top.location = window.self.location.href; } catch (e) { document.documentElement.style.display = 'none'; } }</script>
     <!-- Google Tag Manager -->
@@ -27,10 +27,11 @@
     <meta name="theme-color" content="#0E1A2B">
     
     <link rel="icon" href="/assets/logo.png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&display=swap">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/academy.css?v=20261130i">
+    <link rel="stylesheet" href="/assets/css/academy.css?v=20261130j">
 </head>
 <body>
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WGCFJFHR" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -140,19 +141,22 @@ Monthly    0.250</pre></div>
                     <p>Three guided projects in different industries: the kind of problems working data scientists are asked to solve. Each one is peer reviewed against a published rubric.</p>
                 </div>
                 <div class="lp-projects">
-                    <article class="lp-project">
+                    <article class="lp-project lp-project--img">
+                        <span class="lp-project__img"><img src="https://images.unsplash.com/photo-1576814547952-f8531781d7ef?auto=format&amp;fit=crop&amp;w=700&amp;h=420&amp;q=70" alt="Hands holding a smartphone" loading="lazy"></span>
                         <span class="lp-project__field">Finance</span>
                         <h3>Credit risk</h3>
                         <p>Which loan applications are likely to default, and where should a lender set its approval cut-off?</p>
                         <p class="lp-project__out">You deliver a default model, a costed approval policy and a write-up.</p>
                     </article>
-                    <article class="lp-project">
+                    <article class="lp-project lp-project--img">
+                        <span class="lp-project__img"><img src="https://images.unsplash.com/photo-1761234852472-85aeea9c3eac?auto=format&amp;fit=crop&amp;w=700&amp;h=420&amp;q=70" alt="A health worker in green scrubs with a stethoscope" loading="lazy"></span>
                         <span class="lp-project__field">Health</span>
                         <h3>Clinic no-shows</h3>
                         <p>Who is likely to miss an appointment, and which patients should get a reminder call?</p>
                         <p class="lp-project__out">You deliver a risk model and a reminder plan the clinic could run.</p>
                     </article>
-                    <article class="lp-project">
+                    <article class="lp-project lp-project--img">
+                        <span class="lp-project__img"><img src="https://images.unsplash.com/photo-1580239808463-daf9766788a7?auto=format&amp;fit=crop&amp;w=700&amp;h=420&amp;q=70" alt="Aerial view of a city" loading="lazy"></span>
                         <span class="lp-project__field">Real estate</span>
                         <h3>City rents</h3>
                         <p>What drives rent across a city, and what should a new listing be priced at?</p>
@@ -166,34 +170,34 @@ Monthly    0.250</pre></div>
             <div class="ac-wrap">
                 <div class="lp-head">
                     <h2>Courses</h2>
-                    <p>Start with Data Science from Scratch. Data Analysis opens next, and more tracks follow as they're ready.</p>
+                    <p>Two complete courses, each with video lessons, hands-on practice, guided projects and a certificate anyone can verify. More tracks follow as they are ready.</p>
                 </div>
-                <article class="lp-course">
-                    <div class="lp-course__body">
-                        <span class="ac-status ac-status--live" id="home-ds-status">Open for enrolment</span>
-                        <h3>Data Science from Scratch</h3>
-                        <p>From &ldquo;what is data science?&rdquo; to building and explaining your first models, with examples from retail, health, transport, media and finance.</p>
-                        <ul class="ac-outcomes">
-                            <li>Describe and clean real datasets with confidence</li>
-                            <li>Understand the statistics behind everyday analysis</li>
-                            <li>Train, evaluate and explain machine learning models</li>
-                            <li>Build three portfolio projects in finance, health and real estate</li>
-                        </ul>
-                        <a class="ac-btn ac-btn--primary" href="/academy/courses/data-science/">View course and enrol</a>
-                    </div>
-                    <dl class="lp-course__facts">
-                        <div><dt>Format</dt><dd>30 video lessons and 3 portfolio projects</dd></div>
-                        <div><dt>Each lesson</dt><dd>Video, study notes, coding practice, quiz</dd></div>
-                        <div><dt>Level</dt><dd>Beginner, no experience needed</dd></div>
-                        <div><dt>Final step</dt><dd>Peer-reviewed capstone project</dd></div>
-                        <div><dt>Certificate</dt><dd>Yes, with public verification</dd></div>
-                    </dl>
-                </article>
+                <div class="lp-duo">
+                    <article class="lp-cc">
+                        <a class="lp-cc__img" href="/academy/courses/data-science/" tabindex="-1" aria-hidden="true"><img src="/assets/academy/lesson-frame.jpg" alt="" loading="lazy"></a>
+                        <div class="lp-cc__body">
+                            <span class="ac-status ac-status--live" id="home-ds-status">Open for enrolment</span>
+                            <h3>Data Science from Scratch</h3>
+                            <p>From &ldquo;what is data science?&rdquo; to building and explaining your first models, with examples from retail, health, transport, media and finance.</p>
+                            <ul class="lp-cc__facts"><li>Beginner</li><li>Python and SQL in the browser</li><li>3 portfolio projects</li><li>Verifiable certificate</li></ul>
+                            <a class="ac-btn ac-btn--primary" href="/academy/courses/data-science/">View course and enrol</a>
+                        </div>
+                    </article>
+                    <article class="lp-cc">
+                        <a class="lp-cc__img" href="/academy/courses/data-analysis/" tabindex="-1" aria-hidden="true"><img src="/assets/academy/da-lesson-frame.jpg" alt="" loading="lazy"></a>
+                        <div class="lp-cc__body">
+                            <span class="ac-status ac-status--soon" id="home-da-status">Opening soon</span>
+                            <h3>Data Analysis</h3>
+                            <p>Spreadsheets, SQL, Python and Power BI: turn raw data into clear business answers, practised hands-on in the tool each lesson teaches.</p>
+                            <ul class="lp-cc__facts"><li>Beginner</li><li>39 lessons</li><li>3 guided projects and a capstone</li><li>Verifiable certificate</li></ul>
+                            <a class="ac-btn ac-btn--secondary" href="/academy/courses/data-analysis/">See the full outline</a>
+                        </div>
+                    </article>
+                </div>
                 <div class="lp-more" id="more-courses" hidden></div>
                 <div class="ac-coming">
                     <h3>Coming to the Academy</h3>
                     <ul id="coming-list">
-<li><strong>Data Analysis</strong><span>Spreadsheets, SQL, Python and Power BI: turn raw data into clear business answers.</span><em>In preparation</em></li>
 <li><strong>Data Engineering</strong><span>Pipelines, warehouses and data models: how reliable data reaches analysts and models.</span><em>In preparation</em></li>
 <li><strong>Machine Learning</strong><span>Build, evaluate and explain models, from regression to gradient boosting.</span><em>In preparation</em></li>
 <li><strong>Financial Analysis</strong><span>Financial statements, ratios, forecasting and valuation for better decisions.</span><em>In preparation</em></li>
@@ -210,11 +214,17 @@ Monthly    0.250</pre></div>
                     <p>Pass every lesson and project, get your capstone approved by your peers, and claim a certificate with your registered name and a unique ID. Anyone can check it on our verification page, so it holds up on a CV or LinkedIn.</p>
                     <a class="ac-btn ac-btn--secondary" href="/verify/">How verification works</a>
                 </div>
-                <div class="lp-cert__card" aria-hidden="true">
-                    <small>Certificate of completion</small>
-                    <b>Your name here</b>
-                    <span>Data Science from Scratch</span>
-                    <em>ID OFL-XXXX-XXXX · verify at openfraudlabs.com/verify</em>
+                <div class="lp-cx" aria-hidden="true">
+                    <div class="lp-cx__band"><img src="/assets/logo.png" alt=""><b>Open Fraud Labs</b><span>Academy</span><i>OFL</i></div>
+                    <div class="lp-cx__main">
+                        <small>Open Fraud Labs Academy</small>
+                        <strong>Certificate of Completion</strong>
+                        <em>This certifies that</em>
+                        <span class="lp-cx__name">Your name here</span>
+                        <em>has successfully completed the course</em>
+                        <span class="lp-cx__course">Data Analysis</span>
+                        <div class="lp-cx__foot"><img src="/assets/academy/signature-ayodele.png" alt=""><span>ID OFL-XXXX-XXXX<br>openfraudlabs.com/verify</span></div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -227,6 +237,7 @@ Monthly    0.250</pre></div>
                 </div>
                 <div class="ab-ac">
                     <article class="ab-ac__mission">
+                        <img src="https://images.unsplash.com/photo-1739303987830-ca19742b19bc?auto=format&amp;fit=crop&amp;w=900&amp;h=700&amp;q=70" alt="Two women learning together on their laptops" loading="lazy">
                         <small>Our mission</small>
                         <p>To give young Africans practical, job-ready data skills, taught with the tools employers use, practised hands-on and proved with certificates anyone can verify.</p>
                     </article>
@@ -325,7 +336,9 @@ Monthly    0.250</pre></div>
             var el = OFL.el, more = document.getElementById('more-courses'), ul = document.getElementById('coming-list');
             var OWN = ['data-science', 'data-analysis'];   // courses with their own full course page
             function page(slug) { return OWN.indexOf(slug) >= 0 ? '/academy/courses/' + slug + '/' : '/academy/courses/?c=' + encodeURIComponent(slug); }
-            var live = r.data.filter(function (c) { return c.status === 'live' && c.slug !== 'data-science'; });
+            var live = r.data.filter(function (c) { return c.status === 'live' && c.slug !== 'data-science' && c.slug !== 'data-analysis'; });
+            var da = r.data.filter(function (c) { return c.slug === 'data-analysis'; })[0], ds = document.getElementById('home-da-status');
+            if (da && ds && da.status === 'live') { ds.textContent = 'Open for enrolment'; ds.className = 'ac-status ac-status--live'; }
             more.textContent = '';
             live.forEach(function (c) {
                 more.appendChild(el('article', { class: 'lp-more__card' }, el('span', { class: 'ac-status ac-status--live', text: 'Open for enrolment' }),
@@ -334,7 +347,7 @@ Monthly    0.250</pre></div>
                     el('a', { class: 'ac-btn ac-btn--secondary ac-btn--sm', href: page(c.slug), text: 'View course and enrol' })));
             });
             more.hidden = !live.length;
-            var soon = r.data.filter(function (c) { return c.status === 'coming_soon'; });
+            var soon = r.data.filter(function (c) { return c.status === 'coming_soon' && c.slug !== 'data-analysis'; });
             var keep = Array.prototype.filter.call(ul.children, function (li) { return /Live classes/.test(li.textContent); });
             ul.textContent = '';
             var staffView = false;
