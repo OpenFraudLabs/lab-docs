@@ -243,7 +243,7 @@
                 <h3>Learn</h3>
                 <ul>
                     <li><a href="/academy/courses/data-science/">Data Science from Scratch</a></li>
-                    <li><a href="/academy/courses/data-analysis/">Data Analysis</a></li>
+                    <li><a href="/academy/courses/data-analysis/">Data Analytics</a></li>
                     <li><a href="/academy/dashboard/">My learning</a></li>
                     <li><a href="/verify/">Verify a certificate</a></li>
                     <li><a href="https://www.tiktok.com/@_drhola">Lessons on TikTok</a></li>
@@ -341,6 +341,26 @@
             var fullTitle = /^Project \d/.test(lesson.title) ? lesson.title : 'Lesson ' + n + ': ' + lesson.title;
             titleEl.textContent = fullTitle;
             document.title = fullTitle + ' | Open Fraud Labs Academy';
+            if (!st.isAdmin && st.course && st.course.access === 'paid') {
+                var pa = await sb.rpc('has_course_access', { p_course: course });
+                if (!pa.data) {
+                    var pv = await sb.rpc('get_preview_video', { p_course: course, p_lesson: n });
+                    var ck = '/academy/checkout/?course=' + course;
+                    if (pv.data && pv.data.youtube) {
+                        titleEl.textContent = fullTitle;
+                        var pw = el('div', { class: 'ac-panel' });
+                        var fr = el('div', { style: 'position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;margin-bottom:1rem' });
+                        fr.appendChild(el('iframe', { src: 'https://www.youtube-nocookie.com/embed/' + pv.data.youtube + '?rel=0', title: fullTitle, allow: 'accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen', allowfullscreen: 'true', style: 'position:absolute;inset:0;width:100%;height:100%;border:0' }));
+                        pw.appendChild(fr);
+                        pw.appendChild(el('h2', { style: 'margin:0 0 .4rem;font-size:1.25rem', text: 'Free preview: the opening lesson video' }));
+                        pw.appendChild(el('p', { class: 'ac-muted', text: 'The study notes, practice, quiz and every other lesson unlock when you enrol in the full course.' }));
+                        pw.appendChild(el('a', { class: 'ac-btn ac-btn--primary', href: ck, text: 'Enrol to unlock the full course' }));
+                        msg.appendChild(pw);
+                        return;
+                    }
+                    return lockedPanel(fullTitle, 'This lesson is part of the full course. Enrol to unlock every lesson, practice exercise, project and certificate.', ck, 'Enrol in the course');
+                }
+            }
             if (!st.enrolled) {
                 return lockedPanel('Enrol to start this course', 'You can browse the course outline, but lessons open once you enrol. It\u2019s free.',
                     '/academy/courses/' + course + '/', 'Go to the course and enrol');
@@ -368,7 +388,7 @@
                 if (/REVOKED:/.test(lc.error.message || '')) return lockedPanel('Your learning access was withdrawn', lc.error.message.replace(/^REVOKED:\s*/, ''), '/academy/apply/', 'See your application');
                 if (/ENROLNO:/.test(lc.error.message || '')) return lockedPanel('Your enrollment number opens your lessons', lc.error.message.replace(/^ENROLNO:\s*/, ''), '/academy/calendar/', 'See your calendar');
                 if (/ORIENTATION:/.test(lc.error.message || '')) return lockedPanel('Lessons open after onboarding', lc.error.message.replace(/^ORIENTATION:\s*/, '') + ' Please attend the onboarding meeting; the link is shared in the cohort WhatsApp group.', '/academy/apply/', 'See your offer steps');
-                if (/PAID:/.test(lc.error.message || '')) return lockedPanel(fullTitle, 'This lesson is part of the full course. A pass unlocks every lesson, practice exercise, project and certificate.', '/academy/pricing/', 'See plans');
+                if (/PAID:/.test(lc.error.message || '')) return lockedPanel(fullTitle, 'This lesson is part of the full course. Enrol to unlock every lesson, practice exercise, project and certificate.', '/academy/checkout/?course=' + course, 'Enrol in the course');
                 return OFL.notice(msg, OFL.friendlyError(lc.error), 'error');
             }
             long = lc.data;

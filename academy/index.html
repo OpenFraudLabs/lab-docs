@@ -186,11 +186,11 @@ Monthly    0.250</pre></div>
                     <article class="lp-cc">
                         <a class="lp-cc__img" href="/academy/courses/data-analysis/" tabindex="-1" aria-hidden="true"><img src="/assets/academy/da-lesson-frame.jpg" alt="" loading="lazy"></a>
                         <div class="lp-cc__body">
-                            <span class="ac-status ac-status--soon" id="home-da-status">Opening soon</span>
-                            <h3>Data Analysis</h3>
+                            <span class="ac-status ac-status--live" id="home-da-status">Now open</span>
+                            <h3>Data Analytics</h3>
                             <p>Spreadsheets, SQL, Python and Power BI: turn raw data into clear business answers, practised hands-on in the tool each lesson teaches.</p>
                             <ul class="lp-cc__facts"><li>Beginner</li><li>39 lessons</li><li>3 guided projects and a capstone</li><li>Verifiable certificate</li></ul>
-                            <a class="ac-btn ac-btn--secondary" href="/academy/courses/data-analysis/">See the full outline</a>
+                            <a class="ac-btn ac-btn--primary" href="/academy/courses/data-analysis/">Watch Lesson 1 free</a>
                         </div>
                     </article>
                 </div>
@@ -222,7 +222,7 @@ Monthly    0.250</pre></div>
                         <em>This certifies that</em>
                         <span class="lp-cx__name">Your name here</span>
                         <em>has successfully completed the course</em>
-                        <span class="lp-cx__course">Data Analysis</span>
+                        <span class="lp-cx__course">Data Analytics</span>
                         <div class="lp-cx__foot"><img src="/assets/academy/signature-ayodele.png" alt=""><span>ID OFL-XXXX-XXXX<br>openfraudlabs.com/verify</span></div>
                     </div>
                 </div>
@@ -286,7 +286,7 @@ Monthly    0.250</pre></div>
                 <h3>Learn</h3>
                 <ul>
                     <li><a href="/academy/courses/data-science/">Data Science from Scratch</a></li>
-                    <li><a href="/academy/courses/data-analysis/">Data Analysis</a></li>
+                    <li><a href="/academy/courses/data-analysis/">Data Analytics</a></li>
                     <li><a href="/academy/dashboard/">My learning</a></li>
                     <li><a href="/verify/">Verify a certificate</a></li>
                     <li><a href="/academy/partners/">Sponsor learners</a></li>
@@ -338,7 +338,7 @@ Monthly    0.250</pre></div>
             function page(slug) { return OWN.indexOf(slug) >= 0 ? '/academy/courses/' + slug + '/' : '/academy/courses/?c=' + encodeURIComponent(slug); }
             var live = r.data.filter(function (c) { return c.status === 'live' && c.slug !== 'data-science' && c.slug !== 'data-analysis'; });
             var da = r.data.filter(function (c) { return c.slug === 'data-analysis'; })[0], ds = document.getElementById('home-da-status');
-            if (da && ds && da.status === 'live') { ds.textContent = da.access === 'paid' ? 'Released \u00b7 paid course' : 'Open for enrolment'; ds.className = 'ac-status ' + (da.access === 'paid' ? 'ac-status--soon' : 'ac-status--live'); }
+            if (da && ds && da.status === 'live') { ds.textContent = da.access === 'paid' ? 'Now open \u00b7 paid course' : 'Open for enrolment'; ds.className = 'ac-status ac-status--live'; }
             more.textContent = '';
             live.forEach(function (c) {
                 more.appendChild(el('article', { class: 'lp-more__card' }, el('span', { class: 'ac-status ac-status--live', text: 'Open for enrolment' }),

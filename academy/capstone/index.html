@@ -143,7 +143,7 @@
                 <h3>Learn</h3>
                 <ul>
                     <li><a href="/academy/courses/data-science/">Data Science from Scratch</a></li>
-                    <li><a href="/academy/courses/data-analysis/">Data Analysis</a></li>
+                    <li><a href="/academy/courses/data-analysis/">Data Analytics</a></li>
                     <li><a href="/academy/dashboard/">My learning</a></li>
                     <li><a href="/verify/">Verify a certificate</a></li>
                     <li><a href="https://www.tiktok.com/@_drhola">Lessons on TikTok</a></li>
@@ -171,7 +171,7 @@
     <script>
         (function backLink() {   // standalone pages link back to their course
             var c = new URLSearchParams(location.search).get('course') || 'data-science';
-            var names = { 'data-science': 'Data Science from Scratch', 'data-analysis': 'Data Analysis' };
+            var names = { 'data-science': 'Data Science from Scratch', 'data-analysis': 'Data Analytics' };
             var a = document.getElementById('ac-back'); if (!a) return;
             a.href = '/academy/courses/' + (names[c] ? c : 'data-science') + '/';
             a.textContent = 'Back to ' + (names[c] || names['data-science']);
@@ -183,8 +183,8 @@
             var DA = course === 'data-analysis';
             document.querySelectorAll('[data-course]').forEach(function (b) { b.hidden = b.getAttribute('data-course') !== (DA ? 'data-analysis' : 'data-science'); });
             if (DA) {
-                document.getElementById('cap-title').textContent = 'Data Analysis capstone';
-                document.title = 'Data Analysis capstone | Open Fraud Labs Academy';
+                document.getElementById('cap-title').textContent = 'Data Analytics capstone';
+                document.title = 'Data Analytics capstone | Open Fraud Labs Academy';
                 document.getElementById('link-label').textContent = 'Project link (public GitHub repository or shared folder)';
                 form.repo_url.placeholder = 'https://github.com/you/your-project or a shared folder link';
                 document.getElementById('ds-writeup').hidden = true; form.writeup.required = false;

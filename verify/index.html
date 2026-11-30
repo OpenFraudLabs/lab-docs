@@ -134,7 +134,7 @@
                 <h3>Learn</h3>
                 <ul>
                     <li><a href="/academy/courses/data-science/">Data Science from Scratch</a></li>
-                    <li><a href="/academy/courses/data-analysis/">Data Analysis</a></li>
+                    <li><a href="/academy/courses/data-analysis/">Data Analytics</a></li>
                     <li><a href="/academy/dashboard/">My learning</a></li>
                     <li><a href="/verify/">Verify a certificate</a></li>
                     <li><a href="https://www.tiktok.com/@_drhola">Lessons on TikTok</a></li>
@@ -169,7 +169,7 @@
                 if (r.data.revoked_at) return OFL.notice(msg, 'Certificate ' + r.data.id + ' was issued to ' + r.data.full_name + ' but was revoked on ' + OFL.formatDate(r.data.revoked_at) + '. It is no longer valid.', 'error');
                 document.getElementById('c-sample').hidden = true;
                 document.getElementById('c-skills').hidden = !/^Data Science from Scratch$/i.test(r.data.course || '');
-                document.getElementById('c-skills-da').hidden = !/^Data Analysis$/i.test(r.data.course || '');
+                document.getElementById('c-skills-da').hidden = !/^Data Analy(sis|tics)$/i.test(r.data.course || '');
                 document.getElementById('c-desc').textContent = r.data.award_type === 'awarded' ? 'awarded by Open Fraud Labs in recognition of completing this programme.' : 'including all lesson quizzes and an approved capstone project.';
                 document.getElementById('c-name').textContent = r.data.full_name;
                 document.getElementById('c-course').textContent = r.data.course;
@@ -237,7 +237,7 @@
                 if (u) { var pr = (await sb.from('profiles').select('full_name').eq('id', u.id).maybeSingle()).data; if (pr && pr.full_name) who = pr.full_name; }
                 document.getElementById('c-name').textContent = who;
                 var sampleDA = OFL.qs('sample') === 'data-analysis';
-                document.getElementById('c-course').textContent = sampleDA ? 'Data Analysis' : 'Data Science from Scratch';
+                document.getElementById('c-course').textContent = sampleDA ? 'Data Analytics' : 'Data Science from Scratch';
                 document.getElementById('c-skills').hidden = sampleDA; document.getElementById('c-skills-da').hidden = !sampleDA;
                 document.getElementById('c-date').textContent = OFL.formatDate(new Date().toISOString());
                 document.getElementById('c-id').textContent = 'OFL-SAMPLE';

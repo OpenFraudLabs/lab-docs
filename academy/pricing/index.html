@@ -74,7 +74,7 @@
                 <h3>Learn</h3>
                 <ul>
                     <li><a href="/academy/courses/data-science/">Data Science from Scratch</a></li>
-                    <li><a href="/academy/courses/data-analysis/">Data Analysis</a></li>
+                    <li><a href="/academy/courses/data-analysis/">Data Analytics</a></li>
                     <li><a href="/academy/dashboard/">My learning</a></li>
                     <li><a href="/verify/">Verify a certificate</a></li>
                     <li><a href="https://www.tiktok.com/@_drhola">Lessons on TikTok</a></li>
@@ -136,7 +136,7 @@
             await showAccess();
             var plans = (await sb.from('plans').select('*').eq('active', true).order('sort')).data || [];
             var box = document.getElementById('plans'); box.textContent = '';
-            if (!plans.length) { box.appendChild(el('div', { class: 'ac-panel' }, el('h2', { text: 'Course passes are coming soon' }), el('p', { text: 'Data Science from Scratch is free for cohort learners. Data Analysis is a paid course: passes open here soon, and scholarships and sponsored places are available now on request.' }), el('div', { class: 'ofl-actions' }, el('a', { class: 'ac-btn ac-btn--primary', href: 'mailto:academy@openfraudlabs.com?subject=' + encodeURIComponent('Access to the Data Analysis course'), text: 'Ask about access' }), el('a', { class: 'ac-btn ac-btn--secondary', href: '/academy/courses/data-analysis/', text: 'See the Data Analysis outline' })))); return; }
+            if (!plans.length) { box.appendChild(el('div', { class: 'ac-panel' }, el('h2', { text: 'Course passes are coming soon' }), el('p', { text: 'Data Science from Scratch is free for cohort learners. Data Analytics is a paid course: passes open here soon, and scholarships and sponsored places are available now on request.' }), el('div', { class: 'ofl-actions' }, el('a', { class: 'ac-btn ac-btn--primary', href: 'mailto:academy@openfraudlabs.com?subject=' + encodeURIComponent('Access to the Data Analytics course'), text: 'Ask about access' }), el('a', { class: 'ac-btn ac-btn--secondary', href: '/academy/courses/data-analysis/', text: 'See the Data Analytics outline' })))); return; }
             var featured = plans.length === 3 ? 1 : -1;
             plans.forEach(function (p, pi) {
                 var btn = el('button', { class: 'ac-btn ' + (featured === -1 || pi === featured ? 'ac-btn--primary' : 'ac-btn--secondary'), type: 'button', text: user ? 'Choose ' + p.name : 'Log in to choose' });
