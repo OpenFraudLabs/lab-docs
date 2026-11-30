@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Fraud Watch newsletter | Open Fraud Labs</title>
+<meta name="description" content="Fraud Watch is the free monthly scam and fraud brief from Open Fraud Labs: the month's scams, trends and analysis, and what to do before you pay.">
+<meta property="og:title" content="Fraud Watch by Open Fraud Labs">
+<meta property="og:description" content="The free monthly scam and fraud brief from Open Fraud Labs, Africa's fraud intelligence lab.">
+<meta property="og:image" content="https://openfraudlabs.com/assets/logo-round.png">
+<link rel="canonical" href="https://openfraudlabs.com/newsletter/">
+<link rel="icon" href="/assets/logo-round.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#121212;--ink2:#3d4650;--muted:#66707a;--red:#c8102e;--slate:#2e6f8e;--panel:#eef3f6;--rule:#d7dde2;--navy:#0e1a2b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--slate)}
+.serif{font-family:"Source Serif 4",Georgia,serif}
+.pad{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1160px;margin:0 auto}
+.nwbar{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px max(5vw,16px);background:var(--navy);color:#fff;font:600 14px/1.2 Inter,system-ui,sans-serif}
+.nwbar a{color:#fff;text-decoration:none}
+.nwbar__brand{display:flex;align-items:center;gap:10px;font-size:15px;letter-spacing:.02em}
+.nwbar__brand img{border-radius:50%;box-shadow:0 0 0 2px var(--red)}
+.nwbar__links{display:flex;gap:16px;flex-wrap:wrap}.nwbar__links a{opacity:.85}.nwbar__links a:hover{opacity:1;text-decoration:underline}
+.hero{background:var(--navy);color:#fff;padding-block:clamp(36px,6vw,72px) clamp(40px,6vw,80px);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:6px;background:linear-gradient(90deg,var(--red) 0 40%,#e9b949 40% 60%,var(--slate) 60%)}
+.hero__in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,64px);align-items:center}
+.brandline{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.14em;font-size:13px;color:#e9b949}
+.brandline img{width:34px;height:34px;border-radius:50%}
+.hero h1{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(46px,8vw,92px);line-height:.98;letter-spacing:-.02em;margin:16px 0 14px}
+.hero h1 span{color:#ff5a6e}
+.hero p{color:#c9d4e6;font-size:clamp(17px,2vw,20px);max-width:46ch;margin:0 0 24px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-block;padding:13px 20px;font-weight:700;text-decoration:none;border:2px solid transparent}
+.btn--red{background:var(--red);color:#fff}
+.btn--ghost{border-color:rgba(255,255,255,.55);color:#fff}
+.btn--ink{border-color:var(--ink);color:var(--ink)}
+.cover{display:block;background:#fff;color:var(--ink);text-decoration:none;padding:22px 22px 18px;transform:rotate(1.5deg);box-shadow:0 30px 70px rgba(0,0,0,.45);transition:transform .25s}
+.cover:hover{transform:rotate(0) translateY(-4px)}
+.cover__brand{display:flex;align-items:center;justify-content:center;gap:8px;font-family:"Source Serif 4",Georgia,serif;font-weight:700;letter-spacing:.08em;font-size:15px}
+.cover__brand img{width:22px;height:22px;border-radius:50%}
+.cover__meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:10px 0 6px;padding:4px 0}
+.cover__title{text-align:center;font-family:"Source Serif 4",Georgia,serif;font-weight:700;font-size:44px;line-height:1;border-bottom:3px double var(--ink);padding-bottom:10px}
+.cover__title span{color:var(--red)}
+.cover__tag{display:inline-block;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:2px 6px;margin:14px 0 6px}
+.cover__head{font-family:"Source Serif 4",Georgia,serif;font-weight:700;font-size:23px;line-height:1.12;margin:0 0 10px}
+.cover__cols{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;font-size:11.5px;line-height:1.45;color:var(--ink2)}
+.cover__bars{background:var(--panel);padding:8px}
+.cover__bars i{display:block;height:6px;background:var(--slate);margin:4px 0}
+.cover__bars i.r{background:var(--red)}
+.cover__read{display:block;margin-top:12px;font-weight:700;color:var(--red);font-size:14px}
+.sec{padding-block:clamp(40px,6vw,72px)}
+.kick{font-size:13px;font-weight:700;color:var(--red)}
+.h2{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(28px,4vw,40px);line-height:1.1;letter-spacing:-.01em;margin:6px 0 14px}
+.inside{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:3px double var(--ink);margin-top:20px}
+.inside div{padding:18px 18px 4px;border-right:1px solid var(--rule)}
+.inside div:first-child{padding-left:0}.inside div:last-child{border-right:0}
+.inside b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:21px;margin-bottom:6px}
+.inside span{color:var(--ink2);font-size:15px}
+.archive{background:var(--panel)}
+.issue{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;background:#fff;border:1px solid var(--rule);padding:20px 22px;text-decoration:none;color:inherit;transition:box-shadow .2s,transform .2s}
+.issue:hover{box-shadow:0 16px 40px rgba(14,26,43,.12);transform:translateY(-2px)}
+.issue__no{font-family:"Source Serif 4",Georgia,serif;font-weight:700;font-size:40px;line-height:1;color:var(--red);text-align:center;min-width:2.2em}
+.issue__no small{display:block;font:600 11px Inter,sans-serif;color:var(--muted);letter-spacing:.06em;margin-top:4px}
+.issue h3{font-family:"Source Serif 4",Georgia,serif;font-size:23px;line-height:1.2;margin:2px 0 6px}
+.issue p{margin:0;color:var(--ink2);font-size:15px}
+.issue__go{font-weight:700;color:var(--red);white-space:nowrap}
+.soon{margin-top:12px;font-size:14px;color:var(--muted)}
+.inbox{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:28px;align-items:center;border:2px solid var(--ink);padding:clamp(20px,4vw,34px)}
+.inbox p{margin:0 0 16px;color:var(--ink2)}
+.inbox ul{margin:0;padding-left:18px;color:var(--ink2);font-size:15px}
+.ads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
+.ad{padding:22px;display:flex;flex-direction:column;gap:8px}
+.ad b{font-family:"Source Serif 4",Georgia,serif;font-size:24px;line-height:1.15}
+.ad p{margin:0 0 6px;font-size:15px}
+.ad--red{background:var(--red);color:#fff}.ad--red .btn{background:#fff;color:var(--red);align-self:flex-start}
+.ad--navy{background:var(--navy);color:#fff}.ad--navy .btn{align-self:flex-start}
+.foot{border-top:3px double var(--ink);padding-block:22px 40px;font-size:13.5px;color:var(--ink2)}
+.foot p{margin:0 0 6px}
+@media(max-width:900px){.hero__in,.inbox{grid-template-columns:1fr}.cover{transform:none;max-width:520px}.inside{grid-template-columns:1fr 1fr}.inside div{padding:16px 14px 6px 0;border-right:0;border-bottom:1px solid var(--rule)}.ads{grid-template-columns:1fr}}
+@media(max-width:560px){.inside{grid-template-columns:1fr}.issue{grid-template-columns:auto minmax(0,1fr)}.issue__go{grid-column:1/-1}.cover__title{font-size:36px}.cover__cols{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.cover,.issue{transition:none}}
+</style>
+</head>
+<body>
+<nav class="nwbar" aria-label="Site">
+  <a class="nwbar__brand" href="/"><img src="/assets/logo-round.png" alt="" width="30" height="30">Open Fraud Labs</a>
+  <div class="nwbar__links"><a href="/">Home</a><a href="/about/">About</a><a href="/checkam/">CheckAm</a><a href="/checkam/news/">Daily alerts</a><a href="/academy/">Academy</a></div>
+</nav>
+
+<header class="hero pad">
+  <div class="wrap hero__in">
+    <div>
+      <div class="brandline"><img src="/assets/logo-round.png" alt="">OPEN FRAUD LABS PRESENTS</div>
+      <h1>Fraud <span>Watch</span></h1>
+      <p>The free monthly scam and fraud brief from Open Fraud Labs. What scammers did last month, what the numbers say, and what to check before you pay.</p>
+      <div class="btns"><a class="btn btn--red" href="/newsletter/2026-11/">Read the latest issue</a><a class="btn btn--ghost" href="#inbox">Get it by email</a></div>
+    </div>
+    <a class="cover" href="/newsletter/2026-11/" aria-label="Read Fraud Watch, November 2026">
+      <div class="cover__brand"><img src="/assets/logo-round.png" alt="">OPEN FRAUD LABS</div>
+      <div class="cover__meta"><span>Issue 1 · November 2026</span><span>1 December 2026</span></div>
+      <div class="cover__title">Fraud <span>Watch</span></div>
+      <span class="cover__tag">LEAD STORY</span>
+      <div class="cover__head">Fake job offers were November's most dangerous scam in Nigeria</div>
+      <div class="cover__cols">
+        <span>From hostage camps in Lagos to a billion-dollar crypto theft, a fake recruitment message was the opening move in the month's worst cases.</span>
+        <span class="cover__bars"><b style="font-size:11px">399 headlines</b><i style="width:100%"></i><i style="width:28%"></i><i style="width:21%"></i><i class="r" style="width:8%"></i></span>
+      </div>
+      <span class="cover__read">Read Issue 1 &rarr;</span>
+    </a>
+  </div>
+</header>
+
+<main>
+  <section class="sec pad">
+    <div class="wrap">
+      <span class="kick">Inside every issue</span>
+      <h2 class="h2">One month of scams, read in ten minutes</h2>
+      <div class="inside">
+        <div><b>The lead story</b><span>The scam that did the most harm last month, how it worked and how to spot it.</span></div>
+        <div><b>Trends and analysis</b><span>Charts from our news feed: what is rising, what is falling, Nigeria against the world.</span></div>
+        <div><b>Cases to watch</b><span>Arrests, trials and convictions, reported fairly: charged is not guilty.</span></div>
+        <div><b>Before you pay</b><span>A short checklist for the month ahead, plus CheckAm for anything you are unsure about.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec pad archive" aria-labelledby="arch-h">
+    <div class="wrap">
+      <span class="kick">All issues</span>
+      <h2 class="h2" id="arch-h">The archive</h2>
+      <a class="issue" href="/newsletter/2026-11/">
+        <span class="issue__no">1<small>NOV 2026</small></span>
+        <span><h3>Fake job offers were November's most dangerous scam in Nigeria</h3><p>Plus: a costly October for banks, counterfeit medicine, deepfake video calls, and why Nigerian fraud news is about money already gone.</p></span>
+        <span class="issue__go">Read &rarr;</span>
+      </a>
+      <p class="soon">Issue 2, December 2026, comes out on 1 January 2027.</p>
+    </div>
+  </section>
+
+  <section class="sec pad" id="inbox" aria-labelledby="inbox-h">
+    <div class="wrap">
+      <div class="inbox">
+        <div>
+          <span class="kick">Free, once a month</span>
+          <h2 class="h2" id="inbox-h">Get Fraud Watch in your inbox</h2>
+          <p>Everyone with a free Open Fraud Labs account receives Fraud Watch by email on the 1st of each month. You can unsubscribe at any time from the link in the email.</p>
+          <div class="btns"><a class="btn btn--red" href="/account/?next=/newsletter/">Create a free account</a><a class="btn btn--ink" href="/checkam/">Check a message now</a></div>
+        </div>
+        <ul>
+          <li>No spam: one email a month.</li>
+          <li>Written by Open Fraud Labs from trusted news and security sources.</li>
+          <li>Free to share with family, staff and customers, with credit.</li>
+        </ul>
+      </div>
+      <div class="ads">
+        <div class="ad ad--red"><small>SPONSORSHIP</small><b>Sponsor a learner, a class or a cohort</b><p>Give young people practical data skills through Open Fraud Labs Academy. We train them and report every result to you.</p><a class="btn" href="/academy/partners/">Become a sponsor</a></div>
+        <div class="ad ad--navy"><small>ADVERTISE WITH US</small><b>Put your brand in Fraud Watch</b><p>Banks, fintechs, telcos and security firms can sponsor an issue or take an advertising space. Write to hello@openfraudlabs.com.</p><a class="btn btn--ghost" href="mailto:hello@openfraudlabs.com?subject=Advertising%20in%20Fraud%20Watch">Ask about advertising</a></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot pad">
+  <div class="wrap">
+    <p><b>Fraud Watch is written and published by Open Fraud Labs.</b> Share or quote it with credit to Open Fraud Labs and a link to openfraudlabs.com.</p>
+    <p>© 2026 OPENFRAUDLABS LIMITED, trading as Open Fraud Labs. Registered in Nigeria, RC 10041987. <a href="/privacy/">Privacy Policy</a> · <a href="/terms/">Terms</a> · hello@openfraudlabs.com</p>
+  </div>
+</footer>
+</body>
+</html>
