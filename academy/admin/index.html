@@ -88,6 +88,21 @@
         .of-hold{background:#FFF8E6;border:1px solid #F0D58A;border-radius:10px;padding:.7rem .9rem;color:#5C4400;margin:.6rem 0}
         .org-card{border:1px solid var(--line);border-radius:14px;background:#fff;padding:1.1rem 1.2rem;margin-bottom:1.2rem}
         .org-card h3{margin:0 0 .3rem}
+        .co-hero{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.6rem;border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,#0E1A2B,#1B2C4A);color:#fff;padding:1.2rem 1.4rem;margin-bottom:1rem}
+        .co-hero h3{margin:0;font-size:1.15rem;color:#fff}.co-hero p{margin:.2rem 0 0;color:#B9C6DD;font-size:.9rem}
+        .co-rc{margin-left:auto;text-align:right}.co-rc small{display:block;color:#B9C6DD;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}.co-rc b{font-size:1.6rem;letter-spacing:.04em;color:#E9C46A}
+        .co-badge{display:inline-flex;align-items:center;gap:.4rem;padding:.25rem .7rem;border-radius:99px;background:#E7F6EE;color:#13693A;font-weight:600;font-size:.82rem}
+        .co-badge::before{content:"";width:8px;height:8px;border-radius:50%;background:#1F9D55}
+        .co-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem}
+        .co-card{border:1px solid var(--line);border-radius:14px;background:#fff;padding:1rem 1.2rem}
+        .co-card h3{margin:0 0 .6rem;font-size:1rem}
+        .co-dl{display:grid;grid-template-columns:minmax(120px,38%) 1fr;gap:.45rem 1rem;margin:0;font-size:.9rem}.co-dl dt{color:var(--ink-3,#5B6B82)}.co-dl dd{margin:0;overflow-wrap:anywhere}
+        .co-dl input,.co-dl textarea{width:100%;font:inherit;padding:.3rem .45rem;border:1px solid var(--line);border-radius:7px}
+        .co-list{margin:0;padding-left:1.1rem;font-size:.9rem;display:grid;gap:.35rem}
+        .co-todo{list-style:none;margin:0;padding:0;display:grid;gap:.4rem;font-size:.9rem}.co-todo label{display:flex;gap:.55rem;align-items:flex-start;cursor:pointer}.co-todo input{margin-top:.2rem}
+        .co-todo .is-done span{text-decoration:line-through;color:#8A93A5}
+        .co-add{display:flex;gap:.5rem;margin-top:.7rem}.co-add input{flex:1;font:inherit;padding:.35rem .5rem;border:1px solid var(--line);border-radius:8px}
+        @media (max-width:640px){.co-rc{margin-left:0;text-align:left}.co-dl{grid-template-columns:1fr}.co-dl dt{font-weight:600}}
         .doc-file{border:1px dashed var(--line);border-radius:10px;padding:.7rem .8rem;margin:.2rem 0 .6rem}
         .org-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin-top:.7rem}
         .org-form label{display:grid;gap:.25rem;font-size:.84rem;font-weight:600}
@@ -151,6 +166,11 @@
                     </div>
                     <h3 class="adm-ov__h">Academy in numbers</h3>
                     <div class="ac-kpis adm-kpis" id="kpis"></div>
+                </section>
+                <section class="ac-admin__sec" data-cap="manage_roles" id="company-sec">
+                    <div class="ac-admin__head"><h2>Company registration</h2><p class="ac-muted">The CAC record for the company. Only the owner account can see or change it; the details load from the database, not from the website code.</p>
+                        <div class="ac-admin__tools"><button class="ac-btn ac-btn--secondary ac-btn--sm" type="button" id="co-docs">Open CAC documents</button><button class="ac-btn ac-btn--primary ac-btn--sm" type="button" id="co-edit">Edit details</button></div></div>
+                    <div id="co-box"><p class="ac-muted">Loading&hellip;</p></div>
                 </section>
                 <section class="ac-admin__sec" data-cap="view_stats" id="doc-sec">
                     <div class="ac-admin__head"><h2>Documents</h2><p class="ac-muted">Every Academy document and page in one place: the orientation document, policies, calendars, application pages and banners. “Who can see it” controls whether interns and cohort learners also see it on their calendar.</p>
@@ -534,6 +554,7 @@
             var ROLE_NAME = { owner: 'Owner', admin: 'Admin', reviewer: 'Reviewer', analyst: 'Analyst', finance: 'Finance', hr: 'HR', scholarship: 'Scholarship officer', instructor: 'Instructor', intern: 'Intern' };
             var ROLE_OPTS = [['admin', 'Admin'], ['instructor', 'Instructor'], ['reviewer', 'Reviewer'], ['scholarship', 'Scholarship officer'], ['finance', 'Finance'], ['hr', 'HR'], ['analyst', 'Analyst'], ['intern', 'Intern (limited)']];
             document.querySelectorAll('[data-cap]').forEach(function (sec) { sec.hidden = !can(sec.getAttribute('data-cap')); });
+            if (role !== 'owner') document.getElementById('company-sec').hidden = true;
             (function shell() {
                 var rail = document.getElementById('adm-rail'), shellEl = document.getElementById('adm-shell');
                 document.body.classList.add('is-console');
@@ -564,6 +585,7 @@
                 })();
                 var GROUPS = [
                     ['Home', '\uD83C\uDFE0', [['overview-sec', 'Overview']]],
+                    ['Company', '\uD83C\uDFE2', [['company-sec', 'CAC registration'], ['link:/academy/admin/#doc-sec', 'Company documents', 'manage_roles']]],
                     ['Admissions', '\uD83D\uDCE5', [['link:/academy/admin/invites/', 'Cohort 2 invitations and applications', 'manage_invites'], ['link:/academy/admin/referrals/', 'Cohort 2 referrals', 'manage_invites'], ['app-sec', 'Founding Cohort applications'], ['inc-sec', 'Signed up, not applied']]],
                     ['Learners', '\uD83C\uDF93', [['learners-sec', 'All learners'], ['prog-sec', 'Cohort progress'], ['reviews-sec', 'Project reviews'], ['integ-sec', 'Academic integrity'], ['link:/academy/admin/meetings/', '1-to-1 meetings', 'manage_tutoring'], ['sch-sec', 'Scholarships']]],
                     ['Courses and content', '\uD83D\uDCDA', [['courses-sec', 'Courses and lessons'], ['doc-sec', 'Documents']]],
@@ -1615,6 +1637,54 @@
                     card.appendChild(det);
                 });
             }
+            // ---- Company registration (owner only; data comes from the company_record table)
+            var CO = null, coEditing = false;
+            async function loadCompany() {
+                var box = document.getElementById('co-box'); if (!box || document.getElementById('company-sec').hidden) return;
+                var r = await sb.rpc('company_record_get'); if (r.error) { box.textContent = ''; return OFL.notice(box, OFL.friendlyError(r.error), 'error'); }
+                CO = r.data; drawCompany();
+            }
+            async function saveCompany(okMsg) {
+                var r = await sb.rpc('company_record_save', { p_data: CO.data }); var box = document.getElementById('co-box');
+                if (r.error) { OFL.notice(msg, 'Not saved: ' + OFL.friendlyError(r.error), 'error'); return loadCompany(); }
+                CO = r.data; drawCompany(); if (okMsg) OFL.notice(msg, okMsg, 'success');
+            }
+            function coList(a) { var ul = el('ul', { class: 'co-list' }); (a || []).forEach(function (t) { ul.appendChild(el('li', { text: t })); }); return ul; }
+            function drawCompany() {
+                var box = document.getElementById('co-box'), d = CO && CO.data; box.textContent = ''; if (!d) return box.appendChild(el('p', { class: 'ac-muted', text: 'No company record yet.' }));
+                var rc = ((d.details || []).filter(function (x) { return /^RC number$/i.test(x[0]); })[0] || [])[1] || '';
+                var sd = d.status_date ? new Date(d.status_date + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+                box.appendChild(el('div', { class: 'co-hero' }, el('div', {}, el('span', { class: 'co-badge', text: d.status || 'Status unknown' }), el('h3', { style: 'margin-top:.55rem', text: d.title || 'Company record' }), el('p', { text: 'Status as of ' + sd + (CO.updated_at ? ' \u00b7 record updated ' + OFL.formatDate(CO.updated_at) + (CO.updated_by ? ' by ' + CO.updated_by : '') : '') })),
+                    rc ? el('div', { class: 'co-rc' }, el('small', { text: 'RC number' }), el('b', { text: rc })) : null));
+                var dl = el('dl', { class: 'co-dl' });
+                (d.details || []).forEach(function (x, i) {
+                    dl.appendChild(el('dt', { text: x[0] }));
+                    if (coEditing) { var t = el('textarea', { rows: x[1].length > 70 ? 3 : 1, 'data-i': String(i) }); t.value = x[1]; dl.appendChild(el('dd', {}, t)); }
+                    else dl.appendChild(el('dd', { text: x[1] }));
+                });
+                var det = el('div', { class: 'co-card' }, el('h3', { text: 'Registration details' }), dl);
+                if (coEditing) det.appendChild(el('div', { class: 'ofl-actions', style: 'margin-top:.8rem' },
+                    el('button', { class: 'ac-btn ac-btn--primary ac-btn--sm', type: 'button', text: 'Save details', onclick: function () { dl.querySelectorAll('textarea').forEach(function (t) { d.details[+t.getAttribute('data-i')][1] = t.value.trim(); }); coEditing = false; document.getElementById('co-edit').textContent = 'Edit details'; saveCompany('Company details saved.'); } }),
+                    el('button', { class: 'ac-btn ac-btn--ghost ac-btn--sm', type: 'button', text: 'Cancel', onclick: function () { coEditing = false; document.getElementById('co-edit').textContent = 'Edit details'; drawCompany(); } })));
+                var todo = el('ul', { class: 'co-todo' });
+                (d.next || []).forEach(function (n, i) {
+                    var cb = el('input', { type: 'checkbox' }); cb.checked = !!n.done;
+                    cb.addEventListener('change', function () { d.next[i].done = cb.checked; saveCompany(); });
+                    todo.appendChild(el('li', { class: n.done ? 'is-done' : '' }, el('label', {}, cb, el('span', { text: n.t }))));
+                });
+                var add = el('input', { type: 'text', maxlength: '200', placeholder: 'Add a next step', 'aria-label': 'Add a next step' });
+                var addForm = el('form', { class: 'co-add' }, add, el('button', { class: 'ac-btn ac-btn--secondary ac-btn--sm', type: 'submit', text: 'Add' }));
+                addForm.addEventListener('submit', function (e) { e.preventDefault(); var v = add.value.trim(); if (!v) return; (d.next = d.next || []).push({ t: v, done: false }); saveCompany('Step added.'); });
+                var left = (d.next || []).filter(function (n) { return !n.done; }).length;
+                var side = el('div', { style: 'display:grid;gap:1rem;align-content:start' },
+                    el('div', { class: 'co-card' }, el('h3', { text: 'Next steps (' + left + ' open)' }), todo, addForm),
+                    el('div', { class: 'co-card' }, el('h3', { text: 'Where the company details appear' }), coList(d.appears)),
+                    el('div', { class: 'co-card' }, el('h3', { text: 'Notes' }), coList(d.notes)));
+                box.appendChild(el('div', { class: 'co-grid' }, det, side));
+            }
+            document.getElementById('co-edit').addEventListener('click', function () { coEditing = !coEditing; this.textContent = coEditing ? 'Stop editing' : 'Edit details'; drawCompany(); });
+            document.getElementById('co-docs').addEventListener('click', function () { var q = document.getElementById('doc-q'); q.value = 'Company registration'; location.hash = '#doc-sec'; q.dispatchEvent(new Event('input')); });
+            if (role === 'owner') loadCompany();
             // ---- Documents library
             var docs = [], docEdit = null, docDlg = document.getElementById('doc-dlg'), docForm = document.getElementById('doc-form');
             var DOC_AUD = { owner: 'Owner only', staff: 'Staff only', team: 'Staff and interns', learners: 'Staff, interns and learners' };
