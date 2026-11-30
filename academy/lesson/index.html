@@ -284,6 +284,8 @@
             A.renderLedger(document.getElementById('ledger'), st, { course: course, currentN: n });
             var lesson = st.lessons.find(function (l) { return l.n === n; });
             document.getElementById('crumb-mod').textContent = A.moduleOf(n, course);
+            document.querySelectorAll('.ac-crumbs a[href="/academy/dashboard/"]').forEach(function (a) { a.href = '/academy/dashboard/?course=' + course; });
+            try { localStorage.setItem('ofl-dash-course', course); } catch (e) {}
             if (st.course && course !== 'data-science') document.querySelectorAll('a[href="/academy/courses/data-science/"]').forEach(function (a) { if (a.closest('.ac-crumbs')) { a.textContent = st.course.title; a.href = '/academy/courses/' + course + '/'; } });
             var titleEl = document.getElementById('lesson-title');
             (function lessonChrome() {
