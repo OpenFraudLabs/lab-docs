@@ -378,6 +378,11 @@
                     <div class="ac-admin__head"><h2>Recent activity</h2><p class="ac-muted">Enrolments, completed courses, certificates and project results, newest first. Learners get the same messages on the site and by email.</p></div>
                     <ul class="ac-activity" id="activity"><li class="ac-muted">Loading…</li></ul>
                 </section>
+                <section class="ac-admin__sec" data-cap="send_messages" id="nlstats-sec">
+                    <div class="ac-admin__head"><h2>Fraud Watch readers</h2><p class="ac-muted">How the monthly newsletter is read. Email opens are counted when the reader's email app loads images, so the real number of readers is usually higher. Clicks and portal visits are exact.</p>
+                        <div class="ac-admin__tools"><button class="ac-btn ac-btn--secondary ac-btn--sm" type="button" id="nls-refresh">Refresh</button></div></div>
+                    <div id="nls-box"><p class="ac-muted">Loading&hellip;</p></div>
+                </section>
                 <section class="ac-admin__sec" data-cap="view_finance" id="waitlist-sec">
                     <div class="ac-admin__head"><h2>Payment waitlist</h2><p class="ac-muted">Learners who clicked Enrol on a paid course and asked to be told when payment opens. Email them all when the course pass goes on sale.</p>
                         <div class="ac-admin__tools"><select id="wl-course" aria-label="Course"><option value="data-analysis">Data Analytics</option></select><button class="ac-btn ac-btn--secondary ac-btn--sm" type="button" id="wl-copy">Copy emails</button><button class="ac-btn ac-btn--secondary ac-btn--sm" type="button" id="wl-csv">Download CSV</button></div></div>
@@ -599,7 +604,7 @@
                     ['Hiring and team', '\uD83D\uDC65', [['roles-sec', 'Internship applications'], ['link:/academy/admin/positions/', 'Positions (careers page)', 'manage_applications'], ['staff-sec', 'Staff and roles'], ['link:/academy/admin/pay/', 'Staff pay and leave', 'pay_or_leave'], ['link:/academy/staff/review/', 'Staff checklists', 'manage_checklists'], ['link:/academy/admin/rewards/', 'Rewards', 'manage_rewards'], ['link:/academy/team/', 'Team calendar']]],
                     ['Messages', '\u2709\uFE0F', [['link:/academy/admin/messages/', 'Email learners', 'send_messages'], ['link:/academy/chat/', 'Learner chat']]],
                     ['Sponsors', '\uD83E\uDD1D', [['partners-sec', 'Sponsor enquiries'], ['link:/academy/partners/', 'Sponsor learners page', 'manage_learners']]],
-                    ['Reports and money', '\uD83D\uDCCA', [['analysis-sec', 'Learning analysis'], ['funnel-sec', 'Lesson funnel'], ['who-sec', 'Who is learning'], ['finance-sec', 'Finance'], ['waitlist-sec', 'Payment waitlist']]],
+                    ['Reports and money', '\uD83D\uDCCA', [['analysis-sec', 'Learning analysis'], ['funnel-sec', 'Lesson funnel'], ['who-sec', 'Who is learning'], ['finance-sec', 'Finance'], ['waitlist-sec', 'Payment waitlist'], ['nlstats-sec', 'Fraud Watch readers']]],
                     ['Products', '\uD83D\uDEE1\uFE0F', [['link:/checkam/admin/', 'CheckAm scam checker', 'manage_roles']]]];
                 var act = document.getElementById('activity-sec'), ovs = document.getElementById('overview-sec');
                 if (act && ovs && !act.hidden) { ovs.appendChild(act); act.classList.add('adm-embed'); }
@@ -1710,6 +1715,37 @@
             document.getElementById('wl-copy').addEventListener('click', async function () { var e = WL.map(function (w) { return w.email; }).join(', '); if (!e) return; try { await navigator.clipboard.writeText(e); this.textContent = 'Copied'; } catch (x) { window.prompt('Copy these emails', e); } });
             document.getElementById('wl-csv').addEventListener('click', function () { if (!WL.length) return; var rows = [['name', 'email', 'joined']].concat(WL.map(function (w) { return [w.name || '', w.email, w.at]; })); var csv = rows.map(function (r) { return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(','); }).join('\n'); var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'payment-waitlist-' + document.getElementById('wl-course').value + '.csv'; a.click(); });
             loadWaitlist();
+            // ---- Fraud Watch readers (owner and message staff)
+            async function loadNlStats() {
+                var box = document.getElementById('nls-box'); if (!box || document.getElementById('nlstats-sec').hidden) return;
+                var r = await sb.rpc('newsletter_stats'); box.textContent = '';
+                if (r.error) return OFL.notice(box, OFL.friendlyError(r.error), 'error');
+                var d = r.data || {}, iss = d.issues || [];
+                var pct = function (a, b) { return b ? Math.round(100 * a / b) + '%' : '-'; };
+                var SRC = { email: 'From the email', direct: 'Typed or bookmarked', site: 'From our website', social: 'Social media', search: 'Search engines', other: 'Other sites' };
+                box.appendChild(el('p', { class: 'ac-muted', text: 'Newsletter home page: ' + (d.home_views || 0) + ' visits by ' + (d.home_visitors || 0) + ' people. Unsubscribed in total: ' + (d.unsubscribed || 0) + '.' }));
+                if (!iss.length) return box.appendChild(el('p', { class: 'ac-muted', text: 'No issues yet.' }));
+                iss.forEach(function (i) {
+                    var when = i.send_at ? OFL.formatDate(i.send_at) : '';
+                    box.appendChild(el('h3', { class: 'ac-admin__sub', text: 'Issue ' + i.slug + (when ? ' \u00b7 sent ' + when : '') + ' \u00b7 ' + i.status }));
+                    box.appendChild(el('p', { class: 'ac-muted', text: i.subject || '' }));
+                    var k = el('div', { class: 'ac-kpis' });
+                    [['Emails delivered', i.sent], ['Opened (at least)', i.openers + ' \u00b7 ' + pct(i.openers, i.sent)], ['Clicked a link', i.clickers + ' \u00b7 ' + pct(i.clickers, i.sent)], ['Total clicks', i.clicks], ['Portal visits', i.views], ['People on the portal', i.visitors], ['Failed', i.failed]]
+                        .forEach(function (x) { k.appendChild(el('div', { class: 'ac-kpi' }, el('strong', { class: 'num', text: String(x[1]) }), el('span', { text: x[0] }))); });
+                    box.appendChild(k);
+                    var vs = i.views_by_source || {}, vk = Object.keys(vs).sort(function (a, b) { return vs[b] - vs[a]; });
+                    if (vk.length) box.appendChild(el('p', { class: 'ac-muted', text: 'Where portal readers came from: ' + vk.map(function (s) { return (SRC[s] || s) + ' ' + vs[s]; }).join(' \u00b7 ') }));
+                    var tl = i.top_links || [];
+                    if (tl.length) {
+                        var t = el('table', { class: 'ac-table' }), tb = el('tbody');
+                        t.appendChild(el('thead', {}, el('tr', {}, el('th', { text: 'Link in the email' }), el('th', { text: 'Clicks' }), el('th', { text: 'People' }))));
+                        tl.forEach(function (l) { tb.appendChild(el('tr', {}, el('td', {}, el('a', { href: l.url, target: '_blank', rel: 'noopener', text: l.url.replace('https://openfraudlabs.com', '') || '/' })), el('td', { text: String(l.clicks) }), el('td', { text: String(l.people) }))); });
+                        t.appendChild(tb); box.appendChild(el('div', { class: 'ac-table-wrap' }, t));
+                    }
+                });
+            }
+            document.getElementById('nls-refresh').addEventListener('click', loadNlStats);
+            loadNlStats();
             // ---- Documents library
             var docs = [], docEdit = null, docDlg = document.getElementById('doc-dlg'), docForm = document.getElementById('doc-form');
             var DOC_AUD = { owner: 'Owner only', staff: 'Staff only', team: 'Staff and interns', learners: 'Staff, interns and learners' };

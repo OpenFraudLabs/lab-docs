@@ -348,5 +348,18 @@ h4{font-family:"Source Serif 4",Georgia,serif;font-size:26px;line-height:1.15;ma
 }
 </script>
 
+<script>
+/* Fraud Watch reading count: one anonymous view per visitor per 30 minutes, no personal data. */
+(function () {
+  try {
+    var m = location.pathname.match(/\/newsletter\/(\d{4}-\d{2})\//), slug = m ? m[1] : 'home';
+    var q = new URLSearchParams(location.search), src = q.get('utm_source');
+    if (!src) { var r = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : ''; src = !r ? 'direct' : /openfraudlabs\.com$/.test(r) ? 'site' : /google|bing|yahoo|duckduckgo/.test(r) ? 'search' : /facebook|instagram|linkedin|twitter|x\.com|t\.co|tiktok|whatsapp|wa\.me/.test(r) ? 'social' : /mail/.test(r) ? 'email' : 'other'; }
+    var v = ''; try { v = localStorage.getItem('ofl_v') || ''; if (!v) { v = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('ofl_v', v); } } catch (e) {}
+    var K = 'sb_publishable_8IenXF_4F5ew8hLai8RfVA_dNHq4I72';
+    fetch('https://virxrqwxvgsbcnmhdwlp.supabase.co/rest/v1/rpc/newsletter_view', { method: 'POST', keepalive: true, headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_slug: slug, p_source: src, p_visitor: v }) }).catch(function () {});
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>
