@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://www.googletagmanager.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com https://virxrqwxvgsbcnmhdwlp.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.googletagmanager.com; media-src 'self' blob: https://virxrqwxvgsbcnmhdwlp.supabase.co; connect-src 'self' https://virxrqwxvgsbcnmhdwlp.supabase.co wss://virxrqwxvgsbcnmhdwlp.supabase.co https://cdn.jsdelivr.net https://raw.githubusercontent.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self' blob:; frame-src https://www.googletagmanager.com https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <script>if (window.top !== window.self) { try { window.top.location = window.self.location.href; } catch (e) { document.documentElement.style.display = 'none'; } }</script>
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-WGCFJFHR');</script>
+    <!-- End Google Tag Manager -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Install Power BI Desktop | Open Fraud Labs Academy</title>
+    <meta name="description" content="Step by step: install Power BI Desktop on Windows before the Power BI lessons, with a follow-along video, checks and fixes for common problems.">
+    <meta property="og:title" content="Install Power BI Desktop | Open Fraud Labs Academy">
+    <meta property="og:description" content="Step by step: install Power BI Desktop on Windows before the Power BI lessons.">
+    <meta property="og:site_name" content="Open Fraud Labs Academy">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://openfraudlabs.com/assets/og-academy.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://openfraudlabs.com/academy/setup/power-bi/"><meta property="og:url" content="https://openfraudlabs.com/academy/setup/power-bi/">
+    <meta name="theme-color" content="#0E1A2B">
+    
+    <link rel="icon" href="/assets/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/academy.css?v=20261016b">
+    <style>#da-fields{display:grid;gap:.9rem}#da-fields[hidden]{display:none}.da-tools{border:1px solid #D5DDEC;border-radius:10px;padding:.6rem .9rem;display:flex;flex-wrap:wrap;gap:.4rem 1.2rem}.da-tools legend{padding:0 .3rem}.da-tools label{display:flex;gap:.4rem;align-items:center;font-weight:500}</style>
+    <style>
+        .su{max-width:860px;margin:0 auto;padding:2.2rem 1rem 3rem}.su-eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#2453E6;margin:0 0 .4rem}
+        .su h1{margin:0 0 .6rem}.su-lead{font-size:1.08rem;line-height:1.65;color:#33415C;margin:0 0 1rem}
+        .su-meta{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.4rem;padding:0;list-style:none}.su-meta li{background:#EEF2F9;border-radius:99px;padding:.3rem .8rem;font-size:.86rem;font-weight:600}
+        .su-card{background:#fff;border:1.5px solid #E3E7EF;border-radius:14px;padding:1.1rem 1.2rem;margin:0 0 1.2rem}.su-card h2{margin:0 0 .6rem;font-size:1.2rem}
+        .su-video{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0B1322}.su-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+        .su-credit{font-size:.82rem;color:#5B6782;margin:.5rem 0 0}.su-chapters{margin:.8rem 0 0;padding:0;list-style:none;display:grid;gap:.3rem}.su-chapters li{display:flex;gap:.7rem;font-size:.92rem}.su-chapters button{font:inherit;font-weight:700;color:#2453E6;background:#EEF2F9;border:0;border-radius:6px;padding:.05rem .5rem;cursor:pointer;min-width:3.4rem}
+        .su-req{width:100%;border-collapse:collapse;font-size:.93rem}.su-req th,.su-req td{text-align:left;padding:.5rem .4rem;border-bottom:1px solid #E3E7EF;vertical-align:top}.su-req th{width:34%;font-weight:600}
+        .su-steps{list-style:none;margin:0;padding:0;display:grid;gap:.7rem;counter-reset:st}.su-step{border:1.5px solid #E3E7EF;border-radius:12px;padding:.9rem 1rem .9rem 3.2rem;position:relative;background:#fff;counter-increment:st}
+        .su-step:before{content:counter(st);position:absolute;left:1rem;top:.9rem;width:1.6rem;height:1.6rem;border-radius:50%;background:#2453E6;color:#fff;display:grid;place-items:center;font-weight:700;font-size:.85rem}
+        .su-step.is-done{border-color:#34D399;background:#F3FBF7}.su-step.is-done:before{content:"\2713";background:#34D399;color:#06281C}
+        .su-step h3{margin:0 0 .35rem;font-size:1.02rem}.su-step p{margin:.25rem 0;line-height:1.6}.su-lbl{display:block;font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2453E6;margin-top:.45rem}
+        .su-ui{display:inline-block;font-size:.88em;font-weight:600;background:#F1F4FA;border:1px solid #D5DDEC;border-radius:6px;padding:0 .4rem}
+        .su-done{display:flex;gap:.5rem;align-items:center;margin-top:.6rem;font-weight:600;font-size:.92rem;cursor:pointer}.su-done input{width:1.1rem;height:1.1rem}
+        .su-prog{font-weight:700;margin:0 0 .7rem}.su-tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin:0 0 .8rem}
+        .su-fix dt{font-weight:600;margin-top:.7rem}.su-fix dd{margin:.2rem 0 0;line-height:1.6;color:#33415C}
+        .su-next{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+        @media print{.ac-header,.ac-footer,.su-video,.su-chapters,.su-done,.su-noprint{display:none!important}.su-step{break-inside:avoid}}
+    </style>
+</head>
+<body>
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WGCFJFHR" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <a class="ac-skip" href="#main">Skip to content</a>
+    <header class="ac-header">
+        <div class="ac-wrap ac-header__bar">
+            <a class="ac-brand" href="/academy/" aria-label="Open Fraud Labs Academy home">
+                <img src="/assets/logo.png" alt=""><strong>Open Fraud Labs</strong><span>Academy</span>
+            </a>
+            <nav class="ac-nav" aria-label="Academy">
+                <a href="/academy/#courses">Courses</a>
+                <a href="/academy/dashboard/">My learning</a>
+                <a href="/academy/leaderboard/">Leaderboard</a>
+                <a href="/academy/tutor/">1-to-1 tutor</a>
+                <a href="/careers/">Careers</a>
+                <a href="/verify/">Verify</a>
+            </nav>
+            <div class="ac-account" id="ac-account"></div>
+            <button class="ac-burger" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+        </div>
+    </header>
+    <main id="main">
+        <div class="su">
+            <p class="su-eyebrow">Data Analysis · Before Part 5</p>
+            <h1>Install Power BI Desktop</h1>
+            <p class="su-lead">Lessons 20 to 25 and projects 2 and 3 use Power BI Desktop, Microsoft's free report builder. Install it before Lesson 20. Watch the short video, then follow the steps below one at a time: pause the video, do the step, tick it, and carry on.</p>
+            <ul class="su-meta"><li>About 15 minutes</li><li>Free</li><li>Windows 10 or 11</li><li>Internet connection needed</li></ul>
+
+            <section class="su-card">
+                <h2>1. Check your computer first</h2>
+                <p>Power BI Desktop runs only on Windows. These are Microsoft's minimum requirements:</p>
+                <table class="su-req">
+                    <tr><th>Windows</th><td>Windows 10 or later (64-bit). To check: press <span class="su-ui">Windows key + R</span>, type <b>winver</b> and press Enter.</td></tr>
+                    <tr><th>Memory (RAM)</th><td>At least 2 GB free; 4 GB or more recommended. Close other apps while you work.</td></tr>
+                    <tr><th>Screen</th><td>At least 1440 × 900. Smaller screens (such as 1366 × 768) are not supported and some boxes may not fit.</td></tr>
+                    <tr><th>Display scaling</th><td>Set to 100%: <span class="su-ui">Settings &gt; System &gt; Display &gt; Scale</span>. Larger scaling can hide buttons in Power BI's dialog boxes.</td></tr>
+                    <tr><th>Processor</th><td>A 64-bit processor, 1 GHz or faster.</td></tr>
+                </table>
+                <p class="su-credit">Source: Microsoft, <a href="https://learn.microsoft.com/en-us/power-bi/fundamentals/desktop-get-the-desktop" target="_blank" rel="noopener noreferrer">Get Power BI Desktop</a>.</p>
+                <details class="su-noprint"><summary><b>I use a Mac or a Chromebook</b></summary>
+                    <p>Power BI Desktop does not install on macOS or ChromeOS. You can use a Windows computer at home, school, work or a cyber cafe for the Power BI lessons, or run Windows inside a virtual machine on a Mac (for example Parallels Desktop, which is paid). Everything else in the course (spreadsheets, SQL and Python) works in your browser on any computer.</p></details>
+            </section>
+
+            <section class="su-card su-noprint">
+                <h2>2. Watch the video</h2>
+                <div class="su-video" id="su-video"><iframe id="su-yt" src="https://www.youtube-nocookie.com/embed/qIt2n46Qa7s?rel=0&amp;enablejsapi=1" title="Install Power BI Desktop the RIGHT WAY! (Guy in a Cube)" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>
+                <p class="su-credit">Video: “Install Power BI Desktop the RIGHT WAY!” by Adam Saxton, <a href="https://www.youtube.com/watch?v=qIt2n46Qa7s" target="_blank" rel="noopener noreferrer">Guy in a Cube on YouTube</a> (May 2024, 4:40). Open Fraud Labs is not affiliated with Guy in a Cube or Microsoft.</p>
+                <ul class="su-chapters" aria-label="Jump to a part of the video">
+                    <li><button type="button" data-t="25">0:25</button><span>Install from the Microsoft Store (recommended): updates arrive automatically. Follow along with steps 3 to 5.</span></li>
+                    <li><button type="button" data-t="61">1:01</button><span>Other ways: the Power BI website and the manual download (route B below).</span></li>
+                    <li><button type="button" data-t="111">1:51</button><span>System requirements. The video mentions a 32-bit version: Microsoft no longer supports it, so always use 64-bit.</span></li>
+                    <li><button type="button" data-t="136">2:16</button><span>Start Power BI Desktop and the sign-in box (steps 6 and 7).</span></li>
+                    <li><button type="button" data-t="174">2:54</button><span>Preview features: optional, you can skip this part for the course.</span></li>
+                </ul>
+            </section>
+
+            <section class="su-card">
+                <h2>3. Install it, step by step</h2>
+                <p class="su-prog" id="su-prog" aria-live="polite"></p>
+                <h3 style="margin:.4rem 0 .6rem">Route A: Microsoft Store (recommended)</h3>
+                <ol class="su-steps" id="su-steps">
+                    <li class="su-step" data-k="store"><h3>Open the Microsoft Store</h3>
+                        <span class="su-lbl">Do this</span><p>Click <span class="su-ui">Start</span>, type <b>Microsoft Store</b> and open it. Or open this link in Edge: <a href="https://aka.ms/pbidesktopstore" target="_blank" rel="noopener noreferrer">aka.ms/pbidesktopstore</a> (it opens the Power BI Desktop page in the Store; skip to step 3).</p>
+                        <span class="su-lbl">You should see</span><p>The Microsoft Store window with a search box at the top.</p></li>
+                    <li class="su-step" data-k="search"><h3>Find Power BI Desktop</h3>
+                        <span class="su-lbl">Do this</span><p>Type <b>Power BI Desktop</b> in the search box and press Enter. Click the result called <b>Power BI Desktop</b>.</p>
+                        <span class="su-lbl">You should see</span><p>The Power BI Desktop page, published by <b>Microsoft Corporation</b>, marked Free. Check the publisher so you install the real app.</p></li>
+                    <li class="su-step" data-k="get"><h3>Click Get (or Install)</h3>
+                        <span class="su-lbl">Do this</span><p>Click <span class="su-ui">Get</span> or <span class="su-ui">Install</span>. You do not need administrator rights or a credit card. Keep the window open while it downloads.</p>
+                        <span class="su-lbl">You should see</span><p>A progress bar, then an <span class="su-ui">Open</span> button when it has finished. On a slow connection this can take a while.</p></li>
+                    <li class="su-step" data-k="open"><h3>Open Power BI Desktop</h3>
+                        <span class="su-lbl">Do this</span><p>Click <span class="su-ui">Open</span>, or click <span class="su-ui">Start</span>, type <b>Power BI Desktop</b> and open it. Tip: right-click it in the Start menu and choose <span class="su-ui">Pin to taskbar</span>.</p>
+                        <span class="su-lbl">You should see</span><p>A loading screen, then a welcome screen. The first start is slower than later ones.</p></li>
+                    <li class="su-step" data-k="signin"><h3>Sign in, or close the box</h3>
+                        <span class="su-lbl">Do this</span><p>A box may ask you to sign in. The video recommends signing in, which you can do with a work or school account if you have one. For this course you do not need to: close the box with the X.</p>
+                        <span class="su-lbl">You should see</span><p>The Power BI Desktop start screen.</p></li>
+                    <li class="su-step" data-k="blank"><h3>Open a blank report</h3>
+                        <span class="su-lbl">Do this</span><p>Click <span class="su-ui">Blank report</span>.</p>
+                        <span class="su-lbl">You should see</span><p>An empty white page in the middle, the <b>Visualizations</b> and <b>Data</b> panes on the right, and three small icons on the far left for Report, Table and Model view. That is the screen Lesson 20 starts from. You are ready.</p></li>
+                </ol>
+                <details class="su-noprint" style="margin-top:1rem"><summary><b>Route B: the manual download (if the Store does not work)</b></summary>
+                    <ol style="line-height:1.7">
+                        <li>Open <a href="https://www.microsoft.com/download/details.aspx?id=58494" target="_blank" rel="noopener noreferrer">Power BI Desktop on the Microsoft Download Center</a> and click <span class="su-ui">Download</span>.</li>
+                        <li>Choose the 64-bit file (its name ends in <b>x64.exe</b>) and click <span class="su-ui">Download</span>.</li>
+                        <li>Open the downloaded file and follow the installer: <span class="su-ui">Next</span>, accept the licence terms, <span class="su-ui">Install</span>. This route needs administrator rights.</li>
+                        <li>Then continue from step 4 above. Note: this version does not update itself, so download the new version every few months.</li>
+                        <li>Do not install both the Store version and the downloaded version on the same computer. Uninstall one first.</li>
+                    </ol></details>
+            </section>
+
+            <section class="su-card">
+                <h2>4. If something goes wrong</h2>
+                <dl class="su-fix">
+                    <dt>The Microsoft Store will not open, or the Get button is greyed out</dt><dd>Restart the computer and try again. On a work or school laptop, the Store may be blocked: use route B, or ask your IT team to install Power BI Desktop.</dd>
+                    <dt>An error mentions WebView2</dt><dd>Install the free <a href="https://developer.microsoft.com/microsoft-edge/webview2/" target="_blank" rel="noopener noreferrer">Microsoft Edge WebView2 Runtime</a> (Evergreen version), restart, and open Power BI Desktop again.</dd>
+                    <dt>Buttons or boxes are cut off at the edge of the screen</dt><dd>Set display scaling to 100% (<span class="su-ui">Settings &gt; System &gt; Display &gt; Scale</span>), or use a larger screen.</dd>
+                    <dt>It is very slow or freezes</dt><dd>Close other programs and browser tabs. With 4 GB of RAM it works, but give it time on the first start.</dd>
+                    <dt>Windows on ARM (some newer laptops)</dt><dd>Run Windows Update first: Microsoft lists the September 2025 cumulative update (KB5065789) as required.</dd>
+                    <dt>Still stuck?</dt><dd>Ask in the group chat with a screenshot of the message you see, or <a href="/academy/tutor/">book a 1-to-1 with a tutor</a>.</dd>
+                </dl>
+            </section>
+
+            <div class="su-next su-noprint">
+                <a class="ac-btn ac-btn--primary" href="/academy/lesson/?course=data-analysis&amp;n=20">Go to Lesson 20: your first report</a>
+                <button class="ac-btn ac-btn--secondary" type="button" onclick="window.print()">Print or save these steps as PDF</button>
+            </div>
+        </div>
+    </main>
+    <footer class="ac-footer">
+        <div class="ac-wrap ac-footer__grid">
+            <div>
+                <h3>Open Fraud Labs Academy</h3>
+                <p class="ac-muted">Practical data courses from Open Fraud Labs. Video lessons, hands-on practice in the browser, quizzes and verifiable certificates.</p>
+            </div>
+            <div>
+                <h3>Learn</h3>
+                <ul>
+                    <li><a href="/academy/courses/data-science/">Data Science from Scratch</a></li>
+                    <li><a href="/academy/courses/data-analysis/">Data Analysis</a></li>
+                    <li><a href="/academy/dashboard/">My learning</a></li>
+                    <li><a href="/verify/">Verify a certificate</a></li>
+                    <li><a href="https://www.tiktok.com/@_drhola">Lessons on TikTok</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3>Open Fraud Labs</h3>
+                <ul>
+                    <li><a href="/">Main website</a></li>
+                    <li><a href="/careers/">Careers</a></li>
+                    <li><a href="mailto:academy@openfraudlabs.com">academy@openfraudlabs.com</a></li>
+                    <li><a href="/terms/">Terms of Service</a></li>
+                    <li><a href="/privacy/">Privacy Policy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="ac-wrap ac-footer__legal">&copy; 2026 Open Fraud Labs. Certificates are certificates of course completion, not accredited qualifications.</div>
+    </footer>
+    <script src="/assets/js/vendor/supabase-2.117.2.js"></script>
+    <script src="/assets/js/learn.js?v=20261016b"></script>
+    <script src="/assets/js/academy.js?v=20261130d"></script>
+    <script>
+        (function () {
+            var KEY = 'ofl-setup-pbi', done = {};
+            try { done = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+            var steps = [].slice.call(document.querySelectorAll('#su-steps .su-step')), prog = document.getElementById('su-prog');
+            function paint() {
+                var n = steps.filter(function (s) { return done[s.getAttribute('data-k')]; }).length;
+                steps.forEach(function (s) { s.classList.toggle('is-done', !!done[s.getAttribute('data-k')]); });
+                prog.textContent = n === steps.length ? 'All ' + n + ' steps done. Power BI Desktop is ready for Lesson 20.' : n + ' of ' + steps.length + ' steps done';
+            }
+            steps.forEach(function (s) {
+                var k = s.getAttribute('data-k');
+                var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!done[k];
+                var lab = document.createElement('label'); lab.className = 'su-done'; lab.appendChild(cb); lab.appendChild(document.createTextNode(' Done, I can see this'));
+                cb.addEventListener('change', function () { done[k] = cb.checked; try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} paint(); });
+                s.appendChild(lab);
+            });
+            paint();
+            // Chapter buttons jump the video to that point.
+            var yt = document.getElementById('su-yt');
+            document.querySelectorAll('.su-chapters button').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    var t = b.getAttribute('data-t');
+                    yt.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'seekTo', args: [+t, true] }), '*');
+                    yt.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*');
+                    yt.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

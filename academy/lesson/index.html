@@ -77,6 +77,7 @@
         .pbi{display:grid;gap:1.1rem;margin-top:1rem}.pbi-h{display:block;font-weight:700;font-size:.92rem;margin-bottom:.5rem;color:var(--ink)}
         .pbi-files{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.pbi-files .pbi-h{width:100%}
         .pbi-steps{margin:0;padding-left:1.3rem;display:grid;gap:.45rem;line-height:1.55}
+        .pbi-setup-note{margin:.5rem 0 0;font-size:.9rem;color:#C9D4EA}.pbi-setup-note a{color:#fff;font-weight:600}
         .pbi-goal{background:var(--blue-wash);border:1.5px solid #CFDBFF;border-radius:14px;padding:1rem 1.1rem}.pbi-goal-text{margin:0 0 .8rem;line-height:1.55}
         .pbi-canvas{display:grid;gap:.5rem;background:#fff;border:1.5px dashed #B9C8F5;border-radius:10px;padding:.6rem}
         .pbi-row{display:flex;gap:.5rem;flex-wrap:wrap}.pbi-vis{flex:1 1 120px;min-height:58px;display:flex;flex-direction:column;justify-content:center;gap:.2rem;padding:.5rem .7rem;border:1.5px solid var(--line-2);border-radius:8px;background:#FAFBFE;font-size:.85rem;line-height:1.3}
@@ -263,7 +264,7 @@
     <script src="/assets/js/vendor/marked-18.0.14.js"></script>
     <script src="/assets/js/sheet.js?v=20261128d"></script>
     <script src="/assets/js/sqllab.js?v=20261128"></script>
-    <script src="/assets/js/codelab.js?v=20261130c"></script>
+    <script src="/assets/js/codelab.js?v=20261130e"></script>
     <script src="/assets/js/integrity.js?v=20261128"></script>
     <script>OFLGuard.protect('[data-panel="quiz"]', 'quiz'); OFLGuard.protect('#lab', 'code');</script>
     <script>
@@ -286,6 +287,12 @@
             document.getElementById('crumb-mod').textContent = A.moduleOf(n, course);
             document.querySelectorAll('.ac-crumbs a[href="/academy/dashboard/"]').forEach(function (a) { a.href = '/academy/dashboard/?course=' + course; });
             try { localStorage.setItem('ofl-dash-course', course); } catch (e) {}
+            // Power BI lessons: point first-timers to the install guide.
+            if (course === 'data-analysis' && ((n >= 20 && n <= 25) || (n >= 34 && n <= 36) || n === 39)) {
+                var crumbs = document.querySelector('.ac-crumbs');
+                if (crumbs && !document.getElementById('pbi-setup-note')) crumbs.parentNode.insertBefore(OFL.el('p', { id: 'pbi-setup-note', class: 'pbi-setup-note' }, 'Using Power BI for the first time? ',
+                    OFL.el('a', { href: '/academy/setup/power-bi/', text: 'Install Power BI Desktop first (about 15 minutes, with a video)' })), crumbs.nextSibling);
+            }
             if (st.course && course !== 'data-science') document.querySelectorAll('a[href="/academy/courses/data-science/"]').forEach(function (a) { if (a.closest('.ac-crumbs')) { a.textContent = st.course.title; a.href = '/academy/courses/' + course + '/'; } });
             var titleEl = document.getElementById('lesson-title');
             (function lessonChrome() {

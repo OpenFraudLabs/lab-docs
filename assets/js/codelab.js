@@ -219,9 +219,14 @@
         var st = { at: 0, v: {} }; try { st = JSON.parse(store(key) || 'null') || st; } catch (e) {}
         if (!st.v) st.v = {};
         function save() { store(key, JSON.stringify(st)); }
-        function rich(text) {   // "[Home > Get data]" becomes a menu-path chip; everything else stays plain text
-            var p = el('p'), parts = String(text || '').split(/(\[[^\]]+\])/);
-            parts.forEach(function (s) { if (/^\[[^\]]+\]$/.test(s)) p.appendChild(el('span', { class: 'pbi-ui', text: s.slice(1, -1) })); else if (s) p.appendChild(document.createTextNode(s)); });
+        function rich(text) {   // "[Home > Get data]" becomes a menu-path chip, "[label](/path)" a link; everything else stays plain text
+            var p = el('p'), parts = String(text || '').split(/(\[[^\]]+\]\([^)\s]+\)|\[[^\]]+\])/);
+            parts.forEach(function (s) {
+                var m = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(s);
+                if (m && /^(\/|https:\/\/)/.test(m[2])) p.appendChild(el('a', { href: m[2], target: m[2][0] === '/' ? null : '_blank', rel: m[2][0] === '/' ? null : 'noopener noreferrer', text: m[1] }));
+                else if (/^\[[^\]]+\]$/.test(s)) p.appendChild(el('span', { class: 'pbi-ui', text: s.slice(1, -1) }));
+                else if (s) p.appendChild(document.createTextNode(s));
+            });
             return p;
         }
         function num(s) { var t = String(s || '').replace(/[,\s ]/g, '').replace(/^[^\d.\-]+/, '').replace(/[^\d.\-]+$/, ''); return t === '' || isNaN(+t) ? null : +t; }
