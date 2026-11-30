@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://www.googletagmanager.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://virxrqwxvgsbcnmhdwlp.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.googletagmanager.com; media-src 'self' blob: https://virxrqwxvgsbcnmhdwlp.supabase.co; connect-src 'self' https://virxrqwxvgsbcnmhdwlp.supabase.co wss://virxrqwxvgsbcnmhdwlp.supabase.co https://cdn.jsdelivr.net https://raw.githubusercontent.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self' blob:; frame-src https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://www.googletagmanager.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com https://virxrqwxvgsbcnmhdwlp.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.googletagmanager.com; media-src 'self' blob: https://virxrqwxvgsbcnmhdwlp.supabase.co; connect-src 'self' https://virxrqwxvgsbcnmhdwlp.supabase.co wss://virxrqwxvgsbcnmhdwlp.supabase.co https://cdn.jsdelivr.net https://raw.githubusercontent.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self' blob:; frame-src https://www.googletagmanager.com https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <script>if (window.top !== window.self) { try { window.top.location = window.self.location.href; } catch (e) { document.documentElement.style.display = 'none'; } }</script>
     <!-- Google Tag Manager -->
@@ -30,7 +30,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/academy.css?v=20261016b">
+    <link rel="stylesheet" href="/assets/css/academy.css?v=20261130f">
+    <style>
+        .da-tools{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;margin:1.1rem 0 0;padding:0}.da-tools li{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;border-radius:99px;padding:.3rem .85rem;font-size:.88rem;font-weight:600}
+        .da-preview{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#0B1322;box-shadow:0 18px 40px rgba(11,19,34,.18)}.da-preview iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+        .da-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.8rem;counter-reset:ds}.da-steps li{counter-increment:ds;background:#fff;border:1px solid var(--line);border-radius:14px;padding:1rem}.da-steps b{display:flex;align-items:center;gap:.5rem;font-size:1.02rem;margin-bottom:.35rem}.da-steps b:before{content:counter(ds);display:grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:50%;background:#2453E6;color:#fff;font-size:.85rem}.da-steps span{font-size:.92rem;line-height:1.55;color:var(--ink-2,#33415C)}
+        .da-who{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem}.da-who div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:1rem}.da-who h3{margin:0 0 .35rem;font-size:1rem}.da-who p{margin:0;font-size:.92rem;line-height:1.55;color:var(--ink-2,#33415C)}
+        .da-projects img{display:block;width:100%;height:auto;border-radius:10px;margin-bottom:.7rem;border:1px solid var(--line)}
+        .da-faq details{border-bottom:1px solid var(--line);padding:.8rem 0}.da-faq summary{cursor:pointer;font-weight:600}.da-faq p{margin:.5rem 0 0;line-height:1.6;color:var(--ink-2,#33415C)}
+    </style>
 </head>
 <body>
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WGCFJFHR" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -65,6 +73,7 @@
                         <li><b class="num">39</b>lessons and project parts</li>
                         <li><b>Certificate</b>with public verification</li>
                     </ul>
+                    <ul class="da-tools" aria-label="Tools you will use"><li>Excel and Google Sheets</li><li>SQL</li><li>Python and pandas</li><li>Power BI</li></ul>
                     <p class="cp-by">Taught by <strong>Ayodele Odugbile</strong>, data and analytics professional and founder of Open Fraud Labs</p>
                 </div>
             </div>
@@ -108,6 +117,32 @@
                         <li>Run cohort, funnel and A/B test analysis without fooling yourself</li>
                         <li>Present findings as recommendations people can act on</li>
                     </ul>
+                </section>
+
+                <section class="cp-sec">
+                    <h2>Watch a lesson before you start</h2>
+                    <p class="cp-sec__intro">Lesson 1, free to watch: what a data analyst actually does all day.</p>
+                    <div class="da-preview"><iframe src="https://www.youtube-nocookie.com/embed/aMrBIjt7mAU?rel=0" title="Data Analysis, Lesson 1: What a data analyst actually does all day" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>
+                </section>
+
+                <section class="cp-sec">
+                    <h2>How every lesson works</h2>
+                    <ol class="da-steps">
+                        <li><b>Watch</b><span>A short video lesson, about 5 minutes, with every number on screen checked.</span></li>
+                        <li><b>Read</b><span>Study notes with the queries, formulas and code from the video.</span></li>
+                        <li><b>Practise</b><span>Do it yourself in a spreadsheet, SQL or Python editor in your browser, or step by step in Power BI. Your answer is checked instantly.</span></li>
+                        <li><b>Quiz</b><span>A short quiz to confirm you've got it, then the next lesson unlocks.</span></li>
+                    </ol>
+                </section>
+
+                <section class="cp-sec">
+                    <h2>Who this course is for</h2>
+                    <div class="da-who">
+                        <div><h3>Starting a data career</h3><p>Graduates and career changers who want the everyday skills analyst job adverts ask for, and projects to show for them.</p></div>
+                        <div><h3>Already using Excel at work</h3><p>Finance, sales, operations and HR staff who want to stop copying numbers by hand and answer questions with SQL and dashboards.</p></div>
+                        <div><h3>Working with public or programme data</h3><p>Health, NGO and government teams who report on services and need clear, honest numbers people can act on.</p></div>
+                    </div>
+                    <p class="cp-sec__intro" style="margin-top:1rem">No experience needed. You need a laptop or desktop and an internet connection. Spreadsheet, SQL and Python practice runs in your browser, with nothing to install. Power BI Desktop is free from Microsoft and runs on Windows; our <a href="/academy/setup/power-bi/">install guide</a> takes about 15 minutes.</p>
                 </section>
 
                 <section class="cp-sec">
@@ -186,10 +221,10 @@
                 <section class="cp-sec">
                     <h2>Guided projects</h2>
                     <p class="cp-sec__intro">Three projects in different industries, each in three parts, from a manager's message to recommendations. Every number you report is checked, and you finish with work you can show employers.</p>
-                    <div class="cp-projects">
-                        <div><span>Retail</span><h3>Sales review</h3><p>Clean an orders export in SQL, find what drives revenue and write a one-page memo from a spreadsheet summary.</p></div>
-                        <div><span>Health</span><h3>Clinic waiting times</h3><p>Model appointments and staffing in Power BI, find the bottleneck and build a one-page dashboard.</p></div>
-                        <div><span>Transport</span><h3>Rider retention</h3><p>Measure who comes back with Python, then hand the results to a Power BI dashboard and a summary.</p></div>
+                    <div class="cp-projects da-projects">
+                        <div><img src="/assets/academy/da-p1.jpg" alt="A SQL query and its monthly revenue result from project 1" width="640" height="360" loading="lazy"><span>Retail · SQL and a spreadsheet</span><h3>Sales review</h3><p>Clean a messy orders export in SQL, find what really drives revenue, and write a one-page memo with three recommendations.</p></div>
+                        <div><img src="/assets/academy/da-p2.jpg" alt="A bar chart of long waits by day of the week from project 2" width="640" height="360" loading="lazy"><span>Health · Power BI</span><h3>Clinic waiting times</h3><p>Model appointments and staffing, find the bottleneck by clinic, day and hour, and build a one-page dashboard.</p></div>
+                        <div><img src="/assets/academy/da-p3.jpg" alt="A heat map of failed requests by city and hour from project 3" width="640" height="360" loading="lazy"><span>Transport · Python and Power BI</span><h3>Rider retention</h3><p>Measure who comes back with pandas, find why riders leave, and hand the results to a dashboard and a summary.</p></div>
                     </div>
                 </section>
 
@@ -204,6 +239,18 @@
                     <div class="cp-certrow">
                         <div class="ac-mini-cert"><small>Certificate of Completion</small><b>Your name here</b><small>Data Analysis</small></div>
                         <p><a href="/academy/capstone/?course=data-analysis">Read the capstone brief</a><br><a href="/verify/">See how verification works</a></p>
+                    </div>
+                </section>
+
+                <section class="cp-sec">
+                    <h2>Questions</h2>
+                    <div class="da-faq">
+                        <details><summary>Do I need any experience?</summary><p>No. The course starts with what an analyst does and builds up one tool at a time. If you can use a computer and a web browser, you can start.</p></details>
+                        <details><summary>Do I need to install anything?</summary><p>Only for the Power BI lessons. Spreadsheets, SQL and Python run in your browser. Power BI Desktop is free; follow the <a href="/academy/setup/power-bi/">install guide</a> before Part 5.</p></details>
+                        <details><summary>I use a Mac. Can I take this course?</summary><p>Yes for spreadsheets, SQL and Python. Power BI Desktop runs only on Windows, so for Part 5 and two of the projects you will need a Windows computer, for example at school, work or a cyber cafe.</p></details>
+                        <details><summary>How long does it take?</summary><p>There are about 3 hours of video, plus practice and quizzes for every lesson. You learn at your own pace; lessons unlock one after another as you pass each quiz.</p></details>
+                        <details><summary>What do I get at the end?</summary><p>A certificate of course completion with your registered name and an ID anyone can check on our verification page, plus four projects for your portfolio: the three guided projects and your capstone. It is not an accredited qualification.</p></details>
+                        <details><summary>Are there scholarships?</summary><p>Yes. Organisations, alumni groups and communities can sponsor learners. <a href="/academy/partners/">Find out how sponsorship works</a>.</p></details>
                     </div>
                 </section>
 
@@ -251,7 +298,7 @@
     </footer>
     <script src="/assets/js/vendor/supabase-2.117.2.js"></script>
     <script src="/assets/js/learn.js?v=20261016b"></script>
-    <script src="/assets/js/academy.js?v=20261130d"></script>
+    <script src="/assets/js/academy.js?v=20261130f"></script>
     <script type="application/ld+json">
     {"@context": "https://schema.org", "@type": "Course", "name": "Data Analysis",
      "description": "A practical beginner course in spreadsheets, SQL, Python and Power BI: 30 video lessons, 3 guided projects in retail, health and transport, practice for every lesson, a peer-reviewed capstone and a verifiable certificate.",

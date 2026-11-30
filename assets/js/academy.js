@@ -9,6 +9,19 @@
 
     var COURSE_MODULES = { 'data-analysis': [[1, 4, 'Part 1: The analyst\u2019s job'], [5, 9, 'Part 2: Spreadsheets'], [10, 15, 'Part 3: SQL for analysis'], [16, 19, 'Part 4: Python for analysis'],
         [20, 25, 'Part 5: Power BI'], [26, 28, 'Part 6: Analysis techniques'], [29, 30, 'Part 7: Telling the story'], [31, 39, 'Guided projects']] };
+    // One-line summaries shown when a part of the outline is opened.
+    var MODULE_INFO = { 'data-analysis': {
+        'Part 1: The analyst\u2019s job': 'What analysts really do, how to turn a vague request into a clear question, and choosing the right metric.',
+        'Part 2: Spreadsheets': 'Tidy tables, SUMIFS and COUNTIFS, lookups, cleaning and pivot tables, practised in a spreadsheet in your browser.',
+        'Part 3: SQL for analysis': 'Filtering, grouping, joins and their traps, CASE WHEN, CTEs and window functions, run against a real database in your browser.',
+        'Part 4: Python for analysis': 'pandas for loading, filtering, grouping, merging and time series, with code that runs in your browser.',
+        'Part 5: Power BI': 'Power Query, the data model, DAX measures and dashboards, step by step in Power BI Desktop with downloadable data.',
+        'Part 6: Analysis techniques': 'Cohort analysis, funnels and A/B tests: the questions businesses ask every week.',
+        'Part 7: Telling the story': 'Turning numbers into a recommendation people act on, and building an honest portfolio.',
+        'Guided projects': 'Three projects from a manager\u2019s message to recommendations: retail sales (SQL and a spreadsheet), clinic waiting times (Power BI) and rider retention (Python and Power BI).'
+    } };
+    // Extra steps shown at the top of a part, before its first lesson.
+    var MODULE_SETUP = { 'data-analysis': { 'Part 5: Power BI': { href: '/academy/setup/power-bi/', title: 'Before you start: install Power BI Desktop (free, about 15 minutes)' } } };
     function moduleOf(n, course) {
         var M = (course && course !== 'data-science') ? COURSE_MODULES[course] : MODULES;
         if (!M) return 'Lessons';
@@ -88,7 +101,13 @@
                 el('span', { class: 'ac-mod__meta num' + (st.enrolled && done === g.lessons.length ? ' is-complete' : ''), text: meta }));
             var det = el('details', { class: 'ac-mod' }, sum);
             if (gi === openIdx || opts.openAll) det.open = true;
+            var cslug = st.course ? st.course.slug : opts.course;
+            var info = (MODULE_INFO[cslug] || {})[g.name];
+            if (info && !opts.currentN) det.appendChild(el('p', { class: 'ac-mod__desc', text: info }));
             var list = el('ol');
+            var setup = (MODULE_SETUP[cslug] || {})[g.name];
+            if (setup) list.appendChild(el('li', {}, el('a', { class: 'ac-row is-open ac-row--setup', href: setup.href },
+                el('span', { class: 'ac-row__n', text: '\u2699' }), el('span', { class: 'ac-row__t', text: setup.title }), el('span', { class: 'ac-row__s', text: 'Setup' }))));
             g.lessons.forEach(function (l) {
                 var state = rowState(l, st, cur);
                 var s = el('span', { class: 'ac-row__s' });

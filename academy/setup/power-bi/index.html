@@ -30,7 +30,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/academy.css?v=20261016b">
+    <link rel="stylesheet" href="/assets/css/academy.css?v=20261130f">
     <style>#da-fields{display:grid;gap:.9rem}#da-fields[hidden]{display:none}.da-tools{border:1px solid #D5DDEC;border-radius:10px;padding:.6rem .9rem;display:flex;flex-wrap:wrap;gap:.4rem 1.2rem}.da-tools legend{padding:0 .3rem}.da-tools label{display:flex;gap:.4rem;align-items:center;font-weight:500}</style>
     <style>
         .su{max-width:860px;margin:0 auto;padding:2.2rem 1rem 3rem}.su-eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#2453E6;margin:0 0 .4rem}
@@ -48,7 +48,7 @@
         .su-done{display:flex;gap:.5rem;align-items:center;margin-top:.6rem;font-weight:600;font-size:.92rem;cursor:pointer}.su-done input{width:1.1rem;height:1.1rem}
         .su-prog{font-weight:700;margin:0 0 .7rem}.su-tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin:0 0 .8rem}
         .su-fix dt{font-weight:600;margin-top:.7rem}.su-fix dd{margin:.2rem 0 0;line-height:1.6;color:#33415C}
-        .su-next{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+        .su-crumbs{font-size:.85rem;color:#5B6782;margin:0 0 .6rem}.su-crumbs a{color:#5B6782}.su-next{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
         @media print{.ac-header,.ac-footer,.su-video,.su-chapters,.su-done,.su-noprint{display:none!important}.su-step{break-inside:avoid}}
     </style>
 </head>
@@ -74,7 +74,9 @@
     </header>
     <main id="main">
         <div class="su">
-            <p class="su-eyebrow">Data Analysis · Before Part 5</p>
+            <nav class="ac-crumbs su-crumbs" aria-label="Breadcrumb"><a href="/academy/dashboard/?course=data-analysis">My learning</a> / <a href="/academy/courses/data-analysis/">Data Analysis</a> / <span>Part 5: Power BI</span></nav>
+            <a class="ac-back" href="/academy/courses/data-analysis/">Back to Data Analysis</a>
+            <p class="su-eyebrow">Data Analysis · Part 5 · Before Lesson 20</p>
             <h1>Install Power BI Desktop</h1>
             <p class="su-lead">Lessons 20 to 25 and projects 2 and 3 use Power BI Desktop, Microsoft's free report builder. Install it before Lesson 20. Watch the short video, then follow the steps below one at a time: pause the video, do the step, tick it, and carry on.</p>
             <ul class="su-meta"><li>About 15 minutes</li><li>Free</li><li>Windows 10 or 11</li><li>A large download: Wi-Fi recommended</li></ul>
@@ -154,9 +156,12 @@
             </section>
 
             <div class="su-next su-noprint">
-                <a class="ac-btn ac-btn--primary" href="/academy/lesson/?course=data-analysis&amp;n=20">Go to Lesson 20: your first report</a>
                 <button class="ac-btn ac-btn--secondary" type="button" onclick="window.print()">Print or save these steps as PDF</button>
             </div>
+            <nav class="ac-pager su-noprint" aria-label="Lesson navigation">
+                <a class="ac-btn ac-btn--secondary" href="/academy/lesson/?course=data-analysis&amp;n=19">&larr; Lesson 19: Time series basics</a>
+                <a class="ac-btn ac-btn--primary" href="/academy/lesson/?course=data-analysis&amp;n=20">Next: Lesson 20, your first report &rarr;</a>
+            </nav>
         </div>
     </main>
     <footer class="ac-footer">
@@ -190,7 +195,7 @@
     </footer>
     <script src="/assets/js/vendor/supabase-2.117.2.js"></script>
     <script src="/assets/js/learn.js?v=20261016b"></script>
-    <script src="/assets/js/academy.js?v=20261130d"></script>
+    <script src="/assets/js/academy.js?v=20261130f"></script>
     <script>
         (function () {
             var KEY = 'ofl-setup-pbi', done = {};

@@ -30,7 +30,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/academy.css?v=20261016b">
+    <link rel="stylesheet" href="/assets/css/academy.css?v=20261130f">
     <style>#da-fields{display:grid;gap:.9rem}#da-fields[hidden]{display:none}.da-tools{border:1px solid #D5DDEC;border-radius:10px;padding:.6rem .9rem;display:flex;flex-wrap:wrap;gap:.4rem 1.2rem}.da-tools legend{padding:0 .3rem}.da-tools label{display:flex;gap:.4rem;align-items:center;font-weight:500}</style>
 </head>
 <body>
@@ -56,6 +56,7 @@
     <main id="main">
         <section class="section ofl-page ">
             <div class="container ofl-narrow">
+                <a class="ac-back" id="ac-back" href="/academy/courses/data-science/">Back to the course</a>
                 <div class="section-header section-heading">
                     <p class="section-kicker">Capstone project</p>
                     <h1 id="cap-title">Data Science from Scratch capstone</h1>
@@ -163,10 +164,17 @@
     </footer>
     <script src="/assets/js/vendor/supabase-2.117.2.js"></script>
     <script src="/assets/js/learn.js?v=20261016b"></script>
-    <script src="/assets/js/academy.js?v=20261130d"></script>
+    <script src="/assets/js/academy.js?v=20261130f"></script>
     <script src="/assets/js/integrity.js?v=20261128"></script>
     <script>OFLGuard.protect('#cap-form textarea[name="writeup"]', 'project'); OFLGuard.protect('#da-fields textarea', 'project'); OFLGuard.protect('#cap-form input[name="signature"]', 'project');</script>
     <script>
+        (function backLink() {   // standalone pages link back to their course
+            var c = new URLSearchParams(location.search).get('course') || 'data-science';
+            var names = { 'data-science': 'Data Science from Scratch', 'data-analysis': 'Data Analysis' };
+            var a = document.getElementById('ac-back'); if (!a) return;
+            a.href = '/academy/courses/' + (names[c] ? c : 'data-science') + '/';
+            a.textContent = 'Back to ' + (names[c] || names['data-science']);
+        })();
         (async function () {
             var sb = OFL.sb, el = OFL.el, msg = document.getElementById('msg');
             var course = OFL.qs('course') || 'data-science';

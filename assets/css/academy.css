@@ -1880,3 +1880,11 @@ body.is-console .adm-top { padding-top: 28px; }
 .cx-body::after { display: none; }
 .cx-fixed .cx-orn { margin: 1.9cqi 0 1.2cqi; }
 .cx-fixed .cx-title { font-size: 3.7cqi; }
+
+.ac-mod__desc { margin: 0; padding: 0.1rem 1.25rem 0.75rem 2.5rem; font-size: 0.9rem; line-height: 1.55; color: var(--ink-3); background: var(--paper); }
+.ac-row--setup .ac-row__n { color: var(--blue, #2453E6); }
+.ac-row--setup .ac-row__s { font-size: .78rem; font-weight: 600; color: var(--blue, #2453E6); }
+.ac-back { display: inline-flex; align-items: center; gap: .4rem; font-size: .92rem; font-weight: 600; color: var(--blue, #2453E6); text-decoration: none; margin: 0 0 1rem; }
+.ac-back:hover { text-decoration: underline; }
+.ac-back::before { content: '\2190'; font-size: 1.05rem; }
+.ac-pager { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 1.6rem; padding-top: 1.2rem; border-top: 1px solid var(--line); }

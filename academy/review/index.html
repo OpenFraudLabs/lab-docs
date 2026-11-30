@@ -30,7 +30,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/academy.css?v=20261016b">
+    <link rel="stylesheet" href="/assets/css/academy.css?v=20261130f">
 </head>
 <body>
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WGCFJFHR" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -55,6 +55,7 @@
     <main id="main">
         <div class="ac-wrap">
             <div class="ac-dash-head">
+                <a class="ac-back" id="ac-back" href="/academy/courses/data-science/">Back to the course</a>
                 <h1 id="rv-title">Peer review</h1>
                 <p class="ac-muted">Your project is graded by three other learners using the rubric below, and you review three projects in return. Projects are handed out automatically: you never review your own, you can't choose whose you get, and names are never shown either way. The middle of the three scores counts, so one harsh or generous reviewer can't decide your grade. Results for each week come out together on Monday at 9:00, at least 7 days after you submit. If you don't pass, improve your project and resubmit as many times as you need. Open Fraud Labs checks for copied work and can step in and review any project.</p>
                 <div id="msg"></div>
@@ -117,8 +118,15 @@
     </footer>
     <script src="/assets/js/vendor/supabase-2.117.2.js"></script>
     <script src="/assets/js/learn.js?v=20261016b"></script>
-    <script src="/assets/js/academy.js?v=20261130d"></script>
+    <script src="/assets/js/academy.js?v=20261130f"></script>
     <script>
+        (function backLink() {   // standalone pages link back to their course
+            var c = new URLSearchParams(location.search).get('course') || 'data-science';
+            var names = { 'data-science': 'Data Science from Scratch', 'data-analysis': 'Data Analysis' };
+            var a = document.getElementById('ac-back'); if (!a) return;
+            a.href = '/academy/courses/' + (names[c] ? c : 'data-science') + '/';
+            a.textContent = 'Back to ' + (names[c] || names['data-science']);
+        })();
         (async function () {
             var sb = OFL.sb, el = OFL.el, msg = document.getElementById('msg');
             var course = OFL.qs('course') || 'data-science', key = OFL.qs('a') || 'capstone';
