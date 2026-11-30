@@ -195,7 +195,7 @@
                 var f = el('form', { class: 'ofl-form rv-form' });
                 f.appendChild(el('p', {}, el('strong', { text: 'Project: ' }), el('a', { href: d.repo_url, target: '_blank', rel: 'noopener noreferrer', text: d.repo_url })));
                 f.appendChild(el('blockquote', { class: 'ofl-feedback-box', text: d.writeup }));
-                f.appendChild(el('p', { class: 'ac-small ac-muted', text: 'Due ' + OFL.formatDate(d.due) + '. Open the repository, read the README and notebook, then score each part.' }));
+                f.appendChild(el('p', { class: 'ac-small ac-muted', text: 'Due ' + OFL.formatDate(d.due) + '. Open the project link, read the write-up and the files, then score each part.' }));
                 (d.rubric || []).forEach(function (it) {
                     var fs = el('fieldset', { class: 'rv-item' }, el('legend', { text: it.title }), el('p', { class: 'ac-small ac-muted', text: it.guide }));
                     var row = el('div', { class: 'rv-choices' });

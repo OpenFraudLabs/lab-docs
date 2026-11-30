@@ -31,6 +31,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/academy.css?v=20261016b">
+    <style>#da-fields{display:grid;gap:.9rem}#da-fields[hidden]{display:none}.da-tools{border:1px solid #D5DDEC;border-radius:10px;padding:.6rem .9rem;display:flex;flex-wrap:wrap;gap:.4rem 1.2rem}.da-tools legend{padding:0 .3rem}.da-tools label{display:flex;gap:.4rem;align-items:center;font-weight:500}</style>
 </head>
 <body>
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WGCFJFHR" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -57,10 +58,10 @@
             <div class="container ofl-narrow">
                 <div class="section-header section-heading">
                     <p class="section-kicker">Capstone project</p>
-                    <h1>Data Science from Scratch capstone</h1>
+                    <h1 id="cap-title">Data Science from Scratch capstone</h1>
                     <p>Bring the whole course together in one small, real analysis. Once it’s approved and all lesson quizzes are passed, you can claim your certificate.</p>
                 </div>
-                <div class="ofl-card card ofl-prose">
+                <div class="ofl-card card ofl-prose" data-course="data-science">
                     <h2>The brief</h2>
                     <p>Pick a public dataset that interests you (for example from Kaggle, the World Bank, or a government open-data portal). Then:</p>
                     <ol>
@@ -79,13 +80,47 @@
                     <h3>How it’s reviewed</h3>
                     <p>Your capstone is <strong>peer reviewed</strong>: three other learners score it with a published rubric, and you review three capstones in return on the <a href="/academy/review/?course=data-science&amp;a=capstone">peer review page</a>. The middle score counts and the pass mark is 70%. Open Fraud Labs can review any project. If changes are requested, improve it and resubmit as many times as you need.</p>
                 </div>
+                <div class="ofl-card card ofl-prose" data-course="data-analysis" hidden>
+                    <h2>The brief</h2>
+                    <p>Do the job of an analyst from start to finish, like the three guided projects, on data you choose. Use a public dataset (for example from Kaggle, the World Bank or a government open-data portal), or data from your own work only if you have permission and it contains nothing personal or confidential. Then:</p>
+                    <ol>
+                        <li><strong>Ask one clear question</strong> a manager would ask, and say who would act on the answer.</li>
+                        <li><strong>Describe the data:</strong> where it comes from (with a link), what one row means, the date range and the number of rows.</li>
+                        <li><strong>Clean and reconcile it:</strong> list the problems you found and your decision for each. Row counts before and after must add up.</li>
+                        <li><strong>Analyse it with at least two of the course tools:</strong> spreadsheet, SQL, Python or Power BI, each where it fits. Include your queries, formulas or code.</li>
+                        <li><strong>Find two or three things that matter:</strong> each with its evidence and one clear chart or a dashboard whose titles state the finding. Check at least one possible cause, and say if you ruled it out.</li>
+                        <li><strong>Recommend:</strong> who should do what, how success will be measured, and the honest limits of your data.</li>
+                    </ol>
+                    <h3>What to submit</h3>
+                    <ul>
+                        <li>A <strong>project link anyone can open</strong>: a public GitHub repository, or a shared Google Drive or OneDrive folder. Include your SQL, notebook or spreadsheet, and your dashboard as a PDF or screenshots (reviewers may not have Power BI), plus the .pbix file if you used Power BI.</li>
+                        <li>The <strong>structured write-up</strong> in the form below, one box per part of the brief.</li>
+                    </ul>
+                    <h3>How it’s checked and reviewed</h3>
+                    <p><strong>Automatic check first:</strong> the form will not send until every part of the write-up is filled in properly and you have used at least two tools. Then your capstone is <strong>peer reviewed</strong>: three other learners score it with the rubric on the <a href="/academy/review/?course=data-analysis&amp;a=capstone">peer review page</a>, and you review three capstones in return. The middle score counts and the pass mark is 70%. Open Fraud Labs checks for copied work and can review any project. If changes are requested, improve it and resubmit as many times as you need.</p>
+                </div>
                 <div id="msg"></div>
                 <div id="history"></div>
                 <form id="cap-form" class="ofl-card card ofl-form" hidden>
                     <h2>Submit your project</h2>
-                    <label>GitHub repository link <input name="repo_url" type="url" required placeholder="https://github.com/you/your-project"></label>
-                    <label>Write-up <small>(your question and what you found)</small>
+                    <label><span id="link-label">GitHub repository link</span> <input name="repo_url" type="url" required placeholder="https://github.com/you/your-project"></label>
+                    <label id="ds-writeup">Write-up <small>(your question and what you found)</small>
                         <textarea name="writeup" rows="7" required minlength="50" maxlength="5000"></textarea></label>
+                    <div id="da-fields" hidden>
+                        <label>1. Question <small>(the question, and who would act on the answer; at least 40 characters)</small><textarea name="da_question" rows="3" data-min="40" maxlength="800"></textarea></label>
+                        <label>2. Data <small>(source link, what one row means, date range, number of rows; at least 60)</small><textarea name="da_data" rows="3" data-min="60" maxlength="1200"></textarea></label>
+                        <label>3. Cleaning <small>(problems found, your decision for each, rows before and after; at least 80)</small><textarea name="da_cleaning" rows="4" data-min="80" maxlength="1500"></textarea></label>
+                        <fieldset class="da-tools"><legend>4. Tools you used <small>(choose at least two)</small></legend>
+                            <label><input type="checkbox" name="da_tool" value="Spreadsheet"> Spreadsheet</label>
+                            <label><input type="checkbox" name="da_tool" value="SQL"> SQL</label>
+                            <label><input type="checkbox" name="da_tool" value="Python"> Python</label>
+                            <label><input type="checkbox" name="da_tool" value="Power BI"> Power BI</label>
+                        </fieldset>
+                        <label>5. Findings <small>(two or three, each with its number and evidence; at least 150)</small><textarea name="da_findings" rows="6" data-min="150" maxlength="2500"></textarea></label>
+                        <label>6. Recommendations <small>(who should do what, and how success will be measured; at least 100)</small><textarea name="da_recs" rows="4" data-min="100" maxlength="1500"></textarea></label>
+                        <label>7. Limits <small>(what your data cannot show; at least 40)</small><textarea name="da_limits" rows="3" data-min="40" maxlength="800"></textarea></label>
+                        <p class="ofl-muted" id="da-check" aria-live="polite"></p>
+                    </div>
                     <div class="ofl-sign">
                         <p class="ofl-sign__title">Declaration of own work</p>
                         <p class="ofl-muted">I confirm this project is my own work, that I have credited any code, data or ideas I used from others, and that I have followed the <a href="/terms/" target="_blank">Terms of Service</a>. Sign by typing your registered full name: <strong id="cap-name"></strong></p>
@@ -129,12 +164,37 @@
     <script src="/assets/js/learn.js?v=20261016b"></script>
     <script src="/assets/js/academy.js?v=20261016b"></script>
     <script src="/assets/js/integrity.js?v=20261128"></script>
-    <script>OFLGuard.protect('#cap-form textarea[name="writeup"]', 'project'); OFLGuard.protect('#cap-form input[name="signature"]', 'project');</script>
+    <script>OFLGuard.protect('#cap-form textarea[name="writeup"]', 'project'); OFLGuard.protect('#da-fields textarea', 'project'); OFLGuard.protect('#cap-form input[name="signature"]', 'project');</script>
     <script>
         (async function () {
             var sb = OFL.sb, el = OFL.el, msg = document.getElementById('msg');
             var course = OFL.qs('course') || 'data-science';
             var form = document.getElementById('cap-form'), hist = document.getElementById('history');
+            var DA = course === 'data-analysis';
+            document.querySelectorAll('[data-course]').forEach(function (b) { b.hidden = b.getAttribute('data-course') !== (DA ? 'data-analysis' : 'data-science'); });
+            if (DA) {
+                document.getElementById('cap-title').textContent = 'Data Analysis capstone';
+                document.title = 'Data Analysis capstone | Open Fraud Labs Academy';
+                document.getElementById('link-label').textContent = 'Project link (public GitHub repository or shared folder)';
+                form.repo_url.placeholder = 'https://github.com/you/your-project or a shared folder link';
+                document.getElementById('ds-writeup').hidden = true; form.writeup.required = false;
+                document.getElementById('da-fields').hidden = false;
+            }
+            var DA_PARTS = [['da_question', 'Question'], ['da_data', 'Data'], ['da_cleaning', 'Cleaning'], ['da_findings', 'Findings'], ['da_recs', 'Recommendations'], ['da_limits', 'Limits']];
+            function daCheck() {
+                var problems = [];
+                DA_PARTS.forEach(function (p) { var t = form[p[0]], min = +t.getAttribute('data-min'); if (t.value.trim().length < min) problems.push(p[1] + ' (at least ' + min + ' characters)'); });
+                var tools = [].slice.call(form.querySelectorAll('input[name="da_tool"]:checked')).map(function (c) { return c.value; });
+                if (tools.length < 2) problems.push('Tools (choose at least two)');
+                if (!/^https:\/\//i.test(form.repo_url.value.trim())) problems.push('Project link (must start with https://)');
+                return { problems: problems, tools: tools };
+            }
+            function daWriteup(tools) {
+                var get = function (k) { return form[k].value.trim(); };
+                return ['## Question', get('da_question'), '## Data', get('da_data'), '## Cleaning', get('da_cleaning'), '## Tools', tools.join(', '),
+                        '## Findings', get('da_findings'), '## Recommendations', get('da_recs'), '## Limits', get('da_limits')].join('\n\n');
+            }
+            if (DA) form.addEventListener('input', function () { var c = daCheck(); document.getElementById('da-check').textContent = c.problems.length ? 'Automatic check: still to complete: ' + c.problems.join('; ') + '.' : 'Automatic check: every part is complete.'; });
             var user = await OFL.getUser();
             if (!user) {
                 return msg.appendChild(el('div', { class: 'ofl-card card' }, el('h2', { text: 'Log in to submit your capstone' }),
@@ -174,8 +234,15 @@
             form.addEventListener('submit', async function (e) {
                 e.preventDefault();
                 if (!sigOk()) return OFL.notice(msg, 'Your signature must match your registered full name exactly.', 'error');
+                var writeup = form.writeup.value.trim();
+                if (DA) {
+                    var c = daCheck();
+                    if (c.problems.length) return OFL.notice(msg, 'Automatic check: please complete ' + c.problems.join('; ') + '.', 'error');
+                    writeup = daWriteup(c.tools);
+                    if (writeup.length < 900) return OFL.notice(msg, 'Automatic check: your write-up is too short to review. Add more detail to the findings and recommendations.', 'error');
+                }
                 var btn = form.querySelector('button[type=submit]'); btn.disabled = true;
-                var res = await sb.from('capstone_submissions').insert({ user_id: user.id, course_slug: course, repo_url: form.repo_url.value.trim(), writeup: form.writeup.value.trim(), integrity_signature: sigIn.value.trim() });
+                var res = await sb.from('capstone_submissions').insert({ user_id: user.id, course_slug: course, repo_url: form.repo_url.value.trim(), writeup: writeup, integrity_signature: sigIn.value.trim() });
                 btn.disabled = false;
                 if (res.error) return OFL.notice(msg, OFL.friendlyError(res.error), 'error');
                 form.reset();
