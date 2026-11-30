@@ -149,6 +149,9 @@
                 var t = (s === 'open' || s === 'current' || done) ? el('a', { href: '/academy/lesson/?course=' + encodeURIComponent(slug) + '&n=' + l.n, text: l.title }) : el('span', { text: l.title });
                 ol.appendChild(el('li', {}, el('span', { text: String(l.n).padStart(2, '0') }), t, el('em', { text: !l.released ? 'Coming soon' : done ? 'Done' : '' })));
             });
+            // Final step: the capstone, with its brief open to read from the start.
+            ol.appendChild(el('li', {}, el('span', { text: '\u2605' }), el('a', { href: '/academy/capstone/?course=' + encodeURIComponent(slug), text: 'Capstone project: your own analysis, peer reviewed' }),
+                el('em', { text: st.capstone === 'approved' ? 'Approved' : st.capstone === 'submitted' ? 'Under review' : st.capstone === 'changes_requested' ? 'Changes requested' : 'Final step' })));
             document.getElementById('gc-outline').hidden = !st.lessons.length;
             var cta = document.getElementById('gc-cta'), note = document.getElementById('gc-note');
             if (c.status !== 'live' && st.isAdmin && st.lessons.length) {
