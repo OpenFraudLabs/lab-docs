@@ -22,8 +22,32 @@
     <link rel="stylesheet" href="assets/css/style.css?v=20261127b">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,700&display=swap" rel="stylesheet">
     <style>
+        .hp-fw{background:#0e1a2b;color:#fff;border-top:6px solid #c8102e}
+        .hp-fw__in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:3rem;align-items:center}
+        .hp-fw .section-kicker{color:#E9B949}
+        .hp-fw h2{color:#fff;font-family:"Source Serif 4",Georgia,serif;font-size:clamp(2rem,4vw,2.8rem);line-height:1.1;margin:.3rem 0 1rem}
+        .hp-fw h2 span{color:#ff4d63}
+        .hp-fw p{color:#c9d3df}
+        .hp-fw ul{list-style:none;padding:0;margin:1.2rem 0 1.6rem;display:grid;gap:.55rem}
+        .hp-fw li{color:#e6ecf3;padding-left:1.4rem;position:relative}
+        .hp-fw li::before{content:"";position:absolute;left:0;top:.55em;width:.6rem;height:.6rem;background:#c8102e}
+        .hp-fw__acts{display:flex;flex-wrap:wrap;gap:.75rem}
+        .hp-fw__acts .btn-primary{background:#c8102e;border-color:#c8102e}
+        .hp-fw__acts .btn-ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.5)}
+        .hp-fw__cover{display:block;background:#fff;color:#121212;text-decoration:none;padding:22px;transform:rotate(1.5deg);box-shadow:0 30px 70px rgba(0,0,0,.45);transition:transform .25s;max-width:440px;justify-self:center;width:100%}
+        .hp-fw__cover:hover{transform:rotate(0) translateY(-4px)}
+        .hp-fw__brand{display:flex;align-items:center;justify-content:center;gap:8px;font-family:"Source Serif 4",Georgia,serif;font-weight:700;letter-spacing:.08em;font-size:14px}
+        .hp-fw__brand img{width:22px;height:22px;border-radius:50%}
+        .hp-fw__meta{display:flex;justify-content:space-between;font-size:11px;color:#5b6570;border-top:1px solid #d9dde2;border-bottom:1px solid #d9dde2;margin:10px 0 6px;padding:4px 0}
+        .hp-fw__title{text-align:center;font-family:"Source Serif 4",Georgia,serif;font-weight:700;font-size:40px;line-height:1;border-bottom:3px double #121212;padding-bottom:10px}
+        .hp-fw__title span{color:#c8102e}
+        .hp-fw__tag{display:inline-block;background:#c8102e;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;margin:14px 0 6px}
+        .hp-fw__head{font-family:"Source Serif 4",Georgia,serif;font-weight:700;font-size:22px;line-height:1.15;margin:0}
+        .hp-fw__read{display:block;margin-top:12px;font-weight:700;color:#c8102e;font-size:14px}
+        @media(max-width:860px){.hp-fw__in{grid-template-columns:1fr;gap:2rem}.hp-fw__cover{transform:none}}
+        @media(prefers-reduced-motion:reduce){.hp-fw__cover{transition:none}}
         .hp-img{display:block;margin:-1.8rem -1.8rem 1.2rem;aspect-ratio:16/10;overflow:hidden;background:#E8EEF7}
         .hp-img img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
         .course-card:hover .hp-img img{transform:scale(1.06)}
@@ -192,7 +216,35 @@
                     <p>Fresh headlines on scams, fraud and cyber attacks in Nigeria and around the world, gathered every two hours from trusted news and security sources.</p>
                 </div>
                 <div class="ofl-alert-grid" id="home-alerts" aria-live="polite"><p class="ofl-alert-note">Loading the latest alerts…</p></div>
-                <p class="ofl-alert-more"><a class="btn btn-primary" href="/checkam/news/">See all scam alerts</a> <a class="btn btn-secondary btn--secondary" href="/newsletter/">Read Fraud Watch, our monthly brief</a></p>
+                <p class="ofl-alert-more"><a class="btn btn-primary" href="/checkam/news/">See all scam alerts</a> <a class="btn btn-secondary btn--secondary" href="#newsletter">Fraud Watch, our monthly brief</a></p>
+            </div>
+        </section>
+
+        <section id="newsletter" class="section hp-fw" aria-labelledby="fw-heading">
+            <div class="container hp-fw__in">
+                <div>
+                    <p class="section-kicker">Monthly newsletter · Free</p>
+                    <h2 id="fw-heading">Fraud <span>Watch</span> by Open Fraud Labs</h2>
+                    <p>Every month we read every scam headline our system collects and turn it into one short brief: what happened, what is rising, and how to stay safe.</p>
+                    <ul>
+                        <li>The month's most dangerous scam, explained</li>
+                        <li>Trends and numbers from our own scam alert feed</li>
+                        <li>Simple safety tips you can share with family and staff</li>
+                    </ul>
+                    <div class="hp-fw__acts">
+                        <a class="btn btn-primary" href="/newsletter/2026-11/">Read the latest issue</a>
+                        <a class="btn btn-ghost" href="/account/?next=/newsletter/">Get it by email, free</a>
+                    </div>
+                    <p style="margin-top:1rem"><a href="/newsletter/" style="color:#E9B949;font-weight:600">See all issues &rarr;</a></p>
+                </div>
+                <a class="hp-fw__cover" href="/newsletter/2026-11/" aria-label="Read Fraud Watch, Issue 1, November 2026">
+                    <div class="hp-fw__brand"><img src="/assets/logo-round.png" alt="">OPEN FRAUD LABS</div>
+                    <div class="hp-fw__meta"><span>Issue 1 · November 2026</span><span>1 December 2026</span></div>
+                    <div class="hp-fw__title">Fraud <span>Watch</span></div>
+                    <span class="hp-fw__tag">LEAD STORY</span>
+                    <div class="hp-fw__head">Fake job offers were November's most dangerous scam in Nigeria</div>
+                    <span class="hp-fw__read">Read Issue 1 &rarr;</span>
+                </a>
             </div>
         </section>
 
