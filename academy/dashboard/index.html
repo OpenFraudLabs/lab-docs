@@ -257,7 +257,8 @@
             var staff = (await sb.from('profiles').select('is_admin, staff_role').eq('id', user.id).maybeSingle()).data || {};
             var isStaff = !!(staff.is_admin || staff.staff_role === 'instructor');
             // Which course this dashboard shows: the one asked for, the last one viewed, or the first one the learner is enrolled in.
-            var choices = isStaff ? allCourses.map(function (c) { return c.slug; }) : mine.slice();
+            var withLessons = {}; ((await sb.from('lessons').select('course_slug').limit(1000)).data || []).forEach(function (l) { withLessons[l.course_slug] = true; });
+            var choices = isStaff ? allCourses.filter(function (c) { return withLessons[c.slug]; }).map(function (c) { return c.slug; }) : mine.slice();
             var stored = null; try { stored = localStorage.getItem('ofl-dash-course'); } catch (e) {}
             var course = [OFL.qs('course'), stored].filter(function (x) { return x && choices.indexOf(x) >= 0; })[0] || (choices.indexOf('data-science') >= 0 && !mine.length ? 'data-science' : mine[0]) || 'data-science';
             try { localStorage.setItem('ofl-dash-course', course); } catch (e) {}
@@ -293,7 +294,7 @@
                 document.getElementById('dx-sub').textContent = 'Pick a course below to get started. Your progress, projects and certificates will appear here.';
                 document.getElementById('dx-learn').hidden = true; document.getElementById('t-lessons').remove();
                 var pick = el('div', { class: 'lp-more' });
-                allCourses.forEach(function (c) {
+                allCourses.filter(function (c) { return c.status === 'live' || withLessons[c.slug]; }).forEach(function (c) {
                     var cta = c.status !== 'live' ? 'Opening soon: see the outline' : c.enrol_mode === 'application' ? 'Apply to join' : 'View course and enrol';
                     pick.appendChild(el('article', { class: 'lp-more__card' }, el('h3', { text: c.title }), c.description ? el('p', { text: c.description }) : null,
                         el('a', { class: 'ac-btn ac-btn--' + (c.status === 'live' ? 'primary' : 'secondary') + ' ac-btn--sm', href: c.status === 'live' && c.enrol_mode === 'application' && c.slug === 'data-science' ? '/academy/join/?c=cohort-2-2027' : coursePage(c.slug), text: cta })));
