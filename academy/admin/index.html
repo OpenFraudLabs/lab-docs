@@ -173,10 +173,11 @@
                     <div id="co-box"><p class="ac-muted">Loading&hellip;</p></div>
                 </section>
                 <section class="ac-admin__sec" data-cap="manage_roles" id="blocklist-sec">
-                    <div class="ac-admin__head"><h2>Blocked from company roles</h2><p class="ac-muted">People who can never apply for a role or submit a staff profile. A match on email (Gmail dots and +tags included) or on every word of the full name, in any order, stops the application. They see only &ldquo;We are unable to accept an application from this account.&rdquo; Owner only.</p></div>
+                    <div class="ac-admin__head"><h2>Blocked from company roles</h2><p class="ac-muted">People who can never apply for a role or submit a staff profile. A match on email (Gmail dots and +tags included), on phone number (any format), or on every word of the full name in any order stops the application. They see only &ldquo;We are unable to accept an application from this account.&rdquo; Owner only.</p></div>
                     <form id="bl-form" class="ofl-actions" style="flex-wrap:wrap;gap:8px;margin-bottom:12px">
                         <input type="email" id="bl-email" placeholder="Email" aria-label="Email to block" autocomplete="off">
                         <input type="text" id="bl-name" placeholder="Full name" aria-label="Full name to block" autocomplete="off">
+                        <input type="tel" id="bl-phone" placeholder="Phone" aria-label="Phone to block" autocomplete="off">
                         <input type="text" id="bl-why" placeholder="Reason (private)" aria-label="Reason" maxlength="300">
                         <button class="ac-btn ac-btn--danger ac-btn--sm" type="submit">Block</button>
                     </form>
@@ -1666,9 +1667,9 @@
                 if (r.error) return OFL.notice(box, OFL.friendlyError(r.error), 'error');
                 var rows = r.data || []; if (!rows.length) return box.appendChild(el('p', { class: 'ac-muted', text: 'No one is blocked.' }));
                 var t = el('table', { class: 'ac-table' }), tb = el('tbody');
-                t.appendChild(el('thead', {}, el('tr', {}, el('th', { text: 'Name' }), el('th', { text: 'Email' }), el('th', { text: 'Reason' }), el('th', { text: 'Since' }), el('th', { text: '' }))));
+                t.appendChild(el('thead', {}, el('tr', {}, el('th', { text: 'Name' }), el('th', { text: 'Email' }), el('th', { text: 'Phone' }), el('th', { text: 'Reason' }), el('th', { text: 'Since' }), el('th', { text: '' }))));
                 rows.forEach(function (b) {
-                    tb.appendChild(el('tr', {}, el('td', { text: b.full_name || '-' }), el('td', { text: b.email || '-' }), el('td', { text: b.reason || '' }), el('td', { text: dt(b.created_at) }),
+                    tb.appendChild(el('tr', {}, el('td', { text: b.full_name || '-' }), el('td', { text: b.email || '-' }), el('td', { text: b.phone || '-' }), el('td', { text: b.reason || '' }), el('td', { text: dt(b.created_at) }),
                         el('td', {}, el('button', { class: 'ac-btn ac-btn--secondary ac-btn--sm', type: 'button', text: 'Remove', onclick: async function () {
                             if (!window.confirm('Remove ' + (b.full_name || b.email) + ' from the block list? They will be able to apply for roles again.')) return;
                             var x = await sb.rpc('company_block_remove', { p_id: b.id }); if (x.error) return OFL.notice(box, OFL.friendlyError(x.error), 'error'); loadBlocklist(); } }))));
@@ -1677,9 +1678,9 @@
             }
             document.getElementById('bl-form').addEventListener('submit', async function (e) {
                 e.preventDefault(); var box = document.getElementById('bl-box');
-                var em = document.getElementById('bl-email').value.trim(), nm = document.getElementById('bl-name').value.trim(), why = document.getElementById('bl-why').value.trim();
-                if (!window.confirm('Block ' + (nm || em) + ' from applying for any role?')) return;
-                var x = await sb.rpc('company_block_add', { p_email: em || null, p_full_name: nm || null, p_reason: why || null });
+                var em = document.getElementById('bl-email').value.trim(), nm = document.getElementById('bl-name').value.trim(), why = document.getElementById('bl-why').value.trim(), ph = document.getElementById('bl-phone').value.trim();
+                if (!window.confirm('Block ' + (nm || em || ph) + ' from applying for any role?')) return;
+                var x = await sb.rpc('company_block_add', { p_email: em || null, p_full_name: nm || null, p_reason: why || null, p_phone: ph || null });
                 if (x.error) return OFL.notice(box, OFL.friendlyError(x.error), 'error');
                 this.reset(); loadBlocklist();
             });
