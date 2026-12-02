@@ -172,6 +172,16 @@
                         <div class="ac-admin__tools"><button class="ac-btn ac-btn--secondary ac-btn--sm" type="button" id="co-docs">Open CAC documents</button><button class="ac-btn ac-btn--primary ac-btn--sm" type="button" id="co-edit">Edit details</button></div></div>
                     <div id="co-box"><p class="ac-muted">Loading&hellip;</p></div>
                 </section>
+                <section class="ac-admin__sec" data-cap="manage_roles" id="blocklist-sec">
+                    <div class="ac-admin__head"><h2>Blocked from company roles</h2><p class="ac-muted">People who can never apply for a role or submit a staff profile. A match on email (Gmail dots and +tags included) or on every word of the full name, in any order, stops the application. They see only &ldquo;We are unable to accept an application from this account.&rdquo; Owner only.</p></div>
+                    <form id="bl-form" class="ofl-actions" style="flex-wrap:wrap;gap:8px;margin-bottom:12px">
+                        <input type="email" id="bl-email" placeholder="Email" aria-label="Email to block" autocomplete="off">
+                        <input type="text" id="bl-name" placeholder="Full name" aria-label="Full name to block" autocomplete="off">
+                        <input type="text" id="bl-why" placeholder="Reason (private)" aria-label="Reason" maxlength="300">
+                        <button class="ac-btn ac-btn--danger ac-btn--sm" type="submit">Block</button>
+                    </form>
+                    <div id="bl-box"><p class="ac-muted">Loading&hellip;</p></div>
+                </section>
                 <section class="ac-admin__sec" data-cap="view_stats" id="doc-sec">
                     <div class="ac-admin__head"><h2>Documents</h2><p class="ac-muted">Every Academy document and page in one place: the orientation document, policies, calendars, application pages and banners. “Who can see it” controls whether interns and cohort learners also see it on their calendar.</p>
                         <div class="ac-admin__tools"><input type="search" id="doc-q" placeholder="Search documents" aria-label="Search documents"><button class="ac-btn ac-btn--primary ac-btn--sm" type="button" id="doc-add" hidden>Add document</button></div></div>
@@ -566,7 +576,7 @@
             var ROLE_NAME = { owner: 'Owner', admin: 'Admin', reviewer: 'Reviewer', analyst: 'Analyst', finance: 'Finance', hr: 'HR', scholarship: 'Scholarship officer', instructor: 'Instructor', intern: 'Intern' };
             var ROLE_OPTS = [['admin', 'Admin'], ['instructor', 'Instructor'], ['reviewer', 'Reviewer'], ['scholarship', 'Scholarship officer'], ['finance', 'Finance'], ['hr', 'HR'], ['analyst', 'Analyst'], ['intern', 'Intern (limited)']];
             document.querySelectorAll('[data-cap]').forEach(function (sec) { sec.hidden = !can(sec.getAttribute('data-cap')); });
-            if (role !== 'owner') document.getElementById('company-sec').hidden = true;
+            if (role !== 'owner') { document.getElementById('company-sec').hidden = true; document.getElementById('blocklist-sec').hidden = true; }
             (function shell() {
                 var rail = document.getElementById('adm-rail'), shellEl = document.getElementById('adm-shell');
                 document.body.classList.add('is-console');
@@ -597,7 +607,7 @@
                 })();
                 var GROUPS = [
                     ['Home', '\uD83C\uDFE0', [['overview-sec', 'Overview']]],
-                    ['Company', '\uD83C\uDFE2', [['company-sec', 'CAC registration'], ['link:/academy/admin/#doc-sec', 'Company documents', 'manage_roles']]],
+                    ['Company', '\uD83C\uDFE2', [['company-sec', 'CAC registration'], ['blocklist-sec', 'Blocked from roles'], ['link:/academy/admin/#doc-sec', 'Company documents', 'manage_roles']]],
                     ['Admissions', '\uD83D\uDCE5', [['link:/academy/admin/invites/', 'Cohort 2 invitations and applications', 'manage_invites'], ['link:/academy/admin/referrals/', 'Cohort 2 referrals', 'manage_invites'], ['app-sec', 'Founding Cohort applications'], ['inc-sec', 'Signed up, not applied']]],
                     ['Learners', '\uD83C\uDF93', [['learners-sec', 'All learners'], ['prog-sec', 'Cohort progress'], ['reviews-sec', 'Project reviews'], ['integ-sec', 'Academic integrity'], ['link:/academy/admin/meetings/', '1-to-1 meetings', 'manage_tutoring'], ['sch-sec', 'Scholarships']]],
                     ['Courses and content', '\uD83D\uDCDA', [['courses-sec', 'Courses and lessons'], ['doc-sec', 'Documents']]],
@@ -1649,6 +1659,31 @@
                     card.appendChild(det);
                 });
             }
+            // ---- Blocked from company roles (owner only)
+            async function loadBlocklist() {
+                var box = document.getElementById('bl-box'); if (!box || document.getElementById('blocklist-sec').hidden) return;
+                var r = await sb.rpc('company_block_list'); box.textContent = '';
+                if (r.error) return OFL.notice(box, OFL.friendlyError(r.error), 'error');
+                var rows = r.data || []; if (!rows.length) return box.appendChild(el('p', { class: 'ac-muted', text: 'No one is blocked.' }));
+                var t = el('table', { class: 'ac-table' }), tb = el('tbody');
+                t.appendChild(el('thead', {}, el('tr', {}, el('th', { text: 'Name' }), el('th', { text: 'Email' }), el('th', { text: 'Reason' }), el('th', { text: 'Since' }), el('th', { text: '' }))));
+                rows.forEach(function (b) {
+                    tb.appendChild(el('tr', {}, el('td', { text: b.full_name || '-' }), el('td', { text: b.email || '-' }), el('td', { text: b.reason || '' }), el('td', { text: dt(b.created_at) }),
+                        el('td', {}, el('button', { class: 'ac-btn ac-btn--secondary ac-btn--sm', type: 'button', text: 'Remove', onclick: async function () {
+                            if (!window.confirm('Remove ' + (b.full_name || b.email) + ' from the block list? They will be able to apply for roles again.')) return;
+                            var x = await sb.rpc('company_block_remove', { p_id: b.id }); if (x.error) return OFL.notice(box, OFL.friendlyError(x.error), 'error'); loadBlocklist(); } }))));
+                });
+                t.appendChild(tb); box.appendChild(el('div', { class: 'ac-table-wrap' }, t));
+            }
+            document.getElementById('bl-form').addEventListener('submit', async function (e) {
+                e.preventDefault(); var box = document.getElementById('bl-box');
+                var em = document.getElementById('bl-email').value.trim(), nm = document.getElementById('bl-name').value.trim(), why = document.getElementById('bl-why').value.trim();
+                if (!window.confirm('Block ' + (nm || em) + ' from applying for any role?')) return;
+                var x = await sb.rpc('company_block_add', { p_email: em || null, p_full_name: nm || null, p_reason: why || null });
+                if (x.error) return OFL.notice(box, OFL.friendlyError(x.error), 'error');
+                this.reset(); loadBlocklist();
+            });
+            loadBlocklist();
             // ---- Company registration (owner only; data comes from the company_record table)
             var CO = null, coEditing = false;
             async function loadCompany() {
