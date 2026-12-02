@@ -2213,6 +2213,20 @@
                     cert ? [el('a', { class: 'ac-btn ac-btn--secondary ac-btn--sm', href: '/verify/?id=' + cert.id, target: '_blank', rel: 'noopener', text: 'View certificate' }),
                             btn('Revoke certificate', 'danger', function () { var why = window.prompt('Reason for revoking (kept in the admin log):', ''); if (!why) return; act('revoke_certificate', why)(); })]
                          : [btn('Award certificate', 'primary', function () { var why = window.prompt('Reason for awarding this certificate (kept in the admin log), e.g. "Completed the live cohort":', ''); if (!why) return; act('issue_certificate', why)(); })]);
+                if (role === 'owner' && !self) {
+                    var cbBox = el('span', { class: 'ac-muted', text: 'Checking\u2026' });
+                    group('Emails and notifications', 'Stop every email and portal notification to this person, including Fraud Watch, and stop them subscribing again. Their account and records are not changed. Owner only.', [cbBox]);
+                    sb.rpc('contact_block_get', { p_user: r.user_id }).then(function (x) {
+                        var on = x.data === true;
+                        cbBox.replaceWith(el('span', {}, el('span', { class: 'ac-muted', text: on ? 'Blocked: we send them nothing. ' : 'Receiving notifications. ' }),
+                            btn(on ? 'Allow notifications again' : 'Stop all notifications', on ? 'secondary' : 'danger', async function () {
+                                if (!window.confirm(on ? 'Allow emails and notifications to ' + r.email + ' again? (Fraud Watch stays off unless they subscribe again.)' : 'Stop every email and notification to ' + r.email + '?')) return;
+                                var y = await sb.rpc('contact_block_set', { p_user: r.user_id, p_blocked: !on });
+                                if (y.error) return OFL.notice(document.getElementById('manage-msg'), OFL.friendlyError(y.error), 'error');
+                                dlg.close(); OFL.notice(msg, (on ? 'Notifications allowed again for ' : 'All notifications stopped for ') + (r.full_name || r.email) + '.', 'success');
+                            })));
+                    });
+                }
                 if (can('manage_roles') && !self) {
                     var delEmail = el('input', { type: 'email', placeholder: 'Type ' + r.email + ' to confirm', 'aria-label': 'Type their email to confirm', autocomplete: 'off' });
                     var delWhy = el('input', { type: 'text', maxlength: '300', placeholder: 'Reason (kept in the admin log)', 'aria-label': 'Reason for deleting' });
