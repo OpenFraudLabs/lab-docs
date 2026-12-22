@@ -12,3 +12,7 @@ tools/cardgen/logo-round.png
 !academy/data/shop/*.csv
 !academy/data/hospital/*.csv
 !academy/data/rides/*.csv
+
+# Public practice datasets for Academy lessons (made-up data)
+!academy/practice-data/**/*.csv
+!academy/practice-data/*.csv
