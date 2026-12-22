@@ -394,6 +394,11 @@
                         <div class="ac-admin__tools"><button class="ac-btn ac-btn--secondary ac-btn--sm" type="button" id="nls-refresh">Refresh</button></div></div>
                     <div id="nls-box"><p class="ac-muted">Loading&hellip;</p></div>
                 </section>
+                <section class="ac-admin__sec" data-cap="manage_learners" id="ext-sec">
+                    <div class="ac-admin__head"><h2>Cohort extension</h2><p class="ac-muted">Founding Cohort learners who asked to continue with Cohort 2, and those who have not replied. The form closes at 12 noon on 24 December; anyone without a request loses course access at 12 noon on 31 December. You get an email each time someone fills the form.</p>
+                        <div class="ac-admin__tools"><button class="ac-btn ac-btn--secondary ac-btn--sm" type="button" id="ext-refresh">Refresh</button></div></div>
+                    <div id="ext-box"><p class="ac-muted">Loading&hellip;</p></div>
+                </section>
                 <section class="ac-admin__sec" data-cap="view_finance" id="waitlist-sec">
                     <div class="ac-admin__head"><h2>Payment waitlist</h2><p class="ac-muted">Learners who clicked Enrol on a paid course and asked to be told when payment opens. Email them all when the course pass goes on sale.</p>
                         <div class="ac-admin__tools"><select id="wl-course" aria-label="Course"><option value="data-analysis">Data Analytics</option></select><button class="ac-btn ac-btn--secondary ac-btn--sm" type="button" id="wl-copy">Copy emails</button><button class="ac-btn ac-btn--secondary ac-btn--sm" type="button" id="wl-csv">Download CSV</button></div></div>
@@ -610,7 +615,7 @@
                     ['Home', '\uD83C\uDFE0', [['overview-sec', 'Overview']]],
                     ['Company', '\uD83C\uDFE2', [['company-sec', 'CAC registration'], ['blocklist-sec', 'Blocked from roles'], ['link:/academy/admin/#doc-sec', 'Company documents', 'manage_roles']]],
                     ['Admissions', '\uD83D\uDCE5', [['link:/academy/admin/invites/', 'Cohort 2 invitations and applications', 'manage_invites'], ['link:/academy/admin/referrals/', 'Cohort 2 referrals', 'manage_invites'], ['app-sec', 'Founding Cohort applications'], ['inc-sec', 'Signed up, not applied']]],
-                    ['Learners', '\uD83C\uDF93', [['learners-sec', 'All learners'], ['prog-sec', 'Cohort progress'], ['reviews-sec', 'Project reviews'], ['integ-sec', 'Academic integrity'], ['link:/academy/admin/meetings/', '1-to-1 meetings', 'manage_tutoring'], ['sch-sec', 'Scholarships']]],
+                    ['Learners', '\uD83C\uDF93', [['learners-sec', 'All learners'], ['prog-sec', 'Cohort progress'], ['ext-sec', 'Cohort extension'], ['reviews-sec', 'Project reviews'], ['integ-sec', 'Academic integrity'], ['link:/academy/admin/meetings/', '1-to-1 meetings', 'manage_tutoring'], ['sch-sec', 'Scholarships']]],
                     ['Courses and content', '\uD83D\uDCDA', [['courses-sec', 'Courses and lessons'], ['doc-sec', 'Documents']]],
                     ['Hiring and team', '\uD83D\uDC65', [['roles-sec', 'Internship applications'], ['link:/academy/admin/positions/', 'Positions (careers page)', 'manage_applications'], ['staff-sec', 'Staff and roles'], ['link:/academy/admin/pay/', 'Staff pay and leave', 'pay_or_leave'], ['link:/academy/staff/review/', 'Staff checklists', 'manage_checklists'], ['link:/academy/admin/rewards/', 'Rewards', 'manage_rewards'], ['link:/academy/team/', 'Team calendar']]],
                     ['Messages', '\u2709\uFE0F', [['link:/academy/admin/messages/', 'Email learners', 'send_messages'], ['link:/academy/chat/', 'Learner chat']]],
@@ -1782,6 +1787,26 @@
             }
             document.getElementById('nls-refresh').addEventListener('click', loadNlStats);
             loadNlStats();
+            // ---- Cohort extension (Founding Cohort to Cohort 2)
+            async function loadExt() {
+                var box = document.getElementById('ext-box'); if (!box || document.getElementById('ext-sec').hidden) return;
+                var r = await sb.rpc('extension_report', { p_cohort: 1 }); box.textContent = '';
+                if (r.error) return OFL.notice(box, OFL.friendlyError(r.error), 'error');
+                var rows = r.data || [], yes = rows.filter(function (x) { return x.extended; }), closed = rows.filter(function (x) { return x.revoked; });
+                var k = el('div', { class: 'ac-kpis' });
+                [['Asked to continue', yes.length], ['Not replied yet', rows.length - yes.length - closed.length], ['Access closed', closed.length]].forEach(function (x) { k.appendChild(el('div', { class: 'ac-kpi' }, el('strong', { class: 'num', text: String(x[1]) }), el('span', { text: x[0] }))); });
+                box.appendChild(k);
+                if (!rows.length) return box.appendChild(el('p', { class: 'ac-muted', text: 'No learners in this cohort.' }));
+                var t = el('table', { class: 'ac-table' }), tb = el('tbody');
+                t.appendChild(el('thead', {}, el('tr', {}, el('th', { text: 'Learner' }), el('th', { text: 'Lessons done' }), el('th', { text: 'Status' }), el('th', { text: 'Hours a week' }), el('th', { text: 'Plan' }))));
+                rows.forEach(function (x) {
+                    var st = x.extended ? 'Continuing (' + dt(x.extended) + ')' : x.revoked ? 'Access closed' : 'Not replied';
+                    tb.appendChild(el('tr', {}, el('td', { text: x.name || '' }), el('td', { text: String(x.lessons) }), el('td', { text: st }), el('td', { text: x.hours || '' }), el('td', { text: x.plan || '' })));
+                });
+                t.appendChild(tb); box.appendChild(el('div', { class: 'ac-table-wrap' }, t));
+            }
+            document.getElementById('ext-refresh').addEventListener('click', loadExt);
+            loadExt();
             // ---- Documents library
             var docs = [], docEdit = null, docDlg = document.getElementById('doc-dlg'), docForm = document.getElementById('doc-form');
             var DOC_AUD = { owner: 'Owner only', staff: 'Staff only', team: 'Staff and interns', learners: 'Staff, interns and learners' };
