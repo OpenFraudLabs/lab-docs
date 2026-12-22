@@ -2,7 +2,7 @@
 (function () {
     'use strict';
     var el = OFL.el;
-    var RAW = 'https://raw.githubusercontent.com/Odugbile1993/openfraudlab-tiktok/main/';
+    var RAW = 'https://raw.githubusercontent.com/OpenFraudLabs/tiktok-lessons/main/';
     var MODULES = [[1, 3, 'Module 1: Foundations'], [4, 14, 'Module 2: Statistics and exploring data'],
         [15, 17, 'Module 3: Tools of the trade'], [18, 27, 'Module 4: Machine learning essentials'],
         [28, 30, 'Module 5: Responsible data science and next steps'], [31, 39, 'Module 6: Portfolio projects']];

@@ -550,7 +550,7 @@
     <script>
         // Keeps lesson counts and lists current from the course outline (new lessons are added daily).
         (function () {
-            var RAW = 'https://raw.githubusercontent.com/Odugbile1993/openfraudlab-tiktok/main/';
+            var RAW = 'https://raw.githubusercontent.com/OpenFraudLabs/tiktok-lessons/main/';
             if (!window.fetch) return;
             Promise.all([
                 fetch(RAW + 'curriculum.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }),

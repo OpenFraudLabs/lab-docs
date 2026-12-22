@@ -28,7 +28,7 @@ Used in the data-cleaning lessons. It deliberately contains the problems real da
 
 ```python
 import pandas as pd
-url = "https://raw.githubusercontent.com/Odugbile1993/openfraudlab-tiktok/main/data/loans.csv"
+url = "https://openfraudlabs.com/academy/practice-data/loans.csv"
 loans = pd.read_csv(url)
 loans.head()
 ```

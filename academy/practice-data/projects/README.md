@@ -50,7 +50,7 @@ About 2,500 rental listings across the neighbourhoods of one fictional city, 202
 
 ```python
 import pandas as pd
-base = "https://raw.githubusercontent.com/Odugbile1993/openfraudlab-tiktok/main/data/projects/"
+base = "https://openfraudlabs.com/academy/practice-data/projects/"
 credit = pd.read_csv(base + "credit_applications.csv")
 clinic = pd.read_csv(base + "clinic_appointments.csv")
 rentals = pd.read_csv(base + "city_rentals.csv")
