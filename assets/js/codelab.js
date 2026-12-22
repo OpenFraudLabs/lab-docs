@@ -3,7 +3,8 @@
     'use strict';
 
     var PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.29.5/full/';
-    var DATA_URL = 'https://raw.githubusercontent.com/Odugbile1993/openfraudlab-tiktok/main/data/loans.csv';
+    // Practice data is served from this site, so lessons never depend on another host being reachable.
+    var DATA_URL = location.origin + '/academy/practice-data/loans.csv';
 
     // Runs learner code like a notebook cell: prints go to the output, and the last line's value is shown.
     var HARNESS = [
@@ -15,7 +16,11 @@
         '    _orig_read_csv = pd.read_csv',
         '    def _ofl_read_csv(f, *a, **k):',
         '        if isinstance(f, str) and f.startswith(("http://", "https://")):',
-        '            f = pyodide.http.open_url(f)',
+        '            _url = f',
+        '            f = pyodide.http.open_url(_url)',
+        '            _head = f.read(200); f.seek(0)',
+        '            if _head.lstrip().lower().startswith(("404", "<!doctype", "<html")):',
+        '                raise FileNotFoundError("Could not load the data file " + _url.split("/")[-1] + ". Check the address, then try again. If it keeps happening, tell your tutor.")',
         '        return _orig_read_csv(f, *a, **k)',
         '    _ofl_read_csv._ofl = True',
         '    pd.read_csv = _ofl_read_csv',
