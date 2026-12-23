@@ -1404,6 +1404,22 @@
                     prow('Availability', sp.availability); prow('Skills', sp.skills); prow('Short bio', sp.bio);
                     prow('Emergency contact', [sp.emergency_name, sp.emergency_relation, sp.emergency_phone].filter(Boolean).join(' · '));
                     prow('Agreements', (sp.agree_confidential ? 'Confidentiality ✓ ' : '') + (sp.agree_conduct ? 'Code of conduct ✓' : ''));
+                    (function () {
+                        var docs = sp.id_docs || {}, box = el('span');
+                        function docBtn(label, path) {
+                            return el('button', { class: 'ac-btn ac-btn--secondary ac-btn--sm', type: 'button', text: label, style: 'margin:0 .4rem .4rem 0', onclick: async function () {
+                                var u = await sb.storage.from('staff-ids').createSignedUrl(path, 300);
+                                if (u.error || !u.data) return OFL.notice(box, 'Only the owner can open ID documents, or the file could not be found.', 'error');
+                                window.open(u.data.signedUrl, '_blank', 'noopener');
+                            } });
+                        }
+                        if (docs.gov_id) box.appendChild(docBtn('Government ID' + (docs.gov_id_type ? ' (' + docs.gov_id_type + ')' : ''), docs.gov_id));
+                        if (docs.student_id) box.appendChild(docBtn('Student ID', docs.student_id));
+                        (docs.credentials || []).forEach(function (c, i) { box.appendChild(docBtn('Credential ' + (i + 1), c)); });
+                        if (!box.childNodes.length) box.appendChild(el('b', { text: 'Not uploaded yet (needed before approval)' }));
+                        if (sp.not_student) box.appendChild(el('small', { class: 'ac-muted', style: 'display:block', text: 'Says they are not currently a student.' }));
+                        prow('ID and credentials', box);
+                    })();
                     prow('Submitted', a.staff_profile_at ? dt(a.staff_profile_at) : null);
                     b.appendChild(pc);
                     if (can('manage_roles') && a.staff_profile_status !== 'approved') {

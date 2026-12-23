@@ -133,6 +133,15 @@
                             <label class="au-field"><span>Relationship <em>(optional)</em></span><input name="emergency_relation" maxlength="40"></label></div>
                         <label class="au-field"><span>Phone number</span><input name="emergency_phone" type="tel" maxlength="30"></label>
                     </fieldset>
+                    <fieldset class="wb-group" id="sp-ids"><legend>Identity and credentials</legend>
+                        <p class="ac-muted ac-small" style="margin:0 0 .6rem">We need these before we can give you access to the portal. Files are stored privately: only you and the founder can open them. JPG, PNG or PDF, up to 5 MB each.</p>
+                        <div class="wb-row"><label class="au-field"><span>Type of government ID</span><select name="gov_id_type"><option value="">Choose one</option><option>National ID card or NIN slip</option><option>International passport</option><option>Driver's licence</option><option>Voter's card</option></select></label>
+                            <label class="au-field"><span>Government ID <em>(clear photo or scan, front side)</em></span><input name="gov_id_file" type="file" accept="image/jpeg,image/png,image/webp,image/heic,application/pdf"><small class="sp-file" data-for="gov_id"></small></label></div>
+                        <label class="au-field"><span>Student ID card</span><input name="student_id_file" type="file" accept="image/jpeg,image/png,image/webp,image/heic,application/pdf"><small class="sp-file" data-for="student_id"></small></label>
+                        <label class="ap-check"><input type="checkbox" name="not_student"> I am not currently a student (no student ID needed)</label>
+                        <label class="au-field"><span>Credentials <em>(optional, up to 3: degree or school certificate, NYSC, professional certificates)</em></span><input name="cred_files" type="file" multiple accept="image/jpeg,image/png,image/webp,image/heic,application/pdf"><small class="sp-file" data-for="credentials"></small></label>
+                        <label class="ap-check ap-check--req"><input type="checkbox" name="agree_id_check"> These documents are genuine and belong to me, and Open Fraud Labs may check them.</label>
+                    </fieldset>
                     <fieldset class="wb-group"><legend>Agreements</legend>
                         <label class="ap-check ap-check--req"><input type="checkbox" name="agree_confidential"> I'll keep learner and applicant information confidential and use it only for my internship work.</label>
                         <label class="ap-check ap-check--req"><input type="checkbox" name="agree_conduct"> I'll follow the Academy's Terms of Service and treat learners and colleagues with respect.</label>
@@ -336,11 +345,44 @@
                 if (!form.full_name.value) form.full_name.value = m.offer_signed_name || '';
                 if (!form.timezone.value) try { form.timezone.value = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
                 if (d.agree_confidential) form.agree_confidential.checked = true; if (d.agree_conduct) form.agree_conduct.checked = true;
+                var docs = Object.assign({}, d.id_docs || {});
+                if (docs.gov_id_type) form.gov_id_type.value = docs.gov_id_type;
+                if (d.not_student) form.not_student.checked = true;
+                if (d.agree_id_check) form.agree_id_check.checked = true;
+                function showDocs() {
+                    form.querySelectorAll('.sp-file').forEach(function (s2) {
+                        var k = s2.getAttribute('data-for'), v = docs[k];
+                        var n = Array.isArray(v) ? v.length : (v ? 1 : 0);
+                        s2.textContent = n ? (n === 1 ? '\u2713 1 file uploaded' : '\u2713 ' + n + ' files uploaded') + '. Choose a new file to replace it.' : '';
+                    });
+                    form.student_id_file.disabled = form.not_student.checked;
+                }
+                form.not_student.onchange = showDocs; showDocs();
+                async function up(file, key) {
+                    if (file.size > 5242880) throw new Error(file.name + ' is larger than 5 MB.');
+                    var ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'jpg';
+                    var path = user.id + '/' + key + '-' + Date.now() + '.' + ext;
+                    var u = await sb.storage.from('staff-ids').upload(path, file, { upsert: false, contentType: file.type || 'application/octet-stream' });
+                    if (u.error) throw new Error('Could not upload ' + file.name + '. Please try again.');
+                    return path;
+                }
                 form.onsubmit = async function (e) {
                     e.preventDefault();
                     var data = {}; ['full_name', 'preferred_name', 'phone', 'linkedin_url', 'city', 'country', 'timezone', 'start_date', 'hours', 'availability', 'skills', 'bio', 'emergency_name', 'emergency_relation', 'emergency_phone'].forEach(function (k) { data[k] = form[k].value || null; });
                     data.agree_confidential = form.agree_confidential.checked; data.agree_conduct = form.agree_conduct.checked;
+                    data.not_student = form.not_student.checked; data.agree_id_check = form.agree_id_check.checked;
                     var b = document.getElementById('sp-submit'); b.disabled = true;
+                    var spm0 = document.getElementById('sp-msg'); spm0.textContent = '';
+                    try {
+                        if (form.cred_files.files.length > 3) throw new Error('Choose at most 3 credential files.');
+                        if (form.gov_id_file.files[0]) { b.textContent = 'Uploading\u2026'; docs.gov_id = await up(form.gov_id_file.files[0], 'gov-id'); }
+                        if (!form.not_student.checked && form.student_id_file.files[0]) { b.textContent = 'Uploading\u2026'; docs.student_id = await up(form.student_id_file.files[0], 'student-id'); }
+                        if (form.not_student.checked) delete docs.student_id;
+                        if (form.cred_files.files.length) { b.textContent = 'Uploading\u2026'; var cs = []; for (var i = 0; i < form.cred_files.files.length; i++) cs.push(await up(form.cred_files.files[i], 'credential-' + (i + 1))); docs.credentials = cs; }
+                    } catch (er) { b.disabled = false; b.textContent = 'Submit staff profile'; OFL.notice(spm0, er.message, 'error'); return spm0.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+                    b.textContent = 'Submit staff profile';
+                    docs.gov_id_type = form.gov_id_type.value || null;
+                    data.id_docs = docs;
                     var r = await sb.rpc('staff_profile_submit', { p_slug: slug, p_data: data });
                     b.disabled = false;
                     var spm = document.getElementById('sp-msg'); spm.textContent = '';
