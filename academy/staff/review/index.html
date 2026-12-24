@@ -151,7 +151,7 @@
                             canReject ? el('button', { class: 'ac-btn ac-btn--sm ac-btn--ghost', type: 'button', text: i.rejected ? 'Count it again' : 'Don’t count this',
                                 onclick: async function () { var r = await sb.rpc('staff_review_reject', { p_item: i.id, p_reject: !i.rejected }); if (r.error) return OFL.notice(msg, OFL.friendlyError(r.error), 'error'); reload(); } }) : null),
                         el('div', { class: 'note', text: i.note }),
-                        i.link ? el('a', { href: i.link, target: '_blank', rel: 'noopener', text: i.link }) : null);
+                        i.link ? el('a', { href: i.link, target: '_blank', rel: 'noopener', text: i.link }) : null, evLink(i.evidence));
                     ul.appendChild(li);
                 });
                 return ul;
@@ -200,6 +200,14 @@
                     });
                     app.appendChild(acts);
                     app.appendChild(el('div', { class: 'rv-card' }, el('h2', { text: 'Submissions' }), itemList(s.items, true, loadAdmin)));
+                    if ((s.followups || []).length) {
+                        var fl = el('ul', { class: 'rv-items' });
+                        s.followups.forEach(function (fx) { fl.appendChild(el('li', { class: fx.rejected ? 'rej' : '' },
+                            el('div', { class: 'meta' }, el('span', { class: 'rv-k', text: chName(fx.channel) }), el('b', { text: fx.learner || 'Learner' }), el('span', { text: when(fx.at) }), fx.rejected ? el('span', { text: 'Not counted' }) : null,
+                                el('button', { class: 'ac-btn ac-btn--sm ac-btn--ghost', type: 'button', text: fx.rejected ? 'Count it again' : 'Don\u2019t count this', onclick: async function () { var q = await sb.rpc('followup_reject', { p_id: fx.id, p_reject: !fx.rejected }); if (q.error) return OFL.notice(msg, OFL.friendlyError(q.error), 'error'); loadAdmin(); } })),
+                            el('div', { class: 'note', text: fx.outcome }), fx.help ? el('div', { class: 'note', text: 'Help needed: ' + fx.help }) : null, evLink(fx.evidence))); });
+                        app.appendChild(el('div', { class: 'rv-card' }, el('h2', { text: 'Learner follow-ups (' + s.followups.length + ')' }), fl));
+                    }
                 });
             }
             function onboardingCard(ob, who) {
@@ -263,6 +271,19 @@
                 });
                 app.appendChild(box);
             }
+            async function upEvidence(file) {
+                if (!file) return null;
+                if (file.size > 5242880) throw new Error('The screenshot is larger than 5 MB.');
+                var ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'jpg';
+                var path = user.id + '/' + Date.now() + '.' + ext;
+                var u = await sb.storage.from('staff-evidence').upload(path, file, { contentType: file.type || 'image/jpeg', upsert: false });
+                if (u.error) throw new Error('Could not upload the screenshot. Please try again.');
+                return path;
+            }
+            function evLink(path) {
+                if (!path) return null;
+                return el('a', { href: '#', text: '\uD83D\uDDBC View screenshot', onclick: async function (e) { e.preventDefault(); var u = await sb.storage.from('staff-evidence').createSignedUrl(path, 600); if (u.data) window.open(u.data.signedUrl, '_blank', 'noopener'); } });
+            }
             var CH = [['whatsapp_message', 'WhatsApp message'], ['whatsapp_call', 'WhatsApp call'], ['phone_call', 'Phone call'], ['email', 'Email'], ['video_meeting', 'Video meeting'], ['in_person', 'In person'], ['portal_chat', 'Portal chat']];
             function chName(k) { var f = CH.filter(function (c) { return c[0] === k; })[0]; return f ? f[1] : k; }
             function when(t) { return new Date(t).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
@@ -290,11 +311,13 @@
                     el('label', {}, el('span', { text: 'Learner' }), ls), el('label', {}, el('span', { text: 'Type of engagement' }), cs),
                     el('label', {}, el('span', { text: 'What happened or what they said' }), el('textarea', { name: 'outcome', required: true, maxlength: 4000, style: 'min-height:80px' })),
                     el('label', {}, el('span', { text: 'Help needed (optional)' }), el('textarea', { name: 'help', maxlength: 2000, style: 'min-height:60px', placeholder: 'e.g. needs a laptop, wants a 1-to-1 tutor, payment issue' })),
+                    el('label', {}, el('span', { text: 'Screenshot of the chat or call log (so it can be checked)' }), el('input', { name: 'shot', type: 'file', accept: 'image/*,application/pdf' })),
                     el('label', { style: 'display:flex;gap:.5rem;align-items:center;flex-direction:row' }, el('input', { type: 'checkbox', name: 'att' }), el('span', { text: 'This needs management attention' })),
                     el('button', { class: 'ac-btn ac-btn--primary', type: 'submit', text: 'Log follow-up' }));
                 fu.addEventListener('submit', async function (e) {
                     e.preventDefault(); msg.textContent = ''; var b = fu.querySelector('button'); b.disabled = true;
-                    var r = await sb.rpc('followup_log', { p_learner: fu.learner.value || null, p_channel: fu.channel.value, p_outcome: fu.outcome.value, p_help: fu.help.value || null, p_attention: fu.att.checked }); b.disabled = false;
+                    var ev2 = null; try { ev2 = await upEvidence(fu.shot.files[0]); } catch (er) { b.disabled = false; return OFL.notice(msg, er.message, 'error'); }
+                    var r = await sb.rpc('followup_log2', { p_learner: fu.learner.value || null, p_channel: fu.channel.value, p_outcome: fu.outcome.value, p_help: fu.help.value || null, p_attention: fu.att.checked, p_evidence: ev2 }); b.disabled = false;
                     if (r.error) return OFL.notice(msg, OFL.friendlyError(r.error), 'error');
                     OFL.toast && OFL.toast(fu.att.checked ? 'Logged. Management has been alerted.' : 'Follow-up logged.'); reload();
                 });
@@ -304,7 +327,7 @@
                 // history
                 var hc = (await sb.rpc('checkins_mine')).data || [], hf = (await sb.rpc('followups_mine')).data || [];
                 function rep2(x) { return x.resolved_at ? el('div', { class: 'note', style: 'color:#1f6b47', text: '\u2713 Management replied' + (x.resolution ? ': ' + x.resolution : '') }) : (x.attention ? el('div', { class: 'note', style: 'color:#8a5a00;font-weight:700', text: 'Waiting for management' }) : null); }
-                if (hf.length) { var ul = el('ul', { class: 'rv-items' }); hf.slice(0, 15).forEach(function (x) { ul.appendChild(el('li', {}, el('div', { class: 'meta' }, el('span', { class: 'rv-k', text: chName(x.channel) }), el('b', { text: x.learner }), el('span', { text: when(x.at) })), el('div', { class: 'note', text: x.outcome }), x.help ? el('div', { class: 'note', text: 'Help needed: ' + x.help }) : null, rep2(x))); });
+                if (hf.length) { var ul = el('ul', { class: 'rv-items' }); hf.slice(0, 15).forEach(function (x) { ul.appendChild(el('li', {}, el('div', { class: 'meta' }, el('span', { class: 'rv-k', text: chName(x.channel) }), el('b', { text: x.learner }), el('span', { text: when(x.at) })), el('div', { class: 'note', text: x.outcome }), x.help ? el('div', { class: 'note', text: 'Help needed: ' + x.help }) : null, x.rejected ? el('div', { class: 'note', style: 'color:#a1261b;font-weight:700', text: 'Not counted: it could not be verified' }) : null, evLink(x.evidence), rep2(x))); });
                     app.appendChild(el('details', { class: 'rv-card' }, el('summary', { style: 'cursor:pointer;font-weight:700', text: 'Your follow-ups (' + hf.length + ')' }), ul)); }
                 if (hc.length) { var ul2 = el('ul', { class: 'rv-items' }); hc.slice(0, 15).forEach(function (x) { ul2.appendChild(el('li', {}, el('div', { class: 'meta' }, el('span', { class: 'rv-k', text: 'Check-in' }), el('span', { text: day(x.day) })), el('div', { class: 'note', text: x.did }), x.need ? el('div', { class: 'note', text: 'Needed: ' + x.need }) : null, rep2(x))); });
                     app.appendChild(el('details', { class: 'rv-card' }, el('summary', { style: 'cursor:pointer;font-weight:700', text: 'Your check-ins (' + hc.length + ')' }), ul2)); }
@@ -324,12 +347,14 @@
                                 .filter(function (o) { return o[0] !== 'checkin' && o[0] !== 'followup_list'; }).forEach(function (o) { sel.appendChild(el('option', { value: o[0], text: o[1] })); }); return sel; })()),
                     el('label', {}, el('span', { text: 'Details' }), el('textarea', { name: 'note', required: true, maxlength: 4000,
                         placeholder: (s.labels && s.labels.placeholder) || 'WhatsApp: paste or summarise the post. Check-in: what you did today and what you need. Follow-up list: each learner you contacted, how, and their reply.' })),
+                    el('label', {}, el('span', { text: 'Screenshot of the post (so it can be checked)' }), el('input', { name: 'shot', type: 'file', accept: 'image/*,application/pdf' })),
                     el('label', {}, el('span', { text: s.track === 'social' ? 'Link (required for a published post): the post, a screenshot or document' : 'Link (optional): screenshot or document' }), el('input', { name: 'link', type: 'url', placeholder: 'https://' })),
                     el('button', { class: 'ac-btn ac-btn--primary', type: 'submit', text: 'Submit' }));
                 f.addEventListener('submit', async function (e) {
                     e.preventDefault(); msg.textContent = '';
                     var b = f.querySelector('button'); b.disabled = true;
-                    var res = await sb.rpc('staff_review_submit', { p_kind: f.kind.value, p_note: f.note.value, p_link: f.link.value || null });
+                    var ev = null; try { ev = await upEvidence(f.shot && f.shot.files[0]); } catch (er) { b.disabled = false; return OFL.notice(msg, er.message, 'error'); }
+                    var res = await sb.rpc('staff_item_submit', { p_kind: f.kind.value, p_note: f.note.value, p_link: f.link.value || null, p_evidence: ev });
                     b.disabled = false;
                     if (res.error) return OFL.notice(msg, OFL.friendlyError(res.error), 'error');
                     OFL.toast && OFL.toast('Submitted. Your score is ' + res.data.score + ' of ' + res.data.max + '.');
