@@ -3,7 +3,7 @@
 (function () {
     if (!window.OFL || !OFL.sb) return;
     var NAV = [
-        ['Home', [['/academy/admin/#overview-sec', 'Overview'], ['/academy/staff/review/', 'Performance tracker'], ['/academy/admin/#org-sec', 'Organogram']]],
+        ['Home', [['/academy/admin/#overview-sec', 'Overview'], ['/academy/staff/review/', 'Performance tracker'], ['/academy/staff/', 'Pay, earnings and leave'], ['/academy/admin/#org-sec', 'Organogram']]],
         ['Admissions', [['/academy/admin/invites/', 'Cohort 2 invitations and applications', 'manage_invites'], ['/academy/admin/referrals/', 'Cohort 2 referrals', 'manage_invites'], ['/academy/admin/#app-sec', 'Founding Cohort applications', 'manage_applications'], ['/academy/admin/#inc-sec', 'Signed up, not applied', 'manage_applications']]],
         ['Learners', [['/academy/admin/#learners-sec', 'All learners', 'view_people'], ['/academy/admin/#prog-sec', 'Cohort progress', 'track_progress'], ['/academy/admin/#reviews-sec', 'Project reviews', 'review'], ['/academy/admin/meetings/', '1-to-1 meetings', 'manage_tutoring'], ['/academy/admin/#sch-sec', 'Scholarships', 'manage_scholarships']]],
         ['Courses and content', [['/academy/admin/#courses-sec', 'Courses and lessons', 'manage_content'], ['/academy/admin/#doc-sec', 'Documents', 'view_stats']]],

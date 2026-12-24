@@ -55,7 +55,7 @@
     <main id="main">
         <div class="ac-wrap sp">
             <a id="sp-checklist" href="/academy/staff/review/" hidden style="align-items:center;gap:.75rem;padding:.9rem 1.1rem;margin-bottom:1rem;border-radius:12px;background:linear-gradient(135deg,#0E1A2B,#2453E6);color:#fff;text-decoration:none"><span style="font-size:1.5rem" aria-hidden="true">✅</span><span><b style="display:block" id="sp-cl-t">Your activity checklist</b><span style="opacity:.85;font-size:.9rem" id="sp-cl-s"></span></span></a>
-            <div class="ac-dash-head"><div><h1>Pay and leave</h1><p class="ac-muted" id="sp-sub">Your allowances, how you'd like to be paid, your payments and your leave.</p></div>
+            <div class="ac-dash-head"><div><h1>Pay, earnings and leave</h1><p class="ac-muted" id="sp-sub">Your allowances, how you'd like to be paid, your payments and your leave.</p></div>
                 <div><a class="ac-btn ac-btn--secondary ac-btn--sm" href="/academy/team/">Team calendar</a></div></div>
             <div id="msg"></div>
             <div id="sp-body" hidden>
@@ -83,7 +83,7 @@
                         <div class="ofl-actions"><button class="ac-btn ac-btn--primary" type="submit" id="sp-payout-save" disabled>Save my payment details</button></div>
                     </form>
                 </section>
-                <section class="sp-card"><h2>Your payments</h2><p class="ac-muted ac-small">Payments are made on the last working day of each month. You get an email when each one is paid.</p>
+                <section class="sp-card"><h2>Your payments</h2><p class="ac-muted ac-small">Each payment shows its due date from your offer letter. When it is paid, it is marked Paid here and you get an email.</p>
                     <div class="ac-table-wrap"><table class="ac-table" id="sp-pay"></table></div></section>
                 <section class="sp-card" id="sp-leave-card"><h2>Request leave</h2>
                     <p class="ac-muted" id="sp-leave-rule"></p>
@@ -133,7 +133,7 @@
     <script src="/assets/js/vendor/supabase-2.117.2.js"></script>
     <script src="/assets/js/learn.js?v=20261016b"></script>
     <script src="/assets/js/academy.js?v=20261224a"></script>
-    <script src="/assets/js/staffbar.js?v=20261224d"></script>
+    <script src="/assets/js/staffbar.js?v=20261224e"></script>
     <script>
         (async function () {
             var sb = OFL.sb, el = OFL.el, msg = document.getElementById('msg');

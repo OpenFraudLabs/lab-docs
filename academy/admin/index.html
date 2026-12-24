@@ -138,6 +138,7 @@
         .mw-actions{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.7rem}
         .mw-act{display:flex;flex-direction:column;gap:.2rem;padding:.85rem 1rem;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit;background:#fff;transition:border-color .15s,transform .15s}
         .mw-act:hover{border-color:var(--blue,#2453E6);transform:translateY(-1px)}.mw-act b{font-size:.95rem}.mw-act small{color:var(--ink-3,#5b6b84)}
+        .mw-role-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 2rem}.mw-role-grid>p,.mw-role-grid>ul{grid-column:1/-1}
         .mw-kv{display:flex;justify-content:space-between;gap:1rem;padding:.4rem 0;border-top:1px solid var(--line)}.mw-kv:first-child{border-top:0}.mw-kv span{color:var(--ink-3,#5b6b84)}
     </style>
 </head>
@@ -178,6 +179,7 @@
                 </section>
                 <section class="ac-admin__sec" id="home-sec" hidden>
                     <div class="mw-hero" id="mw-hero"></div>
+                    <div class="org-card" style="margin-top:1rem"><h2 class="mw-h">Your role</h2><div id="mw-role" class="mw-role-grid"></div></div>
                     <div class="ac-kpis" id="mw-kpis"></div>
                     <div class="mw-grid">
                         <div class="org-card" id="mw-today"><h2 class="mw-h">Today</h2><ul class="mw-list" id="mw-today-list"><li class="ac-muted">Loading…</li></ul></div>
@@ -185,8 +187,7 @@
                     </div>
                     <div class="org-card"><h2 class="mw-h">Quick actions</h2><div class="mw-actions" id="mw-actions"></div></div>
                     <div class="mw-grid">
-                        <div class="org-card"><h2 class="mw-h">Your role</h2><div id="mw-role"></div></div>
-                        <div class="org-card"><h2 class="mw-h">Pay and leave</h2><div id="mw-pay"></div></div>
+                        <div class="org-card"><h2 class="mw-h">Pay and earnings</h2><div id="mw-pay"></div></div>
                     </div>
                     <div class="org-card" id="mw-about"><h2 class="mw-h">About you</h2><div id="mw-about-body"></div></div>
                 </section>
@@ -724,7 +725,7 @@
                     } catch (x) { nx.textContent = ''; }
                 })();
                 var GROUPS = [
-                    ['Home', '\uD83C\uDFE0', [['home-sec', 'My work'], ['attention-sec', 'Needs your attention'], ['overview-sec', 'Overview']]],
+                    ['Home', '\uD83C\uDFE0', [['home-sec', 'My work'], ['link:/academy/staff/review/', 'Performance tracker'], ['link:/academy/staff/', 'Pay, earnings and leave'], ['attention-sec', 'Needs your attention'], ['overview-sec', 'Overview']]],
                     ['Company', '\uD83C\uDFE2', [['company-sec', 'CAC registration'], ['blocklist-sec', 'Blocked from roles'], ['link:/academy/admin/#doc-sec', 'Company documents', 'manage_roles']]],
                     ['Admissions', '\uD83D\uDCE5', [['link:/academy/admin/invites/', 'Cohort 2 invitations and applications', 'manage_invites'], ['link:/academy/admin/referrals/', 'Cohort 2 referrals', 'manage_invites'], ['app-sec', 'Founding Cohort applications'], ['inc-sec', 'Signed up, not applied']]],
                     ['Learners', '\uD83C\uDF93', [['learners-sec', 'All learners'], ['photos-sec', 'Profile photos'], ['prog-sec', 'Cohort progress'], ['ext-sec', 'Cohort extension'], ['reviews-sec', 'Project reviews'], ['integ-sec', 'Academic integrity'], ['link:/academy/admin/meetings/', '1-to-1 meetings', 'manage_tutoring'], ['sch-sec', 'Scholarships']]],
@@ -2414,7 +2415,7 @@
                  ['/academy/team/', 'Team calendar', 'Meetings and cohort sessions', null],
                  ['#org-sec', 'Organogram', 'Who reports to whom', null],
                  ['/newsletter/', 'Fraud Watch newsletter', 'Read every monthly issue', null],
-                 ['/academy/staff/', 'Pay and leave', 'Stipend, payout details and leave', null]].forEach(function (a) {
+                 ['/academy/staff/', 'Pay, earnings and leave', 'Stipend, payments received and leave', null]].forEach(function (a) {
                     if (a[3] && !can(a[3])) return;
                     var key = a[0].charAt(0) === '#' ? a[0].slice(1) : 'link:' + a[0]; if (isHidden(key)) return;
                     A.appendChild(el('a', { class: 'mw-act', href: a[0] }, el('b', { text: a[1] }), el('small', { text: a[2] })));
