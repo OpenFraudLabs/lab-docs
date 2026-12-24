@@ -196,6 +196,15 @@
         .og-coord-row{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap;position:relative}
         .og-coord-line{width:2px;height:26px;background:#C9D4EA}
         .og-coord{padding-bottom:.2rem;border-bottom:2px solid #C9D4EA;margin-bottom:1.2rem}
+        .og-click{cursor:pointer;transition:transform .15s,box-shadow .15s}.og-click:hover,.og-click:focus-visible{transform:translateY(-2px);box-shadow:0 10px 24px rgba(14,26,43,.12);outline:none}
+        .og-course{font-size:.82rem;font-weight:700;color:#1B3A8A}
+        .lp-dlg{border:0;border-radius:18px;padding:0;width:min(860px,94vw);max-height:90vh;box-shadow:0 30px 80px rgba(14,26,43,.35)}.lp-dlg::backdrop{background:rgba(14,26,43,.55)}
+        .lp-in{padding:1.4rem 1.5rem;position:relative;overflow:auto;max-height:90vh}.lp-x{position:absolute;right:1rem;top:.8rem;border:0;background:#EEF2FB;width:36px;height:36px;border-radius:50%;font-size:1.3rem;cursor:pointer}
+        .lp-head{display:flex;gap:1rem;align-items:center;margin-bottom:1rem}.lp-head .og-av{width:76px;height:76px;margin:0}
+        .lp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 1.5rem}
+        .lp-lessons{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}.lp-lessons li{display:flex;gap:.7rem;align-items:center;padding:.5rem .7rem;border:1px solid var(--line);border-radius:10px}
+        .lp-lessons li.is-done{background:#F2FAF5;border-color:#CDE9D7}.lp-n{width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;font-size:.8rem;font-weight:700;background:#EEF2FB;flex:none}
+        .lp-lessons li.is-done .lp-n{background:#1f6b47;color:#fff}.lp-t small{display:block;color:var(--ink-3,#5b6b84)}
         .og-filters{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1rem}.og-filters input{flex:1;min-width:220px}
         .og-filters input,.og-filters select{padding:.6rem .8rem;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
         .og-card .og-acts a{padding:.25rem .55rem}
@@ -575,6 +584,7 @@
                         
                         <div id="og-lstats" class="og-lstats"></div>
                         <div id="og-learner-grid" class="og-grid og-grid--l"></div>
+                        <dialog id="lp-dlg" class="lp-dlg"><div class="lp-in"><button type="button" class="lp-x" aria-label="Close" onclick="this.closest('dialog').close()">×</button><div id="lp-body"></div></div></dialog>
                     </div>
                 </section>
                 <section class="ac-admin__sec" id="analysis-sec" data-cap="view_people">
@@ -2423,6 +2433,46 @@
                     D.appendChild(card);
                 });
             })();
+            async function learnerProfile(id) {
+                var dlg = document.getElementById('lp-dlg'), B = document.getElementById('lp-body'); B.textContent = 'Loading\u2026'; dlg.showModal();
+                var r = await sb.rpc('learner_profile', { p_user: id }); if (r.error) { B.textContent = OFL.friendlyError(r.error); return; }
+                var d = r.data, b = d.background || {}; B.textContent = '';
+                function dt(t, o) { return t ? new Date(t).toLocaleDateString('en-GB', o || { day: 'numeric', month: 'short', year: 'numeric' }) : '-'; }
+                var done = (d.lessons || []).filter(function (l) { return l.completed_at; }).length, tot = (d.course && d.course.total) || (d.lessons || []).length;
+                var head = el('div', { class: 'lp-head' }, ogAv(d.name, d.photo), el('div', {}, el('h2', { style: 'margin:0', text: d.name }),
+                    el('div', { class: 'og-tags', style: 'margin-top:.35rem' }, d.course ? el('span', { class: 'og-tag', text: '\uD83D\uDCDA ' + d.course.title }) : null,
+                        (d.cohorts || []).map(function (c) { return el('span', { class: 'og-tag', text: c.cohort }); }), d.extended ? el('span', { class: 'og-tag is-warm', text: 'Extended from Founding Cohort' }) : null,
+                        d.enrollment_no ? el('span', { class: 'og-tag is-good', text: d.enrollment_no }) : el('span', { class: 'og-tag is-warm', text: 'No enrollment number yet' }),
+                        (d.certificates || []).length ? el('span', { class: 'og-tag is-good', text: '\uD83C\uDF93 Graduated' }) : null)));
+                B.appendChild(head);
+                var k = el('div', { class: 'ac-kpis ac-kpis--sm' });
+                [[done + ' / ' + tot, 'Lessons passed'], [String(d.practice_solved || 0), 'Practice solved'], [Math.round((d.minutes_total || 0) / 60 * 10) / 10 + ' h', 'Time learning'], [String(d.days_active || 0), 'Days active'], [dt(d.last_active, { day: 'numeric', month: 'short' }), 'Last active']]
+                    .forEach(function (q) { k.appendChild(el('div', { class: 'ac-kpi' }, el('strong', { text: q[0] }), el('span', { text: q[1] }))); });
+                B.appendChild(k);
+                B.appendChild(el('div', { class: 'rl-bar', style: 'margin:.2rem 0 1rem' }, el('i', { style: 'width:' + (tot ? Math.round(100 * done / tot) : 0) + '%' })));
+                var about = el('div', { class: 'lp-grid' });
+                function kv2(kk, v) { if (v) about.appendChild(el('div', { class: 'mw-kv' }, el('span', { text: kk }), el('b', { text: v }))); }
+                kv2('Location', [b.city, cname(b.country)].filter(Boolean).join(', ')); kv2('Work', human(b.employment)); kv2('Industry', human(b.industry)); kv2('Education', human(b.education));
+                kv2('Python before', human(b.python_level)); kv2('Data before', human(b.data_level)); kv2('Goal', human(b.goal)); kv2('Hobbies', b.hobbies);
+                kv2('Joined', dt(d.joined)); kv2('WhatsApp', d.phone); kv2('Email', d.email);
+                if (b.bio) B.appendChild(el('p', { style: 'margin:.2rem 0 .8rem', text: '\u201C' + b.bio + '\u201D' }));
+                B.appendChild(about);
+                if (d.phone) { var wa = d.phone.replace(/[^\d+]/g, ''); if (/^0\d{10}$/.test(wa)) wa = '234' + wa.slice(1); wa = wa.replace(/^\+/, '');
+                    B.appendChild(el('div', { class: 'ofl-actions', style: 'margin:.6rem 0' }, el('a', { class: 'ac-btn ac-btn--primary ac-btn--sm', href: 'https://wa.me/' + wa, target: '_blank', rel: 'noopener', text: 'Chat on WhatsApp' }),
+                        el('a', { class: 'ac-btn ac-btn--secondary ac-btn--sm', href: '/academy/staff/review/#followup', text: 'Log a follow-up' }))); }
+                B.appendChild(el('h3', { class: 'og-h', text: 'Learning history' }));
+                var tl = el('ol', { class: 'lp-lessons' });
+                (d.lessons || []).forEach(function (l) { tl.appendChild(el('li', { class: l.completed_at ? 'is-done' : '' }, el('span', { class: 'lp-n', text: l.completed_at ? '\u2713' : String(l.n) }),
+                    el('span', { class: 'lp-t' }, el('b', { text: 'Lesson ' + l.n + ': ' + l.title }), el('small', { text: l.completed_at ? 'Passed ' + dt(l.completed_at, { day: 'numeric', month: 'short' }) + (l.best_score != null ? ' \u00b7 best ' + Math.round(l.best_score * 100) + '%' : '') + (l.attempts ? ' \u00b7 ' + l.attempts + ' attempt' + (l.attempts === 1 ? '' : 's') : '') : (l.attempts ? l.attempts + ' attempt' + (l.attempts === 1 ? '' : 's') + ', not passed yet' : 'Not started') })))); });
+                B.appendChild(tl);
+                if ((d.capstones || []).length) { B.appendChild(el('h3', { class: 'og-h', text: 'Projects' })); var cu = el('ul', { class: 'mw-list' }); d.capstones.forEach(function (c) { cu.appendChild(el('li', {}, el('b', { text: human(c.assignment) || 'Capstone' }), el('small', { class: 'ac-muted', text: human(c.status) + ' \u00b7 ' + dt(c.submitted_at) })); }); B.appendChild(cu); }
+                B.appendChild(el('h3', { class: 'og-h', text: 'Follow-ups and reminders' }));
+                var fu = el('ul', { class: 'mw-list' });
+                (d.followups || []).forEach(function (f) { fu.appendChild(el('li', {}, el('span', {}, el('b', { text: (f.by || 'Staff') + ' \u00b7 ' + human(f.channel) }), el('small', { style: 'display:block', text: f.outcome + (f.help ? ' \u00b7 Help: ' + f.help : '') })), el('small', { class: 'ac-muted', text: dt(f.at, { day: 'numeric', month: 'short' }) }))); });
+                (d.reminders || []).forEach(function (m) { fu.appendChild(el('li', {}, el('span', { text: 'Progress reminder sent' + (m.deadline ? ' (deadline ' + dt(m.deadline, { day: 'numeric', month: 'short' }) + ')' : '') }), el('small', { class: 'ac-muted', text: dt(m.at, { day: 'numeric', month: 'short' }) }))); });
+                if (!fu.childNodes.length) fu.appendChild(el('li', { class: 'ac-muted', text: 'No follow-ups logged yet.' }));
+                B.appendChild(fu);
+            }
             var COORD = null, LDIR = null, CC = { NG: 'Nigeria', GH: 'Ghana', KE: 'Kenya', ZA: 'South Africa', US: 'United States', GB: 'United Kingdom', UK: 'United Kingdom', CA: 'Canada', CM: 'Cameroon', RW: 'Rwanda', UG: 'Uganda', TZ: 'Tanzania', ET: 'Ethiopia', EG: 'Egypt', BJ: 'Benin', TG: 'Togo', SN: 'Senegal', CI: "C\u00f4te d'Ivoire" };
             function cname(c) { return c ? (CC[String(c).toUpperCase()] || c) : c; }
             function human(g) { return g ? String(g).replace(/_/g, ' ').replace(/^./, function (m) { return m.toUpperCase(); }) : g; }
@@ -2460,7 +2510,9 @@
                     if (x.country) tags.appendChild(el('span', { class: 'og-tag', text: '\uD83D\uDCCD ' + (x.city ? x.city + ', ' : '') + cname(x.country) }));
                     (x.hobbies || '').split(/[,;]+/).map(function (h) { return h.trim(); }).filter(Boolean).slice(0, 4).forEach(function (h) { tags.appendChild(el('span', { class: 'og-tag is-warm', text: h })); });
                     if (x.graduated) tags.appendChild(el('span', { class: 'og-tag is-good', text: '\uD83C\uDF93 Graduated' }));
-                    var card = el('div', { class: 'og-p' }, el('div', { class: 'og-p-top' }, ogAv(x.name, x.photo), el('div', {}, el('b', { text: x.name }), el('small', { text: (x.cohort || '') + ' \u00b7 ' + x.lessons + ' lesson' + (x.lessons === 1 ? '' : 's') + ' passed' }))));
+                    var card = el('div', { class: 'og-p og-click', tabindex: '0', role: 'button', 'aria-label': 'Open profile and learning history of ' + x.name, onclick: function () { learnerProfile(x.id); }, onkeydown: function (e) { if (e.key === 'Enter') learnerProfile(x.id); } },
+                        el('div', { class: 'og-p-top' }, ogAv(x.name, x.photo), el('div', {}, el('b', { text: x.name }), el('small', { text: (x.cohort || '') + ' \u00b7 ' + x.lessons + ' lesson' + (x.lessons === 1 ? '' : 's') + ' passed' }))));
+                    if (x.course) card.appendChild(el('div', { class: 'og-course', text: '\uD83D\uDCDA ' + x.course }));
                     if (x.bio) card.appendChild(el('p', { text: x.bio })); else if (x.goal) card.appendChild(el('p', { text: 'Goal: ' + human(x.goal) }));
                     if (x.field || x.employment) card.appendChild(el('p', { class: 'ac-small', style: 'color:var(--ink-3,#5b6b84)', text: [x.employment, x.field].filter(Boolean).join(' \u00b7 ') }));
                     if (tags.childNodes.length) card.appendChild(tags);
