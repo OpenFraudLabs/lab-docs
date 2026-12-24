@@ -2226,7 +2226,8 @@
                     tile('Performance this fortnight', rv.score + ' / ' + rv.max, rv.pct + '% \u00b7 target ' + rv.target + ' (90%)', rv.met ? 'is-good' : (rv.pct < 50 ? 'is-warn' : ''));
                     tile('Daily duties done today', doneToday + ' / 2', social ? 'Published post and check-in' : 'WhatsApp post and check-in', doneToday === 2 ? 'is-good' : 'is-warn');
                     tile(social ? 'Content calendars' : 'Portal messages', rv.portal + ' / ' + rv.portal_max, 'This fortnight' + (social ? '' : ', counted automatically'));
-                } else tile('Performance tracker', c.start_on ? d8(c.start_on) : 'Not started', c.start_on ? 'Starts on your first day, one fortnight at a time' : 'Your manager will start it');
+                } else tile('Performance tracker starts', c.start_on ? d8(c.start_on) : 'Soon', c.start_on ? 'On your first day, one fortnight at a time' : 'Your manager will start it');
+                if (!active) document.querySelector('#mw-today .mw-h').textContent = 'Your daily duties' + (c.start_on ? ' from ' + d8(c.start_on) : '');
                 // Today
                 var tl = document.getElementById('mw-today-list'); tl.textContent = '';
                 function row(done, label, sub, btn) { tl.appendChild(el('li', {}, el('span', { class: 'mw-t' }, el('span', { class: 'mw-dot' + (done ? ' ok' : ''), text: done ? '\u2713' : '' }), el('span', {}, el('b', { text: label }), sub ? el('small', { class: 'ac-muted', style: 'display:block', text: sub }) : null)), btn || null)); }
@@ -2259,6 +2260,8 @@
                         var g = el('div', { class: 'ac-kpis ac-kpis--sm', style: 'grid-template-columns:repeat(2,1fr)' });
                         [['On track', cnt.on, 'is-good'], ['Behind schedule', cnt.behind, 'is-warn'], ['No lesson passed', cnt.none, 'is-warn'], ['Not active', cnt.quiet, 'is-warn']].forEach(function (q) { g.appendChild(el('div', { class: 'ac-kpi' + (q[1] ? ' ' + q[2] : '') }, el('strong', { text: String(q[1]) }), el('span', { text: q[0] }))); });
                         lb.appendChild(g);
+                        tile('Learners with a place', String(cnt.on + cnt.behind + cnt.none + cnt.quiet), m.cohort && m.cohort.title ? m.cohort.title : '');
+                        tile('Need a follow-up', String(cnt.behind + cnt.none + cnt.quiet), 'Behind, not started or not active', (cnt.behind + cnt.none + cnt.quiet) ? 'is-warn' : 'is-good');
                         var L = { behind: 'behind', none: 'no lesson yet', quiet: 'not active' }, ul = el('ul', { class: 'mw-list' });
                         list.sort(function (a, b) { return a[0].lessons_passed - b[0].lessons_passed; }).slice(0, 5).forEach(function (q) {
                             var x = q[0]; ul.appendChild(el('li', {}, el('span', {}, el('b', { text: x.name }), el('small', { class: 'ac-muted', style: 'display:block', text: x.lessons_passed + ' lesson' + (x.lessons_passed === 1 ? '' : 's') + ' passed \u00b7 ' + L[q[1]] + (x.reminded_at ? ' \u00b7 reminded ' + d8(x.reminded_at) : '') })))); });
@@ -2292,6 +2295,10 @@
                 // pay
                 var P = document.getElementById('mw-pay'); P.textContent = '';
                 (st.comp || []).forEach(function (x) { kv(P, x.label, naira(x.amount_minor) + ' a month'); });
+                if (!(st.comp || []).length && c.stipend) {
+                    kv(P, 'Stipend', '\u20A6' + Number(c.stipend).toLocaleString('en-NG') + ' a month' + (c.stipend_day ? ', on the ' + c.stipend_day + (c.stipend_day === 1 ? 'st' : c.stipend_day === 2 ? 'nd' : c.stipend_day === 3 ? 'rd' : 'th') : ''));
+                    if (c.data_allowance) kv(P, 'Data allowance', '\u20A6' + Number(c.data_allowance).toLocaleString('en-NG') + ' a month');
+                }
                 var nextPay = (st.payments || []).filter(function (x) { return x.status !== 'paid' && x.due_on; }).sort(function (a, b) { return a.due_on < b.due_on ? -1 : 1; })[0];
                 if (nextPay) kv(P, 'Next payment', nextPay.label + ', ' + naira(nextPay.amount_minor) + ' on ' + d8(nextPay.due_on));
                 kv(P, 'Payout details', st.payout ? 'Given' : 'Not given yet');
