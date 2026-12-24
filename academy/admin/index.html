@@ -248,6 +248,7 @@
                 </section>
                 <section class="ac-admin__sec" id="home-sec" hidden>
                     <div class="mw-hero" id="mw-hero"></div>
+                    <div class="org-card" id="mw-onb" style="margin-top:1rem;border:2px solid #F0C24B;background:#FFFBEF" hidden></div>
                     <div class="org-card" style="margin-top:1rem"><h2 class="mw-h">Your role</h2><div id="mw-role"></div></div>
                     <div class="ac-kpis" id="mw-kpis"></div>
                     <div class="mw-grid">
@@ -2623,9 +2624,9 @@
                     tile('Performance this fortnight', rv.pct + '%', rv.score + ' of ' + rv.max + ' points \u00b7 target 90% \u00b7 extra work counts above 100%', rv.met ? 'is-good' : (rv.pct < 50 ? 'is-warn' : ''));
                     tile('Daily duties done today', doneToday + ' / 2', social ? 'Published post and check-in' : 'WhatsApp post and check-in', doneToday === 2 ? 'is-good' : 'is-warn');
                     tile(social ? 'Content calendars' : 'Portal messages', rv.portal + ' / ' + rv.portal_max, 'This fortnight' + (social ? '' : ', counted automatically'));
-                } else tile('Performance tracker starts', c.start_on ? d8(c.start_on) : 'Soon', c.start_on ? 'On your first day, one fortnight at a time' : 'Your manager will start it');
+                } else tile('Scored duties start', rv.starts_on ? d8(rv.starts_on) : (c.start_on ? d8(c.start_on) : 'Soon'), 'Counted Monday to Friday, one fortnight at a time');
                 if (rv.outcome) tile((rv.outcome.cohorts || []).join(', ') + ' graduates', rv.outcome.graduates + ' / ' + rv.outcome.learners, 'Certificates earned by ' + (rv.outcome.deadline ? d8(rv.outcome.deadline, { day: 'numeric', month: 'short', year: 'numeric' }) : 'the end of your contract'), rv.outcome.graduates ? 'is-good' : '');
-                if (!active) document.querySelector('#mw-today .mw-h').textContent = 'Your daily duties' + (c.start_on ? ' from ' + d8(c.start_on) : '');
+                if (!active) document.querySelector('#mw-today .mw-h').textContent = 'Your weekday duties' + (rv.starts_on ? ' from ' + d8(rv.starts_on) : (c.start_on ? ' from ' + d8(c.start_on) : ''));
                 // Today
                 var tl = document.getElementById('mw-today-list'); tl.textContent = '';
                 function row(done, label, sub, btn) { tl.appendChild(el('li', {}, el('span', { class: 'mw-t' }, el('span', { class: 'mw-dot' + (done ? ' ok' : ''), text: done ? '\u2713' : '' }), el('span', {}, el('b', { text: label }), sub ? el('small', { class: 'ac-muted', style: 'display:block', text: sub }) : null)), btn || null)); }
@@ -2637,10 +2638,10 @@
                     row(rv.followup >= 1, social ? 'Results report' : 'Learner follow-up list', rv.followup >= 1 ? 'Submitted' : 'Due ' + d8(rv.followup_due), rv.followup >= 1 ? null : go('/academy/staff/review/', 'Submit'));
                     row(todayKinds.checkin, 'Evening check-in', todayKinds.checkin ? 'Done for today' : 'What you did today and what you need', todayKinds.checkin ? null : go('/academy/staff/review/#checkin', 'Check in'));
                 } else {
-                    row(false, social ? 'A published post every day' : 'A WhatsApp group post every day', 'Counts from ' + (c.start_on ? d8(c.start_on) : 'your first day'));
+                    row(false, social ? 'A published post every weekday' : 'A WhatsApp group post every weekday', 'Counts from ' + (rv.starts_on ? d8(rv.starts_on) : (c.start_on ? d8(c.start_on) : 'your first day')) + ', Monday to Friday');
                     row(false, social ? 'A content calendar every week' : 'A portal message at least every two days', social ? 'Submitted on the tracker' : 'Counted automatically');
                     row(false, social ? 'A results report each fortnight' : 'A learner follow-up list each fortnight', 'Who you contacted, how, and their reply');
-                    row(false, 'An evening check-in every day', 'You can already check in and log follow-ups', go('/academy/staff/review/#checkin', 'Open'));
+                    row(false, 'An evening check-in every weekday', 'You can already check in and log follow-ups', go('/academy/staff/review/#checkin', 'Open'));
                 }
                 // learners
                 var lb = document.getElementById('mw-learners-body');
@@ -2686,6 +2687,19 @@
                     var key = a[0].charAt(0) === '#' ? a[0].slice(1) : 'link:' + a[0]; if (isHidden(key)) return;
                     A.appendChild(el('a', { class: 'mw-act', href: a[0] }, el('b', { text: a[1] }), el('small', { text: a[2] })));
                 });
+                // onboarding
+                var ob = PREVIEW ? PREVIEW.onboarding : ((await sb.rpc('staff_onboarding_mine')).data || null);
+                if (ob && ob.items) {
+                    var obLeft = ob.items.filter(function (i) { return !i.done; }).length, obStarted = ob.scored_from && ob.scored_from <= today;
+                    if (obLeft || !obStarted) {
+                        var OB = document.getElementById('mw-onb'); OB.hidden = false; OB.textContent = '';
+                        OB.appendChild(el('h2', { class: 'mw-h', text: 'Onboarding' + (obLeft ? ': ' + obLeft + ' step' + (obLeft === 1 ? '' : 's') + ' left' : ': all done') }));
+                        OB.appendChild(el('p', { class: 'ac-small', style: 'margin:-.3rem 0 .6rem', text: (ob.start_on ? d8(ob.start_on, { weekday: 'long', day: 'numeric', month: 'long' }) : 'Your first days') + (ob.scored_from ? ' to ' + d8(new Date(new Date(ob.scored_from + 'T12:00:00').getTime() - 864e5).toISOString().slice(0, 10), { weekday: 'long', day: 'numeric', month: 'long' }) : '') + ' is onboarding. Your scored duties start on ' + (ob.scored_from ? d8(ob.scored_from, { weekday: 'long', day: 'numeric', month: 'long' }) : 'your first working day') + ', counted Monday to Friday.' }));
+                        var ol = el('ul', { class: 'mw-list' });
+                        ob.items.forEach(function (i) { ol.appendChild(el('li', {}, el('span', { class: 'mw-t' }, el('span', { class: 'mw-dot' + (i.done ? ' ok' : ''), text: i.done ? '\u2713' : '' }), el('b', { text: i.label })), !i.done && i.link && !PREVIEW ? go(i.link, 'Do it') : null)); });
+                        OB.appendChild(ol);
+                    }
+                }
                 // role
                 var R = document.getElementById('mw-role'); R.textContent = ''; R.className = 'rl';
                 function kv(box, k, v) { box.appendChild(el('div', { class: 'mw-kv' }, el('span', { text: k }), el('b', { text: v }))); }

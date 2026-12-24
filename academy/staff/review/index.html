@@ -202,6 +202,18 @@
                     app.appendChild(el('div', { class: 'rv-card' }, el('h2', { text: 'Submissions' }), itemList(s.items, true, loadAdmin)));
                 });
             }
+            function onboardingCard(ob, who) {
+                if (!ob || !ob.items) return null;
+                var left = ob.items.filter(function (i) { return !i.done; }).length;
+                var started = ob.scored_from && new Date(ob.scored_from + 'T00:00:00') <= new Date();
+                if (!left && started) return null;
+                var ul = el('ul', { class: 'rv-items' });
+                ob.items.forEach(function (i) { ul.appendChild(el('li', { style: i.done ? 'opacity:.75' : '' }, el('div', { class: 'meta' }, el('span', { class: 'rv-k', style: i.done ? 'background:#1f6b47;color:#fff' : '', text: i.done ? '\u2713 Done' : 'To do' }), el('b', { text: i.label })),
+                    !i.done && i.link && !who ? el('a', { href: i.link, text: 'Do it now \u2192' }) : null)); });
+                var when = function (d) { return new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); };
+                return el('div', { class: 'rv-card', style: 'border:2px solid #F0C24B;background:#FFFBEF' }, el('h2', { text: 'Onboarding' + (left ? ': ' + left + ' to do' : ': complete') }),
+                    el('p', { class: 'ac-muted ac-small', text: (ob.start_on ? 'From ' + when(ob.start_on) : 'Your first days') + ' are for onboarding: your onboarding call and documents.' + (ob.scored_from ? ' Scored duties start on ' + when(ob.scored_from) + ', counted Monday to Friday.' : '') }), ul);
+            }
             function outcomeCard(s, who) {
                 var o = s.outcome; if (!o) return null;
                 var pc = o.learners ? Math.round(100 * o.graduates / o.learners) : 0;
@@ -230,6 +242,7 @@
                     el('b', { text: 'Viewing ' + (d.name || d.email) + '\u2019s portal (read-only).' }),
                     el('p', { class: 'ac-small', style: 'margin:.3rem 0 0', text: 'Role: ' + ({ intern: 'Intern', hr: 'HR', admin: 'Admin', instructor: 'Instructor', reviewer: 'Reviewer', analyst: 'Analyst', finance: 'Finance', scholarship: 'Scholarship officer' }[d.role] || d.role || '-') + ' \u00b7 Can: ' + ((d.caps || []).map(function (k) { return ({ send_messages: 'email learners and post in chat', track_progress: 'track learner progress', organise_meetings: 'organise meetings', view_people: 'see learners', manage_applications: 'run applications', view_staff: 'see the staff list', review: 'grade projects', manage_content: 'edit courses', view_stats: 'see stats' })[k] || k; }).join(', ') || 'nothing extra') + ' \u00b7 People reporting to them: ' + (d.team_count || 0) + '. Nothing you do here is done as them, and this view is logged.' }),
                     el('div', { class: 'mvp-cta', style: 'display:flex;gap:.5rem;margin-top:.6rem' }, el('a', { class: 'ac-btn ac-btn--sm', href: '/academy/staff/review/', text: 'Back to all staff' }), el('a', { class: 'ac-btn ac-btn--sm ac-btn--ghost', href: '/academy/admin/#org-sec', text: 'Organogram' }))));
+                var obc2 = onboardingCard(d.onboarding, first); if (obc2) app.appendChild(obc2);
                 if (!s.active) { app.appendChild(notStarted(s, first)); var hc0 = historyCard(s); if (hc0) app.appendChild(hc0); return; }
                 scoreBlock(s).forEach(function (n) { app.appendChild(n); });
                 var oc1 = outcomeCard(s, first); if (oc1) app.appendChild(oc1);
@@ -299,6 +312,7 @@
             async function loadMine() {
                 var r = await sb.rpc('staff_review_mine'); if (r.error) return OFL.notice(msg, OFL.friendlyError(r.error), 'error');
                 var s = r.data || {}; app.textContent = '';
+                try { var obr = await sb.rpc('staff_onboarding_mine'); var obc = onboardingCard(obr.data); if (obc) app.appendChild(obc); } catch (e) {}
                 if (!s.active) { app.appendChild(notStarted(s)); await workCards(loadMine); var h0 = historyCard(s); if (h0) app.appendChild(h0); return loadTeam(); }
                 scoreBlock(s).forEach(function (n) { app.appendChild(n); });
                 var oc0 = outcomeCard(s); if (oc0) app.appendChild(oc0);
