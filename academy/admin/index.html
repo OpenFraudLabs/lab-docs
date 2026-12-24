@@ -680,7 +680,7 @@
                     ['Learners', '\uD83C\uDF93', [['learners-sec', 'All learners'], ['prog-sec', 'Cohort progress'], ['ext-sec', 'Cohort extension'], ['reviews-sec', 'Project reviews'], ['integ-sec', 'Academic integrity'], ['link:/academy/admin/meetings/', '1-to-1 meetings', 'manage_tutoring'], ['sch-sec', 'Scholarships']]],
                     ['Courses and content', '\uD83D\uDCDA', [['courses-sec', 'Courses and lessons'], ['doc-sec', 'Documents']]],
                     ['Hiring and team', '\uD83D\uDC65', [['roles-sec', 'Internship applications'], ['link:/academy/admin/positions/', 'Positions (careers page)', 'manage_applications'], ['staff-sec', 'Staff and roles'], ['link:/academy/admin/pay/', 'Staff pay and leave', 'pay_or_leave'], ['org-sec', 'Organogram'], ['link:/academy/staff/review/', 'Performance tracker'], ['link:/academy/admin/rewards/', 'Rewards', 'manage_rewards'], ['link:/academy/team/', 'Team calendar']]],
-                    ['Messages', '\u2709\uFE0F', [['link:/academy/admin/messages/', 'Email learners', 'send_messages'], ['link:/academy/chat/', 'Learner chat']]],
+                    ['Messages', '\u2709\uFE0F', [['link:/academy/admin/messages/', 'Email learners', 'send_messages'], ['link:/academy/chat/', 'Learner chat'], ['link:/newsletter/', 'Fraud Watch newsletter']]],
                     ['Sponsors', '\uD83E\uDD1D', [['partners-sec', 'Sponsor enquiries'], ['link:/academy/partners/', 'Sponsor learners page', 'manage_learners']]],
                     ['Reports and money', '\uD83D\uDCCA', [['analysis-sec', 'Learning analysis'], ['funnel-sec', 'Lesson funnel'], ['who-sec', 'Who is learning'], ['finance-sec', 'Finance'], ['waitlist-sec', 'Payment waitlist'], ['nlstats-sec', 'Fraud Watch readers']]],
                     ['Products', '\uD83D\uDEE1\uFE0F', [['link:/checkam/admin/', 'CheckAm scam checker', 'manage_roles']]]];
@@ -2279,6 +2279,7 @@
                  ['#analysis-sec', 'Learning analysis', 'Pass rate, hours and top learners', 'track_progress'],
                  ['/academy/team/', 'Team calendar', 'Meetings and cohort sessions', null],
                  ['#org-sec', 'Organogram', 'Who reports to whom', null],
+                 ['/newsletter/', 'Fraud Watch newsletter', 'Read every monthly issue', null],
                  ['/academy/staff/', 'Pay and leave', 'Stipend, payout details and leave', null]].forEach(function (a) {
                     if (a[3] && !can(a[3])) return;
                     A.appendChild(el('a', { class: 'mw-act', href: a[0] }, el('b', { text: a[1] }), el('small', { text: a[2] })));
