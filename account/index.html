@@ -136,6 +136,14 @@
                                 </div>
                             </div>
                         </div>
+                        <form id="about-form" class="au-form au-block" novalidate>
+                            <h2>About you</h2>
+                            <p class="ac-muted ac-small" style="margin:-.3rem 0 .6rem">Shown to the Open Fraud Labs team on your learner card, with your approved photo.</p>
+                            <label class="au-field"><span>A line about you</span><textarea name="bio" rows="2" maxlength="400" placeholder="e.g. Accountant in Lagos learning data science to move into analytics."></textarea></label>
+                            <label class="au-field"><span>Hobbies</span><input name="hobbies" maxlength="200" placeholder="e.g. football, reading, music"></label>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem"><label class="au-field"><span>Country</span><input name="country" maxlength="80"></label><label class="au-field"><span>City</span><input name="city" maxlength="80"></label></div>
+                            <button class="ac-btn ac-btn--secondary" type="submit">Save</button>
+                        </form>
                         <form id="profile-form" class="au-form au-block">
                             <h2>Name on your certificates</h2>
                             <label class="au-field"><span class="u-sr-only">Full name</span><input name="full_name" required maxlength="120" autocomplete="name"></label>
@@ -245,8 +253,14 @@
                     f.value = ''; renderPhoto(user);
                 };
             }
+            async function renderAbout() {
+                var f = document.getElementById('about-form'); var d = (await sb.rpc('learner_about_mine')).data || {};
+                ['bio', 'hobbies', 'country', 'city'].forEach(function (k) { if (d[k]) f[k].value = d[k]; });
+                f.onsubmit = async function (e) { e.preventDefault(); var r = await sb.rpc('learner_about_update', { p_bio: f.bio.value, p_hobbies: f.hobbies.value, p_country: f.country.value, p_city: f.city.value });
+                    if (r.error) return OFL.notice(msg, OFL.friendlyError(r.error), 'error'); OFL.notice(msg, 'Saved.', 'success'); };
+            }
             async function renderProfile(user) {
-                renderPhoto(user);
+                renderPhoto(user); renderAbout();
                 authBox.hidden = true; profileBox.hidden = false;
                 document.getElementById('me-email').textContent = user.email;
                 sb.rpc('my_enrollment_no').then(function (r) { var d = r.data; if (d && d.enrollment_no) document.getElementById('me-email').after(el('p', { class: 'ac-enrolno' }, el('span', { text: 'Enrollment number' }), el('b', { class: 'num', text: d.enrollment_no }))); });
