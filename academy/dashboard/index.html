@@ -149,6 +149,22 @@
                 <div class="dx-stat dx-stat--g" id="t-eno"><span class="dx-stat__ic" aria-hidden="true">🎓</span><span><span class="dx-stat__l">Enrollment number</span><span class="dx-stat__v is-small">&hellip;</span></span></div>
             </div>
             <div id="msg"></div>
+            <div id="photo-need" hidden></div>
+            <script>
+            window.addEventListener('load', async function () {
+                if (!window.OFL || !OFL.sb) return;
+                var u = await OFL.getUser(); if (!u) return;
+                var r = await OFL.sb.rpc('my_photo_requirement'); var d = r.data; if (r.error || !d || d.has_photo || !d.needs_enrollment) return;
+                var box = document.getElementById('photo-need'); box.hidden = false;
+                var when = d.onboarding_at ? new Date(d.onboarding_at).toLocaleString('en-GB', { timeZone: 'Africa/Lagos', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }) : null;
+                box.innerHTML = '';
+                box.appendChild(OFL.el('a', { href: '/account/#photo-card', style: 'display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;padding:1rem 1.2rem;margin:0 0 1.2rem;border-radius:14px;background:#FFF5DA;border:1px solid #F0C24B;color:#3D2E00;text-decoration:none' },
+                    OFL.el('span', { style: 'font-size:1.6rem', text: '\uD83D\uDCF7' }),
+                    OFL.el('span', { style: 'flex:1;min-width:220px' }, OFL.el('b', { style: 'display:block', text: d.rejected ? 'Please upload a different profile photo' : (d.waiting ? 'Upload your profile photo to unlock your enrollment number' : 'Upload your profile photo before onboarding') }),
+                        OFL.el('span', { text: d.waiting ? 'Your enrollment number and lessons are waiting. They open as soon as you upload a clear photo of your face.' : 'You need a profile photo to receive your enrollment number' + (when ? ' at onboarding on ' + when : ' at onboarding') + '. It takes a minute.' })),
+                    OFL.el('span', { class: 'ac-btn ac-btn--primary ac-btn--sm', text: 'Upload photo' })));
+            });
+            </script>
             <div class="ac-dash-chips" id="dash-chips"></div>
             <div id="dx-body"></div>
             <h2 class="dx-h">Quick actions</h2>

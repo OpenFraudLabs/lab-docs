@@ -140,6 +140,22 @@
         .mw-act:hover{border-color:var(--blue,#2453E6);transform:translateY(-1px)}.mw-act b{font-size:.95rem}.mw-act small{color:var(--ink-3,#5b6b84)}
         .mw-role-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 2rem}.mw-role-grid>p,.mw-role-grid>ul{grid-column:1/-1}
         .mw-kv{display:flex;justify-content:space-between;gap:1rem;padding:.4rem 0;border-top:1px solid var(--line)}.mw-kv:first-child{border-top:0}.mw-kv span{color:var(--ink-3,#5b6b84)}
+        .rl{display:grid;gap:1.1rem}
+        .rl-head{display:flex;flex-wrap:wrap;gap:1rem 1.5rem;align-items:center}
+        .rl-av{display:inline-grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#2453E6,#0E1A2B);color:#fff;font-weight:700;overflow:hidden;flex:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #E3E9F7}
+        .rl-av img{width:100%;height:100%;object-fit:cover;display:block}
+        .rl-who{flex:1;min-width:220px}.rl-name{font-size:1.25rem;font-weight:700;line-height:1.2}.rl-pos{color:var(--ink-2,#33415c);margin:.15rem 0 .45rem}
+        .rl-badges{display:flex;gap:.4rem;flex-wrap:wrap}.rl-badge{font-size:.78rem;font-weight:600;padding:.2rem .6rem;border-radius:999px;background:#EEF2FB;color:#1B3A8A}.rl-badge.is-role{background:#1B3A8A;color:#fff}
+        .rl-boss{padding:.7rem .9rem;border:1px solid var(--line);border-radius:12px;background:#FAFBFE;min-width:220px}.rl-boss>small{color:var(--ink-3,#5b6b84);font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}
+        .rl-boss-in{display:flex;gap:.6rem;align-items:center;margin-top:.35rem}.rl-boss-in small{display:block;color:var(--ink-3,#5b6b84)}
+        .rl-time{padding:.9rem 1rem;border-radius:12px;background:#F6F8FC;border:1px solid var(--line)}
+        .rl-time-row{display:flex;justify-content:space-between;gap:1rem}.rl-time-row small{display:block;color:var(--ink-3,#5b6b84);font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}
+        .rl-bar{height:8px;border-radius:99px;background:#E3E9F7;margin:.7rem 0 .4rem;overflow:hidden}.rl-bar i{display:block;height:100%;background:linear-gradient(90deg,#2453E6,#1f6b47);border-radius:99px}
+        .rl-time-note{color:var(--ink-3,#5b6b84)}
+        .rl-sub{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3,#5b6b84);margin-bottom:-.4rem}
+        .rl-caps{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.5rem}
+        .rl-cap{display:flex;gap:.55rem;align-items:center;padding:.6rem .75rem;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:.9rem;font-weight:600}
+        .rl-cap-i{width:28px;height:28px;border-radius:8px;background:#EEF2FB;display:inline-grid;place-items:center;flex:none}
     </style>
 </head>
 <body>
@@ -179,7 +195,7 @@
                 </section>
                 <section class="ac-admin__sec" id="home-sec" hidden>
                     <div class="mw-hero" id="mw-hero"></div>
-                    <div class="org-card" style="margin-top:1rem"><h2 class="mw-h">Your role</h2><div id="mw-role" class="mw-role-grid"></div></div>
+                    <div class="org-card" style="margin-top:1rem"><h2 class="mw-h">Your role</h2><div id="mw-role"></div></div>
                     <div class="ac-kpis" id="mw-kpis"></div>
                     <div class="mw-grid">
                         <div class="org-card" id="mw-today"><h2 class="mw-h">Today</h2><ul class="mw-list" id="mw-today-list"><li class="ac-muted">Loading…</li></ul></div>
@@ -2242,6 +2258,18 @@
                     box.appendChild(card);
                 });
             })();
+            if (role === 'owner' && !PREVIEW) (async function pendingStrip() {
+                var r = await sb.rpc('owner_pending_counts'); if (r.error || !r.data) return; var d = r.data;
+                var items = [['photos', 'profile photo', '#photos-sec'], ['attention', 'flagged item', '#attention-sec'], ['staff_profiles', 'staff profile to approve', '#roles-sec'], ['payments_due', 'staff payment due', '/academy/admin/pay/'], ['leave', 'leave request', '/academy/admin/pay/'], ['tutor', 'tutor request', '/academy/admin/meetings/']]
+                    .filter(function (x) { return d[x[0]] > 0; });
+                var top = document.querySelector('.adm-top'); if (!top) return;
+                var strip = el('div', { style: 'flex-basis:100%;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.6rem' });
+                if (!items.length) strip.appendChild(el('span', { class: 'ac-small', style: 'color:#1f6b47;font-weight:700', text: '\u2713 Nothing waiting for you right now' }));
+                else { strip.appendChild(el('b', { class: 'ac-small', text: 'Waiting for you:' }));
+                    items.forEach(function (x) { var n = d[x[0]]; strip.appendChild(el('a', { href: x[2], style: 'display:inline-flex;gap:.35rem;align-items:center;padding:.3rem .7rem;border-radius:999px;background:#FFF5DA;border:1px solid #F0C24B;color:#3D2E00;font-weight:700;font-size:.85rem;text-decoration:none' },
+                        el('span', { style: 'background:#C0392B;color:#fff;border-radius:999px;padding:0 .45rem;font-size:.75rem', text: String(n) }), n + ' ' + x[1] + (n === 1 ? '' : 's'))); }); }
+                top.appendChild(strip);
+            })();
             if (!document.getElementById('attention-sec').hidden) (async function attention() {
                 var box = document.getElementById('attention-list'); var r = await sb.rpc('attention_list'); if (r.error) return;
                 var L = r.data || []; box.textContent = '';
@@ -2421,14 +2449,39 @@
                     A.appendChild(el('a', { class: 'mw-act', href: a[0] }, el('b', { text: a[1] }), el('small', { text: a[2] })));
                 });
                 // role
-                var R = document.getElementById('mw-role'); R.textContent = '';
+                var R = document.getElementById('mw-role'); R.textContent = ''; R.className = 'rl';
                 function kv(box, k, v) { box.appendChild(el('div', { class: 'mw-kv' }, el('span', { text: k }), el('b', { text: v }))); }
-                kv(R, 'Position', me.title || ROLE_NAME[role] || '-'); kv(R, 'Staff role', ROLE_NAME[role] || role);
-                if (boss && boss.id !== meId) kv(R, 'Reports to', boss.name);
-                if (c.start_on) kv(R, 'Dates', d8(c.start_on) + (c.end_on ? ' to ' + d8(c.end_on, { day: 'numeric', month: 'short', year: 'numeric' }) : ''));
+                function initials(n) { return (n || '?').split(/\s+/).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase(); }
+                function avatar(id, name, photo, size) {
+                    var a = el('span', { class: 'rl-av', style: 'width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size / 2.8) + 'px', text: initials(name) });
+                    if (photo) sb.storage.from('profile-photos').createSignedUrl(photo, 3600).then(function (u) { if (u.data) { a.textContent = ''; a.appendChild(el('img', { src: u.data.signedUrl, alt: '' })); } });
+                    return a;
+                }
+                var dir = (await sb.rpc('staff_directory')).data || [], meD = dir.filter(function (x) { return x.id === meId; })[0] || {}, bossD = boss ? dir.filter(function (x) { return x.id === boss.id; })[0] || {} : {};
+                var sc = PREVIEW ? PREVIEW.scope_cohorts : null, scopeName = '';
+                if (!PREVIEW) { try { var mm = await sb.from('profiles').select('learner_scope').eq('id', user.id).maybeSingle(); sc = mm.data && mm.data.learner_scope && mm.data.learner_scope.cohorts; } catch (e) {} }
+                if (sc && sc.length) { var cr = await sb.from('cohorts').select('id, title').in('id', sc); scopeName = (cr.data || []).map(function (x) { return x.title; }).join(', '); }
+                var head = el('div', { class: 'rl-head' }, avatar(meId, nm, meD.photo, 72),
+                    el('div', { class: 'rl-who' }, el('div', { class: 'rl-name', text: nm || 'Team member' }), el('div', { class: 'rl-pos', text: me.title || ROLE_NAME[role] || '' }),
+                        el('div', { class: 'rl-badges' }, el('span', { class: 'rl-badge is-role', text: ROLE_NAME[role] || role }), scopeName ? el('span', { class: 'rl-badge', text: scopeName }) : null, el('span', { class: 'rl-badge', text: 'Remote' }))));
+                if (boss && boss.id !== meId) head.appendChild(el('div', { class: 'rl-boss' }, el('small', { text: 'Reports to' }), el('div', { class: 'rl-boss-in' }, avatar(boss.id, boss.name, bossD.photo, 40), el('div', {}, el('b', { text: boss.name }), el('small', { text: boss.title || '' })))));
+                R.appendChild(head);
+                if (c.start_on) {
+                    var s1 = new Date(c.start_on + 'T00:00:00'), e1 = c.end_on ? new Date(c.end_on + 'T00:00:00') : null, now1 = new Date(today + 'T00:00:00');
+                    var tot1 = e1 ? Math.round((e1 - s1) / 864e5) + 1 : 0, dn = Math.round((now1 - s1) / 864e5) + 1, pct1 = tot1 ? Math.max(0, Math.min(100, Math.round(100 * dn / tot1))) : 0;
+                    R.appendChild(el('div', { class: 'rl-time' },
+                        el('div', { class: 'rl-time-row' }, el('div', {}, el('small', { text: 'Starts' }), el('b', { text: d8(c.start_on, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) })),
+                            el('div', { style: 'text-align:right' }, el('small', { text: 'Ends' }), el('b', { text: c.end_on ? d8(c.end_on, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) : 'Open-ended' }))),
+                        tot1 ? el('div', { class: 'rl-bar' }, el('i', { style: 'width:' + pct1 + '%' })) : null,
+                        el('small', { class: 'rl-time-note', text: dn < 1 ? 'Begins in ' + (1 - dn) + ' day' + (dn === 0 ? '' : 's') : (tot1 && dn > tot1 ? 'Completed' : 'Day ' + dn + (tot1 ? ' of ' + tot1 + ' \u00b7 ' + pct1 + '% through' : '')) })));
+                }
                 var caps = (PREVIEW ? PREVIEW.caps : MYCAPS) || [];
-                R.appendChild(el('p', { class: 'ac-small ac-muted', style: 'margin:.7rem 0 .3rem', text: 'What you can do on the portal' }));
-                var cu = el('ul', { class: 'ac-small', style: 'margin:0;padding-left:1.1rem' }); caps.forEach(function (k) { cu.appendChild(el('li', { text: CAPL[k] || k })); }); R.appendChild(cu);
+                var ICON = { send_messages: '\u2709\uFE0F', track_progress: '\uD83D\uDCC8', organise_meetings: '\uD83D\uDCC5', view_people: '\uD83D\uDC65', manage_applications: '\uD83D\uDCE5', view_staff: '\uD83E\uDDD1\u200D\uD83D\uDCBC', review: '\u2705', manage_content: '\uD83D\uDCDA', view_stats: '\uD83D\uDCCA' };
+                if (caps.length) {
+                    var chips = el('div', { class: 'rl-caps' });
+                    caps.forEach(function (k) { chips.appendChild(el('span', { class: 'rl-cap' }, el('span', { class: 'rl-cap-i', text: ICON[k] || '\u2714\uFE0F' }), CAPL[k] || k)); });
+                    R.append(el('div', { class: 'rl-sub', text: 'What you can do on the portal' }), chips);
+                }
                 // pay
                 var P = document.getElementById('mw-pay'); P.textContent = '';
                 (st.comp || []).forEach(function (x) { kv(P, x.label, naira(x.amount_minor) + ' a month'); });

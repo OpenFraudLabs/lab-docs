@@ -130,7 +130,7 @@
                             <div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap">
                                 <span class="au-me__avatar" id="photo-prev" style="width:84px;height:84px;font-size:1.4rem;overflow:hidden"></span>
                                 <div style="flex:1;min-width:200px">
-                                    <p id="photo-state" class="ac-small" style="margin:0 0 .5rem"></p>
+                                    <p id="photo-state" class="ac-small" style="margin:0 0 .5rem"></p><p id="photo-why" class="ac-small" style="margin:0 0 .5rem;color:#8a5a00;font-weight:700" hidden>Learners need a profile photo to receive their enrollment number at onboarding.</p>
                                     <label class="ac-btn ac-btn--secondary" style="cursor:pointer">Choose a photo<input type="file" id="photo-file" accept="image/jpeg,image/png,image/webp,image/heic" hidden></label>
                                     <p class="ac-muted ac-small" style="margin:.5rem 0 0">A clear, recent photo of your face, on its own. JPG, PNG or WEBP, up to 5 MB. It is checked by the Open Fraud Labs team before it shows to others.</p>
                                 </div>
@@ -228,6 +228,8 @@
                 var T = { pending: ['\u23F3 Pending approval. Only you can see it until the team approves it.', '#8a5a00'], approved: ['\u2713 Approved and showing on your account.', '#1f6b47'], rejected: ['Not approved: ' + (d.note || '') + ' Please choose another photo.', '#a1261b'] };
                 var t = T[d.status] || ['No photo yet.', ''];
                 st.textContent = t[0]; st.style.color = t[1]; st.style.fontWeight = d.status ? '700' : '';
+                try { var q = (await sb.rpc('my_photo_requirement')).data; document.getElementById('photo-why').hidden = !(q && q.needs_enrollment && !q.has_photo); } catch (e) {}
+                if (location.hash === '#photo-card') document.getElementById('photo-card').scrollIntoView({ block: 'center' });
                 f.onchange = async function () {
                     var file = f.files[0]; if (!file) return;
                     if (file.size > 5242880) return OFL.notice(msg, 'That photo is larger than 5 MB.', 'error');
