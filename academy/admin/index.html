@@ -2401,6 +2401,8 @@
                 if (t.getAttribute('data-tab') === 'learners') learnerDir();
             }); });
             var DIR = null;
+            if (role !== 'owner' && !can('view_staff')) { var tt = document.querySelector('.og-tab[data-tab="team"]'); if (tt) tt.hidden = true; document.getElementById('og-team').hidden = true; document.getElementById('og-learners').hidden = false;
+                document.querySelectorAll('.og-tab').forEach(function (x) { x.classList.toggle('is-on', x.getAttribute('data-tab') === 'learners'); }); setTimeout(function () { learnerDir(); }, 0); }
             async function getDir() { if (!DIR) DIR = (await sb.rpc('staff_directory')).data || []; return DIR; }
             (async function directory() {
                 var D = document.getElementById('org-dir'); if (!D) return;
@@ -2442,7 +2444,14 @@
                     if (x.graduated) tags.appendChild(el('span', { class: 'og-tag is-good', text: '\uD83C\uDF93 Graduated' }));
                     var card = el('div', { class: 'og-p' }, el('div', { class: 'og-p-top' }, ogAv(x.name, x.photo), el('div', {}, el('b', { text: x.name }), el('small', { text: (x.cohort || '') + ' \u00b7 ' + x.lessons + ' lesson' + (x.lessons === 1 ? '' : 's') + ' passed' }))));
                     if (x.bio) card.appendChild(el('p', { text: x.bio })); else if (x.goal) card.appendChild(el('p', { text: 'Goal: ' + human(x.goal) }));
+                    if (x.field || x.employment) card.appendChild(el('p', { class: 'ac-small', style: 'color:var(--ink-3,#5b6b84)', text: [x.employment, x.field].filter(Boolean).join(' \u00b7 ') }));
                     if (tags.childNodes.length) card.appendChild(tags);
+                    if (x.phone || x.email) {
+                        var wa = (x.phone || '').replace(/[^\d+]/g, ''); if (/^0\d{10}$/.test(wa)) wa = '234' + wa.slice(1); wa = wa.replace(/^\+/, '');
+                        card.appendChild(el('div', { class: 'og-private' }, el('div', { text: '\uD83D\uDD12 Staff only' }),
+                            x.phone ? el('div', {}, 'WhatsApp: ', el('a', { href: 'https://wa.me/' + wa, target: '_blank', rel: 'noopener', text: x.phone })) : null,
+                            x.email ? el('div', {}, el('a', { href: 'mailto:' + x.email, text: x.email })) : null));
+                    }
                     G.appendChild(card);
                 });
             }
