@@ -2344,9 +2344,9 @@
                     manage_scholarships: 'Give scholarships', view_stats: 'See stats', view_finance: 'See finance', manage_plans: 'Manage plans and prices', manage_payroll: 'Manage staff pay', manage_leave: 'Approve leave' };
                 var r = await sb.rpc('owner_staff_rights'); if (r.error) return;
                 var box = document.getElementById('rights-box'), t = document.getElementById('rights-table'); box.hidden = false; t.textContent = '';
-                t.appendChild(el('thead', {}, el('tr', {}, el('th', { text: 'Staff member' }), el('th', { text: 'Role' }), el('th', { text: 'Extra rights' }))));
+                t.appendChild(el('thead', {}, el('tr', {}, el('th', { text: 'Staff member' }), el('th', { text: 'Role' }), el('th', { text: 'Learners they see' }), el('th', { text: 'Extra rights' }))));
                 var tb = el('tbody'); t.appendChild(tb);
-                if (!(r.data.staff || []).length) tb.appendChild(el('tr', {}, el('td', { colspan: '3', class: 'ac-muted', text: 'Give someone a staff role first.' })));
+                if (!(r.data.staff || []).length) tb.appendChild(el('tr', {}, el('td', { colspan: '4', class: 'ac-muted', text: 'Give someone a staff role first.' })));
                 (r.data.staff || []).forEach(function (x) {
                     var cell = el('td'), wrap = el('div', { style: 'display:flex;flex-wrap:wrap;gap:.35rem .9rem' });
                     (r.data.caps || []).forEach(function (cc) {
@@ -2364,7 +2364,18 @@
                         wrap.appendChild(el('label', { style: 'display:flex;gap:.35rem;align-items:center;font-size:.9rem;white-space:nowrap' }, cb, RN[c] || c));
                     });
                     cell.appendChild(wrap);
-                    tb.appendChild(el('tr', {}, el('td', { text: x.name || '-' }), el('td', { text: ROLE_NAME[x.role] || x.role }), cell));
+                    var scSel = el('select', { 'aria-label': 'Learners ' + (x.name || 'this person') + ' can see' }, el('option', { value: '', text: 'All learners' }));
+                    (r.data.cohorts || []).forEach(function (co) { scSel.appendChild(el('option', { value: String(co.id), text: co.title + ' only (plus learners who extended into it)' })); });
+                    var cur = Array.isArray(x.scope) && x.scope.length ? String(x.scope[0]) : ''; scSel.value = cur;
+                    if (x.role === 'owner') scSel.disabled = true;
+                    scSel.addEventListener('change', async function () {
+                        var v = scSel.value, lbl = scSel.options[scSel.selectedIndex].text;
+                        if (!window.confirm((x.name || 'This staff member') + ' will see: ' + lbl + '. This applies to the learner list, cohort progress, mailing lists, reminders, analysis and integrity. Continue?')) { scSel.value = cur; return; }
+                        var res = await sb.rpc('owner_set_learner_scope', { p_user: x.user_id, p_cohorts: v ? [Number(v)] : null });
+                        if (res.error) { scSel.value = cur; return OFL.notice(msg, OFL.friendlyError(res.error), 'error'); }
+                        cur = v; OFL.notice(msg, (x.name || 'Staff member') + ' now sees: ' + lbl + '.', 'success');
+                    });
+                    tb.appendChild(el('tr', {}, el('td', { text: x.name || '-' }), el('td', { text: ROLE_NAME[x.role] || x.role }), el('td', {}, scSel), cell));
                 });
             })();
             if (can('view_finance')) (async function finance() {
