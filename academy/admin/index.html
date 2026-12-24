@@ -2422,7 +2422,7 @@
                     tile('Performance this fortnight', rv.pct + '%', rv.score + ' of ' + rv.max + ' points \u00b7 target 90% \u00b7 extra work counts above 100%', rv.met ? 'is-good' : (rv.pct < 50 ? 'is-warn' : ''));
                     tile('Daily duties done today', doneToday + ' / 2', social ? 'Published post and check-in' : 'WhatsApp post and check-in', doneToday === 2 ? 'is-good' : 'is-warn');
                     tile(social ? 'Content calendars' : 'Portal messages', rv.portal + ' / ' + rv.portal_max, 'This fortnight' + (social ? '' : ', counted automatically'));
-                } else if (false) {} else tile('Performance tracker starts', c.start_on ? d8(c.start_on) : 'Soon', c.start_on ? 'On your first day, one fortnight at a time' : 'Your manager will start it');
+                } else tile('Performance tracker starts', c.start_on ? d8(c.start_on) : 'Soon', c.start_on ? 'On your first day, one fortnight at a time' : 'Your manager will start it');
                 if (rv.outcome) tile((rv.outcome.cohorts || []).join(', ') + ' graduates', rv.outcome.graduates + ' / ' + rv.outcome.learners, 'Certificates earned by ' + (rv.outcome.deadline ? d8(rv.outcome.deadline, { day: 'numeric', month: 'short', year: 'numeric' }) : 'the end of your contract'), rv.outcome.graduates ? 'is-good' : '');
                 if (!active) document.querySelector('#mw-today .mw-h').textContent = 'Your daily duties' + (c.start_on ? ' from ' + d8(c.start_on) : '');
                 // Today
