@@ -192,6 +192,10 @@
         .mvp-step{width:100%;margin-top:.5rem;border-radius:12px 12px 0 0;color:#fff;font-weight:800;font-size:1.3rem;display:grid;place-items:center}
         .mvp-p1 .mvp-step{height:90px;background:linear-gradient(180deg,#F0B429,#C98A00)}.mvp-p2 .mvp-step{height:64px;background:linear-gradient(180deg,#A8B3C7,#7C8AA5)}.mvp-p3 .mvp-step{height:46px;background:linear-gradient(180deg,#D9925B,#A8622E)}
         .mvp-p1 .og-av{width:80px;height:80px;box-shadow:0 0 0 3px #fff,0 0 0 6px #F0B429}
+        .og-coord{display:flex;flex-direction:column;align-items:center;margin:.4rem 0 .2rem}
+        .og-coord-row{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap;position:relative}
+        .og-coord-line{width:2px;height:26px;background:#C9D4EA}
+        .og-coord{padding-bottom:.2rem;border-bottom:2px solid #C9D4EA;margin-bottom:1.2rem}
         .og-filters{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1rem}.og-filters input{flex:1;min-width:220px}
         .og-filters input,.og-filters select{padding:.6rem .8rem;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
         .og-card .og-acts a{padding:.25rem .55rem}
@@ -567,7 +571,9 @@
                         <h3 class="og-h">Meet the team</h3><div id="org-dir" class="og-grid"></div>
                         <div id="org-edit" hidden><h3 class="og-h">Reporting lines</h3><p class="ac-muted ac-small">Choose who each person reports to. Anyone without a manager is shown under you. Only you can change this; the manager gets an email.</p><div class="ac-table-wrap"><table class="ac-table" id="org-table"></table></div></div></div>
                     <div id="og-learners" hidden>
+                        <div id="og-coord" class="og-coord"></div>
                         <div class="og-filters"><input type="search" id="og-q" placeholder="Search learners by name, country or hobby" aria-label="Search learners"><select id="og-cohort" aria-label="Cohort"></select><select id="og-country" aria-label="Country"></select></div>
+                        
                         <div id="og-lstats" class="og-lstats"></div>
                         <div id="og-learner-grid" class="og-grid og-grid--l"></div>
                     </div>
@@ -2430,6 +2436,17 @@
                     Array.from(new Set(LDIR.map(function (x) { return x.country; }).filter(Boolean))).sort().forEach(function (v) { ct.appendChild(el('option', { value: v, text: cname(v) })); });
                     ['og-q', 'og-cohort', 'og-country'].forEach(function (id) { document.getElementById(id).addEventListener('input', learnerDir); document.getElementById(id).addEventListener('change', learnerDir); });
                 }
+                (async function coord() {
+                    var C = document.getElementById('og-coord'); if (C.dataset.done) return; C.dataset.done = '1';
+                    var oc = (await sb.rpc('org_chart')).data || [], dir = await getDir(), ph = {}; dir.forEach(function (d) { ph[d.id] = d; });
+                    var co = oc.filter(function (x) { return x.cohort && x.cohort.learners; });
+                    if (!co.length) return;
+                    var row = el('div', { class: 'og-coord-row' });
+                    co.forEach(function (x) { var d = ph[x.id] || {};
+                        row.appendChild(el('div', { class: 'og-card is-top' + (x.me ? ' is-me' : '') }, ogAv(x.name, d.photo), el('b', { text: x.name + (x.me ? ' (you)' : '') }),
+                            el('small', { text: x.title || '' }), el('small', { style: 'font-weight:700;color:#fff', text: 'Coordinator, ' + (x.cohort.cohorts || []).join(', ') }), el('small', { text: x.cohort.learners + ' learners report to ' + (x.me ? 'you' : x.name.split(' ')[0]) }))); });
+                    C.append(row, el('div', { class: 'og-coord-line' }));
+                })();
                 var q = document.getElementById('og-q').value.trim().toLowerCase(), fc = document.getElementById('og-cohort').value, fn = document.getElementById('og-country').value;
                 var rows = LDIR.filter(function (x) { return (!fc || x.cohort === fc) && (!fn || x.country === fn) && (!q || [x.name, cname(x.country), x.city, x.hobbies].join(' ').toLowerCase().indexOf(q) >= 0); });
                 var st = document.getElementById('og-lstats'); st.textContent = '';
