@@ -128,15 +128,15 @@
             function day(d) { return new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); }
             function scoreBlock(s) {
                 var L = s.labels || { a: 'WhatsApp posts (1 a day)', b: 'Portal messages (counted automatically)', c: 'Follow-up list', d: 'Evening check-ins (1 a day)' };
-                var pct = Math.min(100, Math.round(100 * s.score / s.max));
+                var pctReal = Math.round(100 * s.score / s.max), pct = Math.min(100, pctReal);
                 return [el('div', { class: 'rv-score' },
-                    el('div', { class: 'rv-big', text: String(s.score) }, el('small', { text: ' / ' + s.max })),
+                    el('div', { class: 'rv-big', text: pctReal + '%' }, el('small', { style: 'display:block;font-size:.8rem;font-weight:600;opacity:.85', text: s.score + ' of ' + s.max + ' points' })),
                     el('div', { class: 'rv-bar' },
-                        el('div', { text: day(s.starts_on) + ' to ' + day(s.ends_on) + ' · target ' + s.target + ' of ' + s.max + ' (90%)' + (s.status && s.status !== 'active' ? ' · ' + ({ passed: 'Passed', not_met: 'Not met', cancelled: 'Cancelled' })[s.status] : '') }),
+                        el('div', { text: day(s.starts_on) + ' to ' + day(s.ends_on) + ' · target 90% (' + s.target + ' of ' + s.max + ' points) · extra work counts, so you can go above 100%' + (s.status && s.status !== 'active' ? ' · ' + ({ passed: 'Passed', not_met: 'Not met', cancelled: 'Cancelled' })[s.status] : '') }),
                         el('div', { class: 'rv-track' }, el('div', { class: 'rv-fill', style: 'width:' + pct + '%' })),
-                        el('span', { class: 'rv-tag ' + (s.met ? 'ok' : 'no'), text: s.met ? 'Target met' : (s.target - s.score) + ' more to reach the target' }))),
+                        el('span', { class: 'rv-tag ' + (s.met ? 'ok' : 'no'), text: pctReal > 100 ? 'Above target: ' + pctReal + '%' : (s.met ? 'Target met' : (s.target - s.score) + ' more to reach the 90% target') }))),
                     el('div', { class: 'rv-grid' },
-                        el('div', { class: 'rv-c' }, el('b', { text: s.whatsapp + '/' + s.days }), el('span', { text: L.a })),
+                        el('div', { class: 'rv-c' }, el('b', { text: s.whatsapp + '/' + s.days }), el('span', { text: L.a + (s.whatsapp > s.days ? ' (extra counts)' : '') })),
                         el('div', { class: 'rv-c' }, el('b', { text: s.portal + '/' + s.portal_max }), el('span', { text: L.b })),
                         el('div', { class: 'rv-c' }, el('b', { text: s.followup + '/1' }), el('span', { text: L.c + ' by ' + day(s.followup_due) })),
                         el('div', { class: 'rv-c' }, el('b', { text: s.checkins + '/' + s.days }), el('span', { text: L.d })))];

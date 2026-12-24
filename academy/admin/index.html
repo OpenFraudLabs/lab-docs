@@ -2377,14 +2377,14 @@
                 }
                 hero.append(el('div', {}, el('h2', { text: 'Welcome' + (first ? ', ' + first : '') }), el('p', { text: (me.title || ROLE_NAME[role] || 'Staff') + (boss && boss.id !== meId ? ' \u00b7 Reports to ' + boss.name : '') })), right);
                 // KPIs
-                var active = rv.active && rv.status === 'active', items = (rv.items || []).filter(function (i) { return !i.rejected; });
+                var active = rv.active && rv.status === 'active' && rv.starts_on <= today, items = (rv.items || []).filter(function (i) { return !i.rejected; });
                 var todayKinds = {}; items.forEach(function (i) { if (i.day === today) todayKinds[i.kind] = true; });
                 var social = rv.track === 'social', dailyA = social ? 'social_post' : 'whatsapp';
                 var doneToday = (todayKinds[dailyA] ? 1 : 0) + (todayKinds.checkin ? 1 : 0);
                 var K = document.getElementById('mw-kpis'); K.textContent = '';
                 function tile(label, val, sub, cls) { K.appendChild(el('div', { class: 'ac-kpi' + (cls ? ' ' + cls : '') }, el('strong', { class: 'num', text: val }), el('span', { text: label }), sub ? el('small', { text: sub }) : null)); }
                 if (active) {
-                    tile('Performance this fortnight', rv.score + ' / ' + rv.max, rv.pct + '% \u00b7 target ' + rv.target + ' (90%)', rv.met ? 'is-good' : (rv.pct < 50 ? 'is-warn' : ''));
+                    tile('Performance this fortnight', rv.pct + '%', rv.score + ' of ' + rv.max + ' points \u00b7 target 90% \u00b7 extra work counts above 100%', rv.met ? 'is-good' : (rv.pct < 50 ? 'is-warn' : ''));
                     tile('Daily duties done today', doneToday + ' / 2', social ? 'Published post and check-in' : 'WhatsApp post and check-in', doneToday === 2 ? 'is-good' : 'is-warn');
                     tile(social ? 'Content calendars' : 'Portal messages', rv.portal + ' / ' + rv.portal_max, 'This fortnight' + (social ? '' : ', counted automatically'));
                 } else tile('Performance tracker starts', c.start_on ? d8(c.start_on) : 'Soon', c.start_on ? 'On your first day, one fortnight at a time' : 'Your manager will start it');
