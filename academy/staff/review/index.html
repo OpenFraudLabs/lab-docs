@@ -14,7 +14,7 @@
     <!-- End Google Tag Manager -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Activity checklist | Open Fraud Labs Academy</title>
+    <title>Performance tracker | Open Fraud Labs Academy</title>
     <meta name="description" content="Staff activity checklist.">
     <meta property="og:title" content="Activity checklist | Open Fraud Labs Academy">
     <meta property="og:description" content="Staff activity checklist.">
@@ -79,7 +79,7 @@
     <main id="main">
         <div class="ac-wrap rv">
             <p class="rv-eyebrow">Staff portal</p>
-            <h1>Activity checklist</h1>
+            <h1>Performance tracker</h1>
             <div id="msg"></div>
             <div id="app"><p class="ac-muted">Loading…</p></div>
         </div>
@@ -118,7 +118,7 @@
         <script src="/assets/js/vendor/supabase-2.117.2.js"></script>
     <script src="/assets/js/learn.js?v=20261016b"></script>
     <script src="/assets/js/academy.js?v=20261130f"></script>
-    <script src="/assets/js/staffbar.js?v=20261127"></script>
+    <script src="/assets/js/staffbar.js?v=20261224a"></script>
     <script>
         (async function () {
             var sb = OFL.sb, el = OFL.el, app = document.getElementById('app'), msg = document.getElementById('msg');
@@ -188,7 +188,7 @@
                 app.appendChild(await assignCard());
                 if (!(r.data || []).length) return app.appendChild(el('p', { class: 'ac-muted', text: 'No checklists yet.' }));
                 r.data.forEach(function (s) {
-                    app.appendChild(el('h2', { text: s.name }));
+                    app.appendChild(el('h2', { text: s.name }, ' ', el('a', { class: 'ac-btn ac-btn--ghost ac-btn--sm', href: '/academy/staff/review/?as=' + s.user_id, text: 'View portal' })));
                     scoreBlock(s).forEach(function (n) { app.appendChild(n); });
                     var acts = el('div', { class: 'mvp-cta', style: 'display:flex;gap:.5rem;flex-wrap:wrap;margin:-.5rem 0 1rem' });
                     [['passed', 'Mark passed'], ['not_met', 'Mark not met'], ['cancelled', 'Cancel'], ['active', 'Reopen']].forEach(function (a) {
@@ -202,10 +202,50 @@
                     app.appendChild(el('div', { class: 'rv-card' }, el('h2', { text: 'Submissions' }), itemList(s.items, true, loadAdmin)));
                 });
             }
+            function historyCard(s) {
+                if (!(s.history || []).length) return null;
+                var ul = el('ul', { class: 'rv-help' });
+                s.history.forEach(function (h) { ul.appendChild(el('li', { text: day(h.starts_on) + ' to ' + day(h.ends_on) + ': ' + h.score + ' of ' + h.max + ' (' + Math.round(100 * h.score / h.max) + '%) \u00b7 ' + (h.status === 'passed' ? 'target met' : 'target not met') })); });
+                return el('div', { class: 'rv-card' }, el('h2', { text: 'Past fortnights' }), ul);
+            }
+            function notStarted(s, who) {
+                var c = s.contract || {}, t = who ? who + ' has no active checklist yet.' : 'You have no active checklist yet.';
+                if (c.start_on && new Date(c.start_on + 'T23:59:00') > new Date()) t = (who ? who + '\u2019s' : 'Your') + ' performance tracker starts on ' + new Date(c.start_on + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ', the first day of ' + (who ? 'their' : 'your') + ' internship, and runs one fortnight at a time' + (c.end_on ? ' until ' + day(c.end_on) : '') + '.';
+                else if (c.start_on) t = (who ? who + '\u2019s' : 'Your') + ' next fortnight starts automatically on the next working morning.';
+                return el('div', { class: 'rv-card' }, el('h2', { text: 'Performance tracker' }), el('p', { text: t }),
+                    el('p', { class: 'ac-muted ac-small', text: 'Each day counts: a WhatsApp group post and an evening check-in; a portal message at least every two days (counted automatically); and a learner follow-up list each fortnight. The target is 90%.' }));
+            }
+            async function loadAs(uid) {
+                var r = await sb.rpc('owner_view_as', { p_user: uid }); if (r.error) return OFL.notice(msg, OFL.friendlyError(r.error), 'error');
+                var d = r.data || {}, s = d.review || {}; app.textContent = '';
+                var first = (d.name || 'This person').split(' ')[0];
+                app.appendChild(el('div', { class: 'rv-card', style: 'background:#FFF7E0;border-color:#F0C24B' },
+                    el('b', { text: 'Viewing ' + (d.name || d.email) + '\u2019s portal (read-only).' }),
+                    el('p', { class: 'ac-small', style: 'margin:.3rem 0 0', text: 'Role: ' + (d.role || '-') + ' \u00b7 Rights: ' + ((d.caps || []).join(', ') || 'none') + ' \u00b7 Reports to them: ' + (d.team_count || 0) + '. Nothing you do here is done as them, and this view is logged.' }),
+                    el('div', { class: 'mvp-cta', style: 'display:flex;gap:.5rem;margin-top:.6rem' }, el('a', { class: 'ac-btn ac-btn--sm', href: '/academy/staff/review/', text: 'Back to all staff' }), el('a', { class: 'ac-btn ac-btn--sm ac-btn--ghost', href: '/academy/admin/#org-sec', text: 'Organogram' }))));
+                if (!s.active) { app.appendChild(notStarted(s, first)); var hc0 = historyCard(s); if (hc0) app.appendChild(hc0); return; }
+                scoreBlock(s).forEach(function (n) { app.appendChild(n); });
+                app.appendChild(el('div', { class: 'rv-card' }, el('h2', { text: first + '\u2019s submissions' }), itemList(s.items, false)));
+                var hc = historyCard(s); if (hc) app.appendChild(hc);
+                var st = d.staff || {};
+                if (st.team) app.appendChild(el('div', { class: 'rv-card' }, el('h2', { text: 'Pay and leave (as ' + first + ' sees it)' }),
+                    el('p', { class: 'ac-small', text: 'Payments: ' + (st.payments || []).length + ' \u00b7 Payout details: ' + (st.payout ? 'given' : 'not given yet') + ' \u00b7 Leave days used: ' + (st.leave_used || 0) + ', pending: ' + (st.leave_pending || 0) })));
+            }
+            async function loadTeam() {
+                var tc = await sb.rpc('my_team_count'); if (tc.error || !tc.data) return;
+                var r = await sb.rpc('staff_review_admin'); if (r.error) return;
+                var box = el('div', {}, el('h2', { style: 'margin-top:2rem', text: 'Your team' }), el('p', { class: 'ac-muted ac-small', text: 'Everyone who reports to you. Read-only: the founder confirms results.' }));
+                if (!(r.data || []).length) box.appendChild(el('p', { class: 'ac-muted', text: 'No checklists for your team yet.' }));
+                (r.data || []).filter(function (x) { return x.status === 'active'; }).forEach(function (x) {
+                    box.appendChild(el('h3', { text: x.name })); scoreBlock(x).forEach(function (n) { box.appendChild(n); });
+                    box.appendChild(el('details', { class: 'rv-card' }, el('summary', { style: 'cursor:pointer;font-weight:700', text: 'Submissions (' + (x.items || []).length + ')' }), itemList(x.items || [], false)));
+                });
+                app.appendChild(box);
+            }
             async function loadMine() {
                 var r = await sb.rpc('staff_review_mine'); if (r.error) return OFL.notice(msg, OFL.friendlyError(r.error), 'error');
                 var s = r.data || {}; app.textContent = '';
-                if (!s.active) return app.appendChild(el('p', { class: 'ac-muted', text: 'You have no review checklist.' }));
+                if (!s.active) { app.appendChild(notStarted(s)); var h0 = historyCard(s); if (h0) app.appendChild(h0); return loadTeam(); }
                 scoreBlock(s).forEach(function (n) { app.appendChild(n); });
                 var f = el('form', { class: 'rv-form', novalidate: true },
                     el('label', {}, el('span', { text: 'What are you submitting?' }),
@@ -230,8 +270,21 @@
                         h.forEach(function (t) { ul.appendChild(el('li', { text: t })); });
                         ul.appendChild(el('li', { text: 'This checklist runs from ' + day(s.starts_on) + ' to ' + day(s.ends_on) + '. Due date: ' + day(s.followup_due) + '.' })); return ul; })(), f));
                 app.appendChild(el('div', { class: 'rv-card' }, el('h2', { text: 'Your submissions' }), itemList(s.items, false)));
+                var hc = historyCard(s); if (hc) app.appendChild(hc);
+                loadTeam();
             }
-            admin ? loadAdmin() : loadMine();
+            var asUid = new URLSearchParams(location.search).get('as');
+            if (asUid && admin) loadAs(asUid);
+            else if (asUid) loadTeamMember(asUid);
+            else admin ? loadAdmin() : loadMine();
+            async function loadTeamMember(uid) {
+                var r = await sb.rpc('staff_review_admin'); if (r.error) return OFL.notice(msg, OFL.friendlyError(r.error), 'error');
+                var x = (r.data || []).filter(function (y) { return y.user_id === uid && y.status === 'active'; })[0];
+                app.textContent = ''; app.appendChild(el('a', { class: 'ac-btn ac-btn--sm', href: '/academy/staff/review/', text: '\u2190 My performance' }));
+                if (!x) return app.appendChild(el('p', { class: 'ac-muted', text: 'No active checklist for this person yet.' }));
+                app.appendChild(el('h2', { text: x.name })); scoreBlock(x).forEach(function (n) { app.appendChild(n); });
+                app.appendChild(el('div', { class: 'rv-card' }, el('h2', { text: 'Submissions' }), itemList(x.items || [], false)));
+            }
         })();
     </script>
 </body>

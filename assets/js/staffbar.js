@@ -3,16 +3,16 @@
 (function () {
     if (!window.OFL || !OFL.sb) return;
     var NAV = [
-        ['Home', [['/academy/admin/#overview-sec', 'Overview']]],
+        ['Home', [['/academy/admin/#overview-sec', 'Overview'], ['/academy/staff/review/', 'Performance tracker'], ['/academy/admin/#org-sec', 'Organogram']]],
         ['Admissions', [['/academy/admin/invites/', 'Cohort 2 invitations and applications', 'manage_invites'], ['/academy/admin/referrals/', 'Cohort 2 referrals', 'manage_invites'], ['/academy/admin/#app-sec', 'Founding Cohort applications', 'manage_applications'], ['/academy/admin/#inc-sec', 'Signed up, not applied', 'manage_applications']]],
-        ['Learners', [['/academy/admin/#learners-sec', 'All learners', 'view_people'], ['/academy/admin/#prog-sec', 'Cohort progress', 'manage_applications'], ['/academy/admin/#reviews-sec', 'Project reviews', 'review'], ['/academy/admin/meetings/', '1-to-1 meetings', 'manage_tutoring'], ['/academy/admin/#sch-sec', 'Scholarships', 'manage_scholarships']]],
+        ['Learners', [['/academy/admin/#learners-sec', 'All learners', 'view_people'], ['/academy/admin/#prog-sec', 'Cohort progress', 'track_progress'], ['/academy/admin/#reviews-sec', 'Project reviews', 'review'], ['/academy/admin/meetings/', '1-to-1 meetings', 'manage_tutoring'], ['/academy/admin/#sch-sec', 'Scholarships', 'manage_scholarships']]],
         ['Courses and content', [['/academy/admin/#courses-sec', 'Courses and lessons', 'manage_content'], ['/academy/admin/#doc-sec', 'Documents', 'view_stats']]],
         ['Hiring and team', [['/academy/admin/#roles-sec', 'Internship applications', 'manage_applications'], ['/academy/admin/positions/', 'Positions (careers page)', 'manage_applications'], ['/academy/admin/#staff-sec', 'Staff and roles', 'view_staff'], ['/academy/admin/pay/', 'Staff pay and leave', 'pay_or_leave'], ['/academy/staff/review/', 'Staff checklists', 'manage_checklists'], ['/academy/admin/rewards/', 'Rewards', 'manage_rewards'], ['/academy/team/', 'Team calendar']]],
         ['Messages', [['/academy/admin/messages/', 'Email learners', 'send_messages'], ['/academy/chat/', 'Learner chat']]],
         ['Reports and money', [['/academy/admin/#funnel-sec', 'Lesson funnel', 'view_stats'], ['/academy/admin/#who-sec', 'Who is learning', 'view_stats'], ['/academy/admin/#finance-sec', 'Finance', 'view_finance']]],
         ['Products', [['/checkam/admin/', 'CheckAm scam checker', 'manage_roles']]]];
     var CAPS = { manage_roles: ['owner'], review: ['owner', 'admin', 'reviewer', 'instructor'], view_people: ['owner', 'admin', 'reviewer', 'hr'], view_staff: ['owner', 'admin', 'hr'], view_finance: ['owner', 'finance'],
-        manage_scholarships: ['owner', 'admin', 'scholarship'], manage_content: ['owner', 'admin', 'instructor'], manage_applications: ['owner', 'admin', 'hr'], pay_or_leave: ['owner', 'finance', 'admin'], send_messages: ['owner', 'admin', 'hr'],
+        manage_scholarships: ['owner', 'admin', 'scholarship'], manage_content: ['owner', 'admin', 'instructor'], manage_applications: ['owner', 'admin', 'hr'], track_progress: ['owner', 'admin', 'hr', 'instructor'], pay_or_leave: ['owner', 'finance', 'admin'], send_messages: ['owner', 'admin', 'hr'],
         view_stats: ['owner', 'admin', 'reviewer', 'analyst', 'finance', 'hr', 'scholarship', 'instructor'], manage_checklists: ['owner'], manage_rewards: ['owner'], manage_invites: ['owner'], manage_tutoring: ['owner', 'admin', 'instructor'] };
     var CSS = '.sbar{position:sticky;top:0;z-index:49;background:#0E1A2B;color:#C9D4EA;border-bottom:1px solid #1B2A44}' +
         '.sbar__in{display:flex;align-items:center;gap:.75rem 1rem;flex-wrap:wrap;padding-block:.55rem}' +

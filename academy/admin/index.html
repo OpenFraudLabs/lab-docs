@@ -117,6 +117,14 @@
             .adm-jump__wrap{position:sticky;top:60px;z-index:6;display:flex;align-items:center;gap:.6rem;margin:0 -16px;padding:8px 16px;background:#0E1A2B;color:#C9D4EA;font-weight:600;font-size:.88rem}
             .adm-jump{flex:1;min-width:0;min-height:42px;margin:0;padding:.45rem .7rem;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#18294A;color:#fff;font:600 .95rem var(--font)}
         }
+        .org-tree ul{list-style:none;margin:0;padding-left:1.4rem;border-left:2px solid var(--line, #dfe5ef)}
+        .org-tree>ul{padding-left:0;border-left:0}
+        .org-tree li{margin:.45rem 0}
+        .org-node{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.35rem .6rem;padding:.55rem .8rem;border:1px solid var(--line, #dfe5ef);border-radius:12px;background:var(--card, #fff)}
+        .org-node b{font-size:.95rem}.org-node small{color:var(--muted, #5b6b84)}
+        .org-node.is-me{outline:2px solid var(--blue, #2453E6)}
+        .my-perf{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;padding:.9rem 1.1rem;margin:0 0 1rem;border-radius:12px;background:#0E1A2B;color:#fff;text-decoration:none}
+        .my-perf:hover{color:#fff;background:#18294A}.my-perf b{font-size:1.25rem}.my-perf span{opacity:.85}
     </style>
 </head>
 <body>
@@ -449,6 +457,11 @@
                         </ul>
                     </details>
                 </section>
+                <section class="ac-admin__sec" id="org-sec">
+                    <div class="ac-admin__head"><h2>Organogram</h2><p class="ac-muted" id="org-note">Who reports to whom. Managers can see the performance tracker of everyone below them.</p></div>
+                    <div id="org-tree" class="org-tree"></div>
+                    <div id="org-edit" hidden><h3 style="margin:1.5rem 0 .3rem">Reporting lines</h3><p class="ac-muted ac-small">Choose who each person reports to. Anyone without a manager is shown under you. Only you can change this; the manager gets an email.</p><div class="ac-table-wrap"><table class="ac-table" id="org-table"></table></div></div>
+                </section>
                 <section class="ac-admin__sec" id="analysis-sec" data-cap="view_people">
                     <div class="ac-admin__head"><h2>Learning analysis</h2><p class="ac-muted">Pass rate, learning rate, hours and speed, compared with how things stood before the 28 November 2026 changes (copy and paste blocked, videos pause when you leave, automatic suspension). Learners only; staff are not counted.</p>
                         <div class="ac-admin__tools"><select id="an-period" aria-label="Period"><option value="since">Since the changes (28 Nov 2026)</option><option value="week">Last 7 days</option><option value="month">Last 30 days</option><option value="all">All time</option></select><button class="ac-btn ac-btn--secondary ac-btn--sm" type="button" id="an-refresh">Refresh</button></div></div>
@@ -617,7 +630,7 @@
                     ['Admissions', '\uD83D\uDCE5', [['link:/academy/admin/invites/', 'Cohort 2 invitations and applications', 'manage_invites'], ['link:/academy/admin/referrals/', 'Cohort 2 referrals', 'manage_invites'], ['app-sec', 'Founding Cohort applications'], ['inc-sec', 'Signed up, not applied']]],
                     ['Learners', '\uD83C\uDF93', [['learners-sec', 'All learners'], ['prog-sec', 'Cohort progress'], ['ext-sec', 'Cohort extension'], ['reviews-sec', 'Project reviews'], ['integ-sec', 'Academic integrity'], ['link:/academy/admin/meetings/', '1-to-1 meetings', 'manage_tutoring'], ['sch-sec', 'Scholarships']]],
                     ['Courses and content', '\uD83D\uDCDA', [['courses-sec', 'Courses and lessons'], ['doc-sec', 'Documents']]],
-                    ['Hiring and team', '\uD83D\uDC65', [['roles-sec', 'Internship applications'], ['link:/academy/admin/positions/', 'Positions (careers page)', 'manage_applications'], ['staff-sec', 'Staff and roles'], ['link:/academy/admin/pay/', 'Staff pay and leave', 'pay_or_leave'], ['link:/academy/staff/review/', 'Staff checklists', 'manage_checklists'], ['link:/academy/admin/rewards/', 'Rewards', 'manage_rewards'], ['link:/academy/team/', 'Team calendar']]],
+                    ['Hiring and team', '\uD83D\uDC65', [['roles-sec', 'Internship applications'], ['link:/academy/admin/positions/', 'Positions (careers page)', 'manage_applications'], ['staff-sec', 'Staff and roles'], ['link:/academy/admin/pay/', 'Staff pay and leave', 'pay_or_leave'], ['org-sec', 'Organogram'], ['link:/academy/staff/review/', 'Performance tracker'], ['link:/academy/admin/rewards/', 'Rewards', 'manage_rewards'], ['link:/academy/team/', 'Team calendar']]],
                     ['Messages', '\u2709\uFE0F', [['link:/academy/admin/messages/', 'Email learners', 'send_messages'], ['link:/academy/chat/', 'Learner chat']]],
                     ['Sponsors', '\uD83E\uDD1D', [['partners-sec', 'Sponsor enquiries'], ['link:/academy/partners/', 'Sponsor learners page', 'manage_learners']]],
                     ['Reports and money', '\uD83D\uDCCA', [['analysis-sec', 'Learning analysis'], ['funnel-sec', 'Lesson funnel'], ['who-sec', 'Who is learning'], ['finance-sec', 'Finance'], ['waitlist-sec', 'Payment waitlist'], ['nlstats-sec', 'Fraud Watch readers']]],
@@ -2098,6 +2111,48 @@
                 });
             }
             loadSuspended();
+            (async function orgChart() {
+                var r = await sb.rpc('org_chart'); var tree = document.getElementById('org-tree'); if (!tree) return;
+                if (r.error) { document.getElementById('org-sec').hidden = true; return; }
+                var P = r.data || [], byId = {}, kids = {}, top = null;
+                P.forEach(function (x) { byId[x.id] = x; if (x.role === 'owner') top = x; });
+                P.forEach(function (x) { if (x === top) return; var m = x.reports_to && byId[x.reports_to] ? x.reports_to : (top ? top.id : null); (kids[m] = kids[m] || []).push(x); });
+                function node(x, depth) {
+                    var li = el('li'), n = el('div', { class: 'org-node' + (x.me ? ' is-me' : '') }, el('b', { text: x.name + (x.me ? ' (you)' : '') }), el('small', { text: x.title || ROLE_NAME[x.role] || x.role || '' }));
+                    if (x.can_view && !x.me) n.appendChild(el('a', { class: 'ac-btn ac-btn--ghost ac-btn--sm', href: '/academy/staff/review/?as=' + x.id, text: role === 'owner' ? 'View portal' : 'Performance' }));
+                    if (x.role !== 'owner' && !x.reports_to && role === 'owner') n.appendChild(el('small', { text: '(no manager set)' }));
+                    li.appendChild(n);
+                    if (kids[x.id] && depth < 15) { var ul = el('ul'); kids[x.id].forEach(function (k) { ul.appendChild(node(k, depth + 1)); }); li.appendChild(ul); }
+                    return li;
+                }
+                tree.textContent = ''; var ul = el('ul');
+                if (top) ul.appendChild(node(top, 0)); else P.forEach(function (x) { ul.appendChild(node(x, 0)); });
+                tree.appendChild(ul);
+                if (role !== 'owner') return;
+                var box = document.getElementById('org-edit'), t = document.getElementById('org-table'); box.hidden = false; t.textContent = '';
+                t.appendChild(el('thead', {}, el('tr', {}, el('th', { text: 'Team member' }), el('th', { text: 'Reports to' }), el('th', { text: '' }))));
+                var tb = el('tbody'); t.appendChild(tb);
+                P.filter(function (x) { return x !== top; }).forEach(function (x) {
+                    var sel = el('select', { 'aria-label': 'Manager for ' + x.name }, el('option', { value: '', text: top ? top.name + ' (default)' : 'Nobody' }));
+                    P.forEach(function (m) { if (m.id === x.id || m === top) return; sel.appendChild(el('option', { value: m.id, text: m.name, selected: x.reports_to === m.id ? 'selected' : null })); });
+                    sel.addEventListener('change', async function () {
+                        var res = await sb.rpc('owner_set_reports_to', { p_user: x.id, p_manager: sel.value || (top ? top.id : null) });
+                        if (res.error) { sel.value = x.reports_to && x.reports_to !== (top && top.id) ? x.reports_to : ''; return OFL.notice(msg, OFL.friendlyError(res.error), 'error'); }
+                        OFL.toast ? OFL.toast(x.name + ' now reports to ' + (res.data.manager || 'you') + '.', 'success') : null; orgChart();
+                    });
+                    tb.appendChild(el('tr', {}, el('td', { text: x.name + (x.title ? ' · ' + x.title : '') }), el('td', {}, sel),
+                        el('td', {}, el('a', { class: 'ac-btn ac-btn--secondary ac-btn--sm', href: '/academy/staff/review/?as=' + x.id, text: 'View portal' }))));
+                });
+            })();
+            if (role !== 'owner') (async function myPerf() {
+                var r = await sb.rpc('staff_review_mine'); var d = r.data; if (r.error || !d) return;
+                var host = document.getElementById('overview-sec'); host = host && host.parentNode; if (!host) return;
+                var c = d.contract || {}, a = el('a', { class: 'my-perf', href: '/academy/staff/review/' });
+                if (d.active && d.status === 'active') a.append(el('span', { text: 'Your performance this fortnight' }), el('b', { text: d.score + ' / ' + d.max + ' (' + d.pct + '%)' }), el('span', { text: d.met ? 'Target met' : (d.target - d.score) + ' more to reach the target of ' + d.target }), el('span', { text: 'Submit an item \u2192' }));
+                else if (c.start_on) a.append(el('span', { text: 'Your performance tracker' }), el('b', { text: new Date(c.start_on) > new Date() ? 'starts ' + new Date(c.start_on + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : 'opens on your next working day' }), el('span', { text: 'See what counts \u2192' }));
+                else return;
+                host.insertBefore(a, host.firstChild);
+            })();
             if (can('view_staff')) (async function staff() {
                 var r = await sb.rpc('admin_staff'), t = document.getElementById('staff-table');
                 t.textContent = '';
