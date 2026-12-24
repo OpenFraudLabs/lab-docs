@@ -412,7 +412,7 @@
                     <h3 class="ac-admin__sub">Recent payments</h3>
                     <div class="ac-table-wrap"><table class="ac-table" id="payments-table"></table></div>
                 </section>
-                <section class="ac-admin__sec" id="prog-sec" data-cap="manage_applications">
+                <section class="ac-admin__sec" id="prog-sec" data-cap="track_progress">
                     <div class="ac-admin__head"><h2>Cohort progress</h2><p class="ac-muted" id="prog-sub">Every learner holding a cohort place: lessons passed, time spent on the Academy this week, and when they were last active. Remind anyone who hasn't started; the owner and admins can withdraw learning access.</p>
                         <div class="ac-admin__tools"><button class="ac-btn ac-btn--secondary ac-btn--sm" type="button" id="prog-csv">Download CSV</button></div></div>
                     <div class="ac-kpis adm-kpis prog-kpis" id="prog-kpis"></div>
@@ -574,11 +574,11 @@
             if (!role) return OFL.notice(msg, 'This page is only for Open Fraud Labs staff.', 'error');
             var CAPS = { manage_roles: ['owner'], manage_learners: ['owner', 'admin'], review: ['owner', 'admin', 'reviewer', 'instructor'],
                 view_people: ['owner', 'admin', 'reviewer', 'hr'], view_staff: ['owner', 'admin', 'hr'], view_finance: ['owner', 'finance'],
-                manage_plans: ['owner', 'finance'], manage_scholarships: ['owner', 'admin', 'scholarship'], manage_content: ['owner', 'admin', 'instructor'], manage_applications: ['owner', 'admin', 'hr'],
+                manage_plans: ['owner', 'finance'], manage_scholarships: ['owner', 'admin', 'scholarship'], manage_content: ['owner', 'admin', 'instructor'], manage_applications: ['owner', 'admin', 'hr'], track_progress: ['owner', 'admin', 'hr', 'instructor'],
                 manage_payroll: ['owner', 'finance'], manage_leave: ['owner', 'admin'], pay_or_leave: ['owner', 'finance', 'admin'], send_messages: ['owner', 'admin', 'hr'],
                 view_stats: ['owner', 'admin', 'reviewer', 'analyst', 'finance', 'hr', 'scholarship', 'instructor'], manage_checklists: ['owner'], manage_rewards: ['owner'], manage_invites: ['owner'], manage_tutoring: ['owner', 'admin', 'instructor'] };
             var MYCAPS = []; try { var mc = await sb.rpc('my_staff_caps'); if (!mc.error && Array.isArray(mc.data)) MYCAPS = mc.data; } catch (e) {}
-            function can(c) { return MYCAPS.indexOf(c) >= 0 || (CAPS[c] || []).indexOf(role) >= 0; }
+            function can(c) { return MYCAPS.indexOf(c) >= 0 || (CAPS[c] || []).indexOf(role) >= 0 || (c === 'track_progress' && can('manage_applications')); }
             var ROLE_NAME = { owner: 'Owner', admin: 'Admin', reviewer: 'Reviewer', analyst: 'Analyst', finance: 'Finance', hr: 'HR', scholarship: 'Scholarship officer', instructor: 'Instructor', intern: 'Intern' };
             var ROLE_OPTS = [['admin', 'Admin'], ['instructor', 'Instructor'], ['reviewer', 'Reviewer'], ['scholarship', 'Scholarship officer'], ['finance', 'Finance'], ['hr', 'HR'], ['analyst', 'Analyst'], ['intern', 'Intern (limited)']];
             document.querySelectorAll('[data-cap]').forEach(function (sec) { sec.hidden = !can(sec.getAttribute('data-cap')); });
@@ -1907,7 +1907,7 @@
             // ---- Cohort progress
             var PROG = null, progFilter = 'all', progSel = {};
             async function loadProg() {
-                if (!can('manage_applications')) return;
+                if (!can('track_progress')) return;
                 var r = await sb.rpc('cohort_monitor', { p_cohort: null });
                 if (r.error) return OFL.notice(document.getElementById('prog-table'), OFL.friendlyError(r.error), 'error');
                 PROG = r.data; drawProg();
@@ -2021,7 +2021,8 @@
                 }
                 btn.addEventListener('click', load); load();
             })();
-            if (can('view_people')) (function () {
+            if (can('track_progress')) { var anS = document.getElementById('analysis-sec'); if (anS) anS.hidden = false; }
+            if (can('view_people') || can('track_progress')) (function () {
                 var sel = document.getElementById('an-period'), btn = document.getElementById('an-refresh');
                 function pct(a, b) { return b ? Math.round(a / b * 100) + '% (' + a + ' of ' + b + ')' : 'No data yet'; }
                 function hrs(m) { return (Math.round((m || 0) / 6) / 10).toLocaleString('en-NG') + ' hours'; }
@@ -2130,7 +2131,7 @@
                 });
             })();
             if (can('manage_roles')) (async function rights() {
-                var RN = { manage_checklists: 'Assign and review staff checklists', send_messages: 'Email learners and post in chat', manage_applications: 'Run applications and cohorts',
+                var RN = { manage_checklists: 'Assign and review staff checklists', send_messages: 'Email learners and post in chat', track_progress: 'Track learner progress and remind learners', manage_applications: 'Run applications and cohorts',
                     view_people: 'See learners', view_staff: 'See the staff list', manage_learners: 'Manage learner accounts', review: 'Grade projects', manage_content: 'Edit courses and lessons',
                     manage_scholarships: 'Give scholarships', view_stats: 'See stats', view_finance: 'See finance', manage_plans: 'Manage plans and prices', manage_payroll: 'Manage staff pay', manage_leave: 'Approve leave' };
                 var r = await sb.rpc('owner_staff_rights'); if (r.error) return;
