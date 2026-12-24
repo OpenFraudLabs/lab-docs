@@ -12,7 +12,7 @@
         ['Reports and money', [['/academy/admin/#funnel-sec', 'Lesson funnel', 'view_stats'], ['/academy/admin/#who-sec', 'Who is learning', 'view_stats'], ['/academy/admin/#finance-sec', 'Finance', 'view_finance']]],
         ['Products', [['/checkam/admin/', 'CheckAm scam checker', 'manage_roles']]]];
     var CAPS = { manage_roles: ['owner'], review: ['owner', 'admin', 'reviewer', 'instructor'], view_people: ['owner', 'admin', 'reviewer', 'hr'], view_staff: ['owner', 'admin', 'hr'], view_finance: ['owner', 'finance'],
-        manage_scholarships: ['owner', 'admin', 'scholarship'], manage_content: ['owner', 'admin', 'instructor'], manage_applications: ['owner', 'admin', 'hr'], track_progress: ['owner', 'admin', 'hr', 'instructor'], pay_or_leave: ['owner', 'finance', 'admin'], send_messages: ['owner', 'admin', 'hr'],
+        manage_scholarships: ['owner', 'admin', 'scholarship'], manage_content: ['owner', 'admin', 'instructor'], manage_applications: ['owner', 'admin', 'hr'], track_progress: ['owner', 'admin', 'hr', 'instructor'], organise_meetings: ['owner', 'admin', 'hr'], pay_or_leave: ['owner', 'finance', 'admin'], send_messages: ['owner', 'admin', 'hr'],
         view_stats: ['owner', 'admin', 'reviewer', 'analyst', 'finance', 'hr', 'scholarship', 'instructor'], manage_checklists: ['owner'], manage_rewards: ['owner'], manage_invites: ['owner'], manage_tutoring: ['owner', 'admin', 'instructor'] };
     var CSS = '.sbar{position:sticky;top:0;z-index:49;background:#0E1A2B;color:#C9D4EA;border-bottom:1px solid #1B2A44}' +
         '.sbar__in{display:flex;align-items:center;gap:.75rem 1rem;flex-wrap:wrap;padding-block:.55rem}' +

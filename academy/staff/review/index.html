@@ -118,7 +118,7 @@
         <script src="/assets/js/vendor/supabase-2.117.2.js"></script>
     <script src="/assets/js/learn.js?v=20261016b"></script>
     <script src="/assets/js/academy.js?v=20261224a"></script>
-    <script src="/assets/js/staffbar.js?v=20261224c"></script>
+    <script src="/assets/js/staffbar.js?v=20261224d"></script>
     <script>
         (async function () {
             var sb = OFL.sb, el = OFL.el, app = document.getElementById('app'), msg = document.getElementById('msg');
@@ -242,16 +242,63 @@
                 });
                 app.appendChild(box);
             }
+            var CH = [['whatsapp_message', 'WhatsApp message'], ['whatsapp_call', 'WhatsApp call'], ['phone_call', 'Phone call'], ['email', 'Email'], ['video_meeting', 'Video meeting'], ['in_person', 'In person'], ['portal_chat', 'Portal chat']];
+            function chName(k) { var f = CH.filter(function (c) { return c[0] === k; })[0]; return f ? f[1] : k; }
+            function when(t) { return new Date(t).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+            async function workCards(reload) {
+                var wrap = el('div', { class: 'rv-grid', style: 'grid-template-columns:repeat(auto-fit,minmax(320px,1fr));align-items:start' });
+                // evening check-in
+                var ci = el('form', { class: 'rv-form', id: 'checkin', novalidate: true },
+                    el('label', {}, el('span', { text: 'What did you do today?' }), el('textarea', { name: 'did', required: true, maxlength: 4000, placeholder: 'e.g. Posted the lesson reminder, answered 4 questions in the group, followed up with 3 learners.' })),
+                    el('label', {}, el('span', { text: 'What do you need? (optional)' }), el('textarea', { name: 'need', maxlength: 2000, style: 'min-height:70px', placeholder: 'Help, approvals or information you need to do your work.' })),
+                    el('label', { style: 'display:flex;gap:.5rem;align-items:center;flex-direction:row' }, el('input', { type: 'checkbox', name: 'att' }), el('span', { text: 'This needs management attention' })),
+                    el('button', { class: 'ac-btn ac-btn--primary', type: 'submit', text: 'Submit check-in' }));
+                ci.addEventListener('submit', async function (e) {
+                    e.preventDefault(); msg.textContent = ''; var b = ci.querySelector('button'); b.disabled = true;
+                    var r = await sb.rpc('staff_checkin', { p_did: ci.did.value, p_need: ci.need.value || null, p_attention: ci.att.checked }); b.disabled = false;
+                    if (r.error) return OFL.notice(msg, OFL.friendlyError(r.error), 'error');
+                    OFL.toast && OFL.toast(ci.att.checked ? 'Checked in. Management has been alerted.' : 'Checked in. Thank you!'); reload();
+                });
+                wrap.appendChild(el('div', { class: 'rv-card' }, el('h2', { text: 'Evening check-in' }), el('p', { class: 'ac-muted ac-small', text: 'Once a day, at the end of your working day.' }), ci));
+                // learner follow-up
+                var lr = await sb.rpc('followup_learners'); var L = lr.data || [];
+                var ls = el('select', { name: 'learner', required: true }, el('option', { value: '', text: L.length ? 'Choose a learner (' + L.length + ')' : 'No learners in your list yet' }));
+                L.forEach(function (x) { ls.appendChild(el('option', { value: x.id, text: x.name + (x.last ? ' \u00b7 last contact ' + new Date(x.last).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '') })); });
+                var cs = el('select', { name: 'channel', required: true }, el('option', { value: '', text: 'How did you engage them?' })); CH.forEach(function (c) { cs.appendChild(el('option', { value: c[0], text: c[1] })); });
+                var fu = el('form', { class: 'rv-form', id: 'followup', novalidate: true },
+                    el('label', {}, el('span', { text: 'Learner' }), ls), el('label', {}, el('span', { text: 'Type of engagement' }), cs),
+                    el('label', {}, el('span', { text: 'What happened or what they said' }), el('textarea', { name: 'outcome', required: true, maxlength: 4000, style: 'min-height:80px' })),
+                    el('label', {}, el('span', { text: 'Help needed (optional)' }), el('textarea', { name: 'help', maxlength: 2000, style: 'min-height:60px', placeholder: 'e.g. needs a laptop, wants a 1-to-1 tutor, payment issue' })),
+                    el('label', { style: 'display:flex;gap:.5rem;align-items:center;flex-direction:row' }, el('input', { type: 'checkbox', name: 'att' }), el('span', { text: 'This needs management attention' })),
+                    el('button', { class: 'ac-btn ac-btn--primary', type: 'submit', text: 'Log follow-up' }));
+                fu.addEventListener('submit', async function (e) {
+                    e.preventDefault(); msg.textContent = ''; var b = fu.querySelector('button'); b.disabled = true;
+                    var r = await sb.rpc('followup_log', { p_learner: fu.learner.value || null, p_channel: fu.channel.value, p_outcome: fu.outcome.value, p_help: fu.help.value || null, p_attention: fu.att.checked }); b.disabled = false;
+                    if (r.error) return OFL.notice(msg, OFL.friendlyError(r.error), 'error');
+                    OFL.toast && OFL.toast(fu.att.checked ? 'Logged. Management has been alerted.' : 'Follow-up logged.'); reload();
+                });
+                wrap.appendChild(el('div', { class: 'rv-card' }, el('h2', { text: 'Learner follow-up' }), el('p', { class: 'ac-muted ac-small', text: 'Log each learner you contact. These make up your fortnightly follow-up list automatically.' }), fu));
+                app.appendChild(wrap);
+                if (location.hash === '#checkin' || location.hash === '#followup') setTimeout(function () { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 150);
+                // history
+                var hc = (await sb.rpc('checkins_mine')).data || [], hf = (await sb.rpc('followups_mine')).data || [];
+                function rep2(x) { return x.resolved_at ? el('div', { class: 'note', style: 'color:#1f6b47', text: '\u2713 Management replied' + (x.resolution ? ': ' + x.resolution : '') }) : (x.attention ? el('div', { class: 'note', style: 'color:#8a5a00;font-weight:700', text: 'Waiting for management' }) : null); }
+                if (hf.length) { var ul = el('ul', { class: 'rv-items' }); hf.slice(0, 15).forEach(function (x) { ul.appendChild(el('li', {}, el('div', { class: 'meta' }, el('span', { class: 'rv-k', text: chName(x.channel) }), el('b', { text: x.learner }), el('span', { text: when(x.at) })), el('div', { class: 'note', text: x.outcome }), x.help ? el('div', { class: 'note', text: 'Help needed: ' + x.help }) : null, rep2(x))); });
+                    app.appendChild(el('details', { class: 'rv-card' }, el('summary', { style: 'cursor:pointer;font-weight:700', text: 'Your follow-ups (' + hf.length + ')' }), ul)); }
+                if (hc.length) { var ul2 = el('ul', { class: 'rv-items' }); hc.slice(0, 15).forEach(function (x) { ul2.appendChild(el('li', {}, el('div', { class: 'meta' }, el('span', { class: 'rv-k', text: 'Check-in' }), el('span', { text: day(x.day) })), el('div', { class: 'note', text: x.did }), x.need ? el('div', { class: 'note', text: 'Needed: ' + x.need }) : null, rep2(x))); });
+                    app.appendChild(el('details', { class: 'rv-card' }, el('summary', { style: 'cursor:pointer;font-weight:700', text: 'Your check-ins (' + hc.length + ')' }), ul2)); }
+            }
             async function loadMine() {
                 var r = await sb.rpc('staff_review_mine'); if (r.error) return OFL.notice(msg, OFL.friendlyError(r.error), 'error');
                 var s = r.data || {}; app.textContent = '';
-                if (!s.active) { app.appendChild(notStarted(s)); var h0 = historyCard(s); if (h0) app.appendChild(h0); return loadTeam(); }
+                if (!s.active) { app.appendChild(notStarted(s)); await workCards(loadMine); var h0 = historyCard(s); if (h0) app.appendChild(h0); return loadTeam(); }
                 scoreBlock(s).forEach(function (n) { app.appendChild(n); });
+                await workCards(loadMine);
                 var f = el('form', { class: 'rv-form', novalidate: true },
                     el('label', {}, el('span', { text: 'What are you submitting?' }),
                         (function () { var sel = el('select', { name: 'kind', required: true }, el('option', { value: '', text: 'Choose…' }));
                             ((s.labels && s.labels.options) || [['whatsapp', 'WhatsApp post I made today'], ['checkin', 'Evening check-in (what I did today, what I need)'], ['followup_list', 'Learner follow-up list']])
-                                .forEach(function (o) { sel.appendChild(el('option', { value: o[0], text: o[1] })); }); return sel; })()),
+                                .filter(function (o) { return o[0] !== 'checkin' && o[0] !== 'followup_list'; }).forEach(function (o) { sel.appendChild(el('option', { value: o[0], text: o[1] })); }); return sel; })()),
                     el('label', {}, el('span', { text: 'Details' }), el('textarea', { name: 'note', required: true, maxlength: 4000,
                         placeholder: (s.labels && s.labels.placeholder) || 'WhatsApp: paste or summarise the post. Check-in: what you did today and what you need. Follow-up list: each learner you contacted, how, and their reply.' })),
                     el('label', {}, el('span', { text: s.track === 'social' ? 'Link (required for a published post): the post, a screenshot or document' : 'Link (optional): screenshot or document' }), el('input', { name: 'link', type: 'url', placeholder: 'https://' })),
@@ -265,7 +312,7 @@
                     OFL.toast && OFL.toast('Submitted. Your score is ' + res.data.score + ' of ' + res.data.max + '.');
                     loadMine();
                 });
-                app.appendChild(el('div', { class: 'rv-card' }, el('h2', { text: 'Submit an item' }),
+                app.appendChild(el('div', { class: 'rv-card' }, el('h2', { text: s.track === 'social' ? 'Log a post, calendar or report' : 'Log a WhatsApp group post' }),
                     (function () { var ul = el('ul', { class: 'rv-help' }); var h = (s.labels && s.labels.help) || ['One WhatsApp post and one check-in count per day.', 'Portal messages count automatically when you send them from Messages (at least one every two days).', 'Submit the follow-up list by the date shown.'];
                         h.forEach(function (t) { ul.appendChild(el('li', { text: t })); });
                         ul.appendChild(el('li', { text: 'This checklist runs from ' + day(s.starts_on) + ' to ' + day(s.ends_on) + '. Due date: ' + day(s.followup_due) + '.' })); return ul; })(), f));

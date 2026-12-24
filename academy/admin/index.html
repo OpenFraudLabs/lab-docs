@@ -172,6 +172,10 @@
                 <div id="msg"></div>
             </div>
             <div id="admin-body" hidden>
+                <section class="ac-admin__sec" id="attention-sec" hidden>
+                    <div class="ac-admin__head"><h2>Needs your attention</h2><p class="ac-muted">Check-ins and learner follow-ups your team flagged for management. Reply to close each one; the staff member is emailed your reply.</p></div>
+                    <div id="attention-list"></div>
+                </section>
                 <section class="ac-admin__sec" id="home-sec" hidden>
                     <div class="mw-hero" id="mw-hero"></div>
                     <div class="ac-kpis" id="mw-kpis"></div>
@@ -184,6 +188,7 @@
                         <div class="org-card"><h2 class="mw-h">Your role</h2><div id="mw-role"></div></div>
                         <div class="org-card"><h2 class="mw-h">Pay and leave</h2><div id="mw-pay"></div></div>
                     </div>
+                    <div class="org-card" id="mw-about"><h2 class="mw-h">About you</h2><div id="mw-about-body"></div></div>
                 </section>
                 <section class="ac-admin__sec" id="overview-sec" data-cap="view_stats">
                     <div class="ac-admin__head"><h2>Overview</h2><p class="ac-muted">Where the Academy stands today, and what needs a decision from the team.</p></div>
@@ -491,6 +496,8 @@
                 <section class="ac-admin__sec" id="org-sec">
                     <div class="ac-admin__head"><h2>Organogram</h2><p class="ac-muted" id="org-note">Who reports to whom. Managers can see the performance tracker of everyone below them.</p></div>
                     <div id="org-tree" class="org-tree"></div>
+                    <h3 style="margin:1.6rem 0 .6rem">Team directory</h3>
+                    <div id="org-dir" class="mw-actions" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))"></div>
                     <div id="org-edit" hidden><h3 style="margin:1.5rem 0 .3rem">Reporting lines</h3><p class="ac-muted ac-small">Choose who each person reports to. Anyone without a manager is shown under you. Only you can change this; the manager gets an email.</p><div class="ac-table-wrap"><table class="ac-table" id="org-table"></table></div></div>
                 </section>
                 <section class="ac-admin__sec" id="analysis-sec" data-cap="view_people">
@@ -618,7 +625,7 @@
             if (!role) return OFL.notice(msg, 'This page is only for Open Fraud Labs staff.', 'error');
             var CAPS = { manage_roles: ['owner'], manage_learners: ['owner', 'admin'], review: ['owner', 'admin', 'reviewer', 'instructor'],
                 view_people: ['owner', 'admin', 'reviewer', 'hr'], view_staff: ['owner', 'admin', 'hr'], view_finance: ['owner', 'finance'],
-                manage_plans: ['owner', 'finance'], manage_scholarships: ['owner', 'admin', 'scholarship'], manage_content: ['owner', 'admin', 'instructor'], manage_applications: ['owner', 'admin', 'hr'], track_progress: ['owner', 'admin', 'hr', 'instructor'],
+                manage_plans: ['owner', 'finance'], manage_scholarships: ['owner', 'admin', 'scholarship'], manage_content: ['owner', 'admin', 'instructor'], manage_applications: ['owner', 'admin', 'hr'], track_progress: ['owner', 'admin', 'hr', 'instructor'], organise_meetings: ['owner', 'admin', 'hr'],
                 manage_payroll: ['owner', 'finance'], manage_leave: ['owner', 'admin'], pay_or_leave: ['owner', 'finance', 'admin'], send_messages: ['owner', 'admin', 'hr'],
                 view_stats: ['owner', 'admin', 'reviewer', 'analyst', 'finance', 'hr', 'scholarship', 'instructor'], manage_checklists: ['owner'], manage_rewards: ['owner'], manage_invites: ['owner'], manage_tutoring: ['owner', 'admin', 'instructor'] };
             var MYCAPS = []; try { var mc = await sb.rpc('my_staff_caps'); if (!mc.error && Array.isArray(mc.data)) MYCAPS = mc.data; } catch (e) {}
@@ -627,11 +634,13 @@
                 var pv = await sb.rpc('owner_view_as', { p_user: asUid });
                 if (!pv.error && pv.data) { PREVIEW = pv.data; role = PREVIEW.role; MYCAPS = PREVIEW.caps || []; }
             }
-            function can(c) { return MYCAPS.indexOf(c) >= 0 || (CAPS[c] || []).indexOf(role) >= 0 || (c === 'track_progress' && can('manage_applications')); }
+            function can(c) { return MYCAPS.indexOf(c) >= 0 || (CAPS[c] || []).indexOf(role) >= 0 || ((c === 'track_progress' || c === 'organise_meetings') && c !== 'manage_applications' && can('manage_applications')); }
             var ROLE_NAME = { owner: 'Owner', admin: 'Admin', reviewer: 'Reviewer', analyst: 'Analyst', finance: 'Finance', hr: 'HR', scholarship: 'Scholarship officer', instructor: 'Instructor', intern: 'Intern' };
             var ROLE_OPTS = [['admin', 'Admin'], ['instructor', 'Instructor'], ['reviewer', 'Reviewer'], ['scholarship', 'Scholarship officer'], ['finance', 'Finance'], ['hr', 'HR'], ['analyst', 'Analyst'], ['intern', 'Intern (limited)']];
             document.querySelectorAll('[data-cap]').forEach(function (sec) { sec.hidden = !can(sec.getAttribute('data-cap')); });
             document.getElementById('home-sec').hidden = role === 'owner';
+            var TEAMN = 0; if (!PREVIEW && role !== 'owner') { try { TEAMN = (await sb.rpc('my_team_count')).data || 0; } catch (e) {} }
+            document.getElementById('attention-sec').hidden = PREVIEW ? true : !(role === 'owner' || TEAMN > 0);
             var HIDDEN = [];
             if (PREVIEW) HIDDEN = PREVIEW.hidden || [];
             else if (role !== 'owner') { try { var hs = await sb.rpc('my_hidden_sections'); if (!hs.error && Array.isArray(hs.data)) HIDDEN = hs.data; } catch (e) {} }
@@ -715,7 +724,7 @@
                     } catch (x) { nx.textContent = ''; }
                 })();
                 var GROUPS = [
-                    ['Home', '\uD83C\uDFE0', [['home-sec', 'My work'], ['overview-sec', 'Overview']]],
+                    ['Home', '\uD83C\uDFE0', [['home-sec', 'My work'], ['attention-sec', 'Needs your attention'], ['overview-sec', 'Overview']]],
                     ['Company', '\uD83C\uDFE2', [['company-sec', 'CAC registration'], ['blocklist-sec', 'Blocked from roles'], ['link:/academy/admin/#doc-sec', 'Company documents', 'manage_roles']]],
                     ['Admissions', '\uD83D\uDCE5', [['link:/academy/admin/invites/', 'Cohort 2 invitations and applications', 'manage_invites'], ['link:/academy/admin/referrals/', 'Cohort 2 referrals', 'manage_invites'], ['app-sec', 'Founding Cohort applications'], ['inc-sec', 'Signed up, not applied']]],
                     ['Learners', '\uD83C\uDF93', [['learners-sec', 'All learners'], ['photos-sec', 'Profile photos'], ['prog-sec', 'Cohort progress'], ['ext-sec', 'Cohort extension'], ['reviews-sec', 'Project reviews'], ['integ-sec', 'Academic integrity'], ['link:/academy/admin/meetings/', '1-to-1 meetings', 'manage_tutoring'], ['sch-sec', 'Scholarships']]],
@@ -2225,6 +2234,57 @@
                     box.appendChild(card);
                 });
             })();
+            if (!document.getElementById('attention-sec').hidden) (async function attention() {
+                var box = document.getElementById('attention-list'); var r = await sb.rpc('attention_list'); if (r.error) return;
+                var L = r.data || []; box.textContent = '';
+                var bdg = document.querySelector('[data-badge="attention-sec"]'); if (bdg) { bdg.textContent = String(L.length); bdg.hidden = !L.length; }
+                if (!L.length) return box.appendChild(el('p', { class: 'ac-muted', text: 'Nothing waiting. Flagged check-ins and follow-ups appear here.' }));
+                L.forEach(function (x) {
+                    var note = el('textarea', { rows: '2', maxlength: '1000', class: 'app-note', placeholder: 'Your reply (optional, emailed to them)' });
+                    box.appendChild(el('div', { class: 'org-card' },
+                        el('div', { class: 'mw-kv' }, el('b', { text: x.kind === 'checkin' ? (x.staff || 'Staff') + ': evening check-in' : (x.staff || 'Staff') + ' \u2192 ' + (x.learner || 'learner') }), el('span', { text: new Date(x.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })),
+                        el('p', { style: 'margin:.5rem 0', text: x.what }), x.need ? el('p', { style: 'margin:.3rem 0;font-weight:700;color:#8a5a00', text: (x.kind === 'checkin' ? 'Needs: ' : 'Help needed: ') + x.need }) : null,
+                        note, el('div', { class: 'ofl-actions' }, el('button', { class: 'ac-btn ac-btn--primary ac-btn--sm', type: 'button', text: 'Mark resolved', onclick: async function () {
+                            var q = await sb.rpc('attention_resolve', { p_kind: x.kind, p_id: x.id, p_note: note.value || null }); if (q.error) return OFL.notice(msg, OFL.friendlyError(q.error), 'error');
+                            OFL.toast && OFL.toast('Resolved' + (note.value ? ' and replied.' : '.')); attention(); } }))));
+                });
+            })();
+            if (role !== 'owner') (async function about() {
+                var B = document.getElementById('mw-about-body'); if (!B) return;
+                var d = PREVIEW ? {} : ((await sb.rpc('staff_about_mine')).data || {});
+                var f = el('form', { class: 'ac-form', novalidate: true, style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.6rem 1rem' },
+                    el('label', { class: 'au-field', style: 'grid-column:1/-1' }, el('span', { text: 'Short bio (shown to the team)' }), el('textarea', { name: 'bio', rows: '3', maxlength: '800' })),
+                    el('label', { class: 'au-field' }, el('span', { text: 'Hobbies (shown to the team)' }), el('input', { name: 'hobbies', maxlength: '300', placeholder: 'e.g. reading, football, cooking' })),
+                    el('label', { class: 'au-field' }, el('span', { text: 'Date of birth (the team sees the day and month only)' }), el('input', { name: 'dob', type: 'date' })),
+                    el('label', { class: 'au-field' }, el('span', { text: 'Phone number (admin and HR only)' }), el('input', { name: 'phone', type: 'tel', maxlength: '30' })),
+                    el('label', { class: 'au-field' }, el('span', { text: 'Emergency contact name (admin and HR only)' }), el('input', { name: 'emergency_name', maxlength: '80' })),
+                    el('label', { class: 'au-field' }, el('span', { text: 'Relationship' }), el('input', { name: 'emergency_relation', maxlength: '40', placeholder: 'e.g. Mother, Brother' })),
+                    el('label', { class: 'au-field' }, el('span', { text: 'Emergency contact phone' }), el('input', { name: 'emergency_phone', type: 'tel', maxlength: '30' })),
+                    el('div', { class: 'ofl-actions', style: 'grid-column:1/-1' }, el('button', { class: 'ac-btn ac-btn--primary ac-btn--sm', type: 'submit', text: 'Save' }), el('a', { class: 'ac-btn ac-btn--secondary ac-btn--sm', href: '/account/', text: 'Change profile photo' })));
+                ['bio', 'hobbies', 'dob', 'phone', 'emergency_name', 'emergency_relation', 'emergency_phone'].forEach(function (k) { if (d[k]) f[k].value = d[k]; });
+                f.addEventListener('submit', async function (e) {
+                    e.preventDefault(); var o = {}; ['bio', 'hobbies', 'dob', 'phone', 'emergency_name', 'emergency_relation', 'emergency_phone'].forEach(function (k) { o[k] = f[k].value; });
+                    var r = await sb.rpc('staff_about_update', { p: o }); if (r.error) return OFL.notice(msg, OFL.friendlyError(r.error), 'error');
+                    OFL.toast && OFL.toast('Saved.');
+                });
+                B.appendChild(f);
+            })();
+            (async function directory() {
+                var D = document.getElementById('org-dir'); if (!D) return;
+                var r = await sb.rpc('staff_directory'); if (r.error) return; D.textContent = '';
+                (r.data || []).forEach(function (x) {
+                    var av = el('span', { class: 'au-me__avatar', style: 'width:56px;height:56px;overflow:hidden', text: (x.name || '?').split(/\s+/).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase() });
+                    if (x.photo) sb.storage.from('profile-photos').createSignedUrl(x.photo, 3600).then(function (u) { if (u.data) { av.textContent = ''; av.appendChild(el('img', { src: u.data.signedUrl, alt: '', style: 'width:100%;height:100%;object-fit:cover' })); } });
+                    var c = el('div', { class: 'mw-act', style: 'gap:.45rem' }, el('div', { style: 'display:flex;gap:.7rem;align-items:center' }, av, el('div', {}, el('b', { text: x.name }), el('small', { style: 'display:block', text: x.title || '' }))));
+                    if (x.bio) c.appendChild(el('small', { style: 'color:inherit', text: x.bio }));
+                    if (x.hobbies) c.appendChild(el('small', { text: 'Hobbies: ' + x.hobbies }));
+                    if (x.birthday) c.appendChild(el('small', { text: '\uD83C\uDF82 Birthday: ' + x.birthday }));
+                    if (x.phone) c.appendChild(el('small', { text: 'Phone: ' + x.phone }));
+                    if (x.emergency) c.appendChild(el('small', { text: 'Emergency contact: ' + x.emergency }));
+                    if (x.email) c.appendChild(el('small', { text: x.email }));
+                    D.appendChild(c);
+                });
+            })();
             (async function orgChart() {
                 var r = await sb.rpc('org_chart'); var tree = document.getElementById('org-tree'); if (!tree) return;
                 if (r.error) { document.getElementById('org-sec').hidden = true; return; }
@@ -2259,7 +2319,7 @@
                 });
             })();
             if (role !== 'owner') (async function myWork() {
-                var CAPL = { send_messages: 'Email learners and post in chat', track_progress: 'Track learner progress and remind learners', view_people: 'See learners', manage_applications: 'Run applications and cohorts', view_staff: 'See the staff list', manage_learners: 'Manage learner accounts', review: 'Grade projects', manage_content: 'Edit courses and lessons', manage_scholarships: 'Give scholarships', view_stats: 'See stats', view_finance: 'See finance', manage_plans: 'Manage plans and prices', manage_payroll: 'Manage staff pay', manage_leave: 'Approve leave', manage_tutoring: 'Handle 1-to-1 tutor meetings', manage_checklists: 'Assign and review staff checklists', manage_rewards: 'See and process learner rewards', manage_invites: 'Invite people to a new cohort' };
+                var CAPL = { organise_meetings: 'Organise meetings on the team calendar', send_messages: 'Email learners and post in chat', track_progress: 'Track learner progress and remind learners', view_people: 'See learners', manage_applications: 'Run applications and cohorts', view_staff: 'See the staff list', manage_learners: 'Manage learner accounts', review: 'Grade projects', manage_content: 'Edit courses and lessons', manage_scholarships: 'Give scholarships', view_stats: 'See stats', view_finance: 'See finance', manage_plans: 'Manage plans and prices', manage_payroll: 'Manage staff pay', manage_leave: 'Approve leave', manage_tutoring: 'Handle 1-to-1 tutor meetings', manage_checklists: 'Assign and review staff checklists', manage_rewards: 'See and process learner rewards', manage_invites: 'Invite people to a new cohort' };
                 function d8(x, o) { return new Date(String(x).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-GB', o || { weekday: 'short', day: 'numeric', month: 'short' }); }
                 function naira(m) { return '\u20A6' + Math.round((m || 0) / 100).toLocaleString('en-NG'); }
                 var today = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' });
@@ -2302,12 +2362,12 @@
                     if (!social) row(rv.portal >= rv.portal_max, 'Send a cohort message from the portal', 'At least every two days \u00b7 ' + rv.portal + ' of ' + rv.portal_max + ' so far', can('send_messages') ? go('/academy/admin/messages/', 'Write one') : null);
                     else row(rv.portal >= rv.portal_max, 'Weekly content calendar', rv.portal + ' of ' + rv.portal_max + ' this fortnight', go('/academy/staff/review/', 'Submit'));
                     row(rv.followup >= 1, social ? 'Results report' : 'Learner follow-up list', rv.followup >= 1 ? 'Submitted' : 'Due ' + d8(rv.followup_due), rv.followup >= 1 ? null : go('/academy/staff/review/', 'Submit'));
-                    row(todayKinds.checkin, 'Evening check-in', todayKinds.checkin ? 'Done for today' : 'What you did today and what you need', todayKinds.checkin ? null : go('/academy/staff/review/', 'Check in'));
+                    row(todayKinds.checkin, 'Evening check-in', todayKinds.checkin ? 'Done for today' : 'What you did today and what you need', todayKinds.checkin ? null : go('/academy/staff/review/#checkin', 'Check in'));
                 } else {
                     row(false, social ? 'A published post every day' : 'A WhatsApp group post every day', 'Counts from ' + (c.start_on ? d8(c.start_on) : 'your first day'));
                     row(false, social ? 'A content calendar every week' : 'A portal message at least every two days', social ? 'Submitted on the tracker' : 'Counted automatically');
                     row(false, social ? 'A results report each fortnight' : 'A learner follow-up list each fortnight', 'Who you contacted, how, and their reply');
-                    row(false, 'An evening check-in every day', 'Target: 90% each fortnight', go('/academy/staff/review/', 'See tracker'));
+                    row(false, 'An evening check-in every day', 'You can already check in and log follow-ups', go('/academy/staff/review/#checkin', 'Open'));
                 }
                 // learners
                 var lb = document.getElementById('mw-learners-body');
@@ -2342,6 +2402,8 @@
                  ['#prog-sec', 'Cohort progress', 'Who is on track and who to contact', 'track_progress'],
                  ['#learners-sec', 'All learners', 'Find a learner and their details', 'view_people'],
                  ['#analysis-sec', 'Learning analysis', 'Pass rate, hours and top learners', 'track_progress'],
+                 ['/academy/staff/review/#followup', 'Log a learner follow-up', 'Who you contacted, how, and what they need', null],
+                 ['/academy/team/', 'Organise a meeting', 'Book a team or cohort meeting on the calendar', 'organise_meetings'],
                  ['/academy/team/', 'Team calendar', 'Meetings and cohort sessions', null],
                  ['#org-sec', 'Organogram', 'Who reports to whom', null],
                  ['/newsletter/', 'Fraud Watch newsletter', 'Read every monthly issue', null],
@@ -2409,7 +2471,7 @@
                 });
             })();
             if (can('manage_roles')) (async function rights() {
-                var RN = { manage_checklists: 'Assign and review staff checklists', send_messages: 'Email learners and post in chat', track_progress: 'Track learner progress and remind learners', manage_applications: 'Run applications and cohorts',
+                var RN = { manage_checklists: 'Assign and review staff checklists', send_messages: 'Email learners and post in chat', track_progress: 'Track learner progress and remind learners', organise_meetings: 'Organise meetings on the team calendar', manage_applications: 'Run applications and cohorts',
                     view_people: 'See learners', view_staff: 'See the staff list', manage_learners: 'Manage learner accounts', review: 'Grade projects', manage_content: 'Edit courses and lessons',
                     manage_scholarships: 'Give scholarships', view_stats: 'See stats', view_finance: 'See finance', manage_plans: 'Manage plans and prices', manage_payroll: 'Manage staff pay', manage_leave: 'Approve leave' };
                 var r = await sb.rpc('owner_staff_rights'); if (r.error) return;

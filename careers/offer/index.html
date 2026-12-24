@@ -127,6 +127,8 @@
                         <label class="au-field"><span>When are you usually available? <em>(days and times, your time zone)</em></span><input name="availability" maxlength="300" placeholder="e.g. Weekdays 6–9 pm, Saturday mornings"></label>
                         <label class="au-field"><span>Skills and tools you're comfortable with</span><textarea name="skills" rows="2" maxlength="500" placeholder="e.g. Google Sheets, Canva, writing, organising events"></textarea></label>
                         <label class="au-field"><span>A short bio <em>(2–3 sentences, may be shared with learners)</em></span><textarea name="bio" rows="3" maxlength="800"></textarea></label>
+                        <div class="wb-row"><label class="au-field"><span>Hobbies <em>(shown to the team)</em></span><input name="hobbies" maxlength="300" placeholder="e.g. reading, football, cooking"></label>
+                            <label class="au-field"><span>Date of birth <em>(the team sees only the day and month)</em></span><input name="dob" type="date"></label></div>
                     </fieldset>
                     <fieldset class="wb-group"><legend>Emergency contact</legend>
                         <div class="wb-row"><label class="au-field"><span>Name</span><input name="emergency_name" maxlength="80"></label>
@@ -341,7 +343,7 @@
                 } else if (m.profile_status === 'returned') {
                     st.appendChild(el('div', { class: 'ap-state ap-state--fix' }, el('span', { class: 'ap-state__tag', text: 'Please update' }), el('h2', { text: 'A few changes needed' }), el('p', { class: 'ap-note', text: m.profile_note || '' })));
                 }
-                ['full_name', 'preferred_name', 'phone', 'linkedin_url', 'city', 'country', 'timezone', 'start_date', 'hours', 'availability', 'skills', 'bio', 'emergency_name', 'emergency_relation', 'emergency_phone'].forEach(function (k) { if (d[k] != null && form[k]) form[k].value = d[k]; });
+                ['full_name', 'preferred_name', 'phone', 'linkedin_url', 'city', 'country', 'timezone', 'start_date', 'hours', 'availability', 'skills', 'bio', 'hobbies', 'dob', 'emergency_name', 'emergency_relation', 'emergency_phone'].forEach(function (k) { if (d[k] != null && form[k]) form[k].value = d[k]; });
                 if (!form.full_name.value) form.full_name.value = m.offer_signed_name || '';
                 if (!form.timezone.value) try { form.timezone.value = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
                 if (d.agree_confidential) form.agree_confidential.checked = true; if (d.agree_conduct) form.agree_conduct.checked = true;
@@ -368,7 +370,7 @@
                 }
                 form.onsubmit = async function (e) {
                     e.preventDefault();
-                    var data = {}; ['full_name', 'preferred_name', 'phone', 'linkedin_url', 'city', 'country', 'timezone', 'start_date', 'hours', 'availability', 'skills', 'bio', 'emergency_name', 'emergency_relation', 'emergency_phone'].forEach(function (k) { data[k] = form[k].value || null; });
+                    var data = {}; ['full_name', 'preferred_name', 'phone', 'linkedin_url', 'city', 'country', 'timezone', 'start_date', 'hours', 'availability', 'skills', 'bio', 'hobbies', 'dob', 'emergency_name', 'emergency_relation', 'emergency_phone'].forEach(function (k) { data[k] = form[k].value || null; });
                     data.agree_confidential = form.agree_confidential.checked; data.agree_conduct = form.agree_conduct.checked;
                     data.not_student = form.not_student.checked; data.agree_id_check = form.agree_id_check.checked;
                     var b = document.getElementById('sp-submit'); b.disabled = true;
