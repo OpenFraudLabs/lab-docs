@@ -591,6 +591,11 @@
                 manage_payroll: ['owner', 'finance'], manage_leave: ['owner', 'admin'], pay_or_leave: ['owner', 'finance', 'admin'], send_messages: ['owner', 'admin', 'hr'],
                 view_stats: ['owner', 'admin', 'reviewer', 'analyst', 'finance', 'hr', 'scholarship', 'instructor'], manage_checklists: ['owner'], manage_rewards: ['owner'], manage_invites: ['owner'], manage_tutoring: ['owner', 'admin', 'instructor'] };
             var MYCAPS = []; try { var mc = await sb.rpc('my_staff_caps'); if (!mc.error && Array.isArray(mc.data)) MYCAPS = mc.data; } catch (e) {}
+            var PREVIEW = null, asUid = new URLSearchParams(location.search).get('as');
+            if (asUid && role === 'owner') {
+                var pv = await sb.rpc('owner_view_as', { p_user: asUid });
+                if (!pv.error && pv.data) { PREVIEW = pv.data; role = PREVIEW.role; MYCAPS = PREVIEW.caps || []; }
+            }
             function can(c) { return MYCAPS.indexOf(c) >= 0 || (CAPS[c] || []).indexOf(role) >= 0 || (c === 'track_progress' && can('manage_applications')); }
             var ROLE_NAME = { owner: 'Owner', admin: 'Admin', reviewer: 'Reviewer', analyst: 'Analyst', finance: 'Finance', hr: 'HR', scholarship: 'Scholarship officer', instructor: 'Instructor', intern: 'Intern' };
             var ROLE_OPTS = [['admin', 'Admin'], ['instructor', 'Instructor'], ['reviewer', 'Reviewer'], ['scholarship', 'Scholarship officer'], ['finance', 'Finance'], ['hr', 'HR'], ['analyst', 'Analyst'], ['intern', 'Intern (limited)']];
@@ -599,6 +604,21 @@
             (function shell() {
                 var rail = document.getElementById('adm-rail'), shellEl = document.getElementById('adm-shell');
                 document.body.classList.add('is-console');
+                if (PREVIEW) {
+                    var pb = el('div', { style: 'position:sticky;top:0;z-index:60;background:#FFF3C4;color:#3D2E00;border-bottom:1px solid #E8C55A;padding:.6rem 1rem;font-size:.92rem;display:flex;gap:.75rem;flex-wrap:wrap;align-items:center' },
+                        el('b', { text: 'Preview: this is what ' + (PREVIEW.name || 'this staff member') + ' sees.' }), el('span', { text: 'Read-only. Buttons are switched off here, and this preview is logged.' }),
+                        el('a', { class: 'ac-btn ac-btn--sm', href: '/academy/admin/#org-sec', text: 'Exit preview' }));
+                    document.body.insertBefore(pb, document.body.firstChild);
+                    ['click', 'submit', 'change'].forEach(function (ev) {
+                        document.addEventListener(ev, function (e) {
+                            var t = e.target; if (!t || !t.closest || t.closest('#adm-rail') || pb.contains(t)) return;
+                            if (ev === 'click' && !t.closest('button, input[type=submit], input[type=checkbox], [role=button]')) return;
+                            if (ev === 'change' && !t.closest('select, input')) return;
+                            if (ev === 'click' && t.closest('.ofl-tab, [role=tab], summary, .adm-find')) return;
+                            e.preventDefault(); e.stopImmediatePropagation(); OFL.toast && OFL.toast('Preview only: actions are switched off.');
+                        }, true);
+                    });
+                }
                 (async function overviewExtras() {
                     var hr = +new Date().toLocaleString('en-GB', { timeZone: 'Africa/Lagos', hour: '2-digit', hour12: false });
                     var nm = ((await sb.from('profiles').select('full_name').eq('id', user.id).maybeSingle()).data || {}).full_name || '';
@@ -2119,7 +2139,7 @@
                 P.forEach(function (x) { if (x === top) return; var m = x.reports_to && byId[x.reports_to] ? x.reports_to : (top ? top.id : null); (kids[m] = kids[m] || []).push(x); });
                 function node(x, depth) {
                     var li = el('li'), n = el('div', { class: 'org-node' + (x.me ? ' is-me' : '') }, el('b', { text: x.name + (x.me ? ' (you)' : '') }), el('small', { text: x.title || ROLE_NAME[x.role] || x.role || '' }));
-                    if (x.can_view && !x.me) n.appendChild(el('a', { class: 'ac-btn ac-btn--ghost ac-btn--sm', href: '/academy/staff/review/?as=' + x.id, text: role === 'owner' ? 'View portal' : 'Performance' }));
+                    if (x.can_view && !x.me && !PREVIEW) { if (role === 'owner') n.appendChild(el('a', { class: 'ac-btn ac-btn--ghost ac-btn--sm', href: '/academy/admin/?as=' + x.id, text: 'See their dashboard' })); n.appendChild(el('a', { class: 'ac-btn ac-btn--ghost ac-btn--sm', href: '/academy/staff/review/?as=' + x.id, text: 'Performance' })); }
                     if (x.role !== 'owner' && !x.reports_to && role === 'owner') n.appendChild(el('small', { text: '(no manager set)' }));
                     li.appendChild(n);
                     if (kids[x.id] && depth < 15) { var ul = el('ul'); kids[x.id].forEach(function (k) { ul.appendChild(node(k, depth + 1)); }); li.appendChild(ul); }
@@ -2128,7 +2148,7 @@
                 tree.textContent = ''; var ul = el('ul');
                 if (top) ul.appendChild(node(top, 0)); else P.forEach(function (x) { ul.appendChild(node(x, 0)); });
                 tree.appendChild(ul);
-                if (role !== 'owner') return;
+                if (role !== 'owner' || PREVIEW) return;
                 var box = document.getElementById('org-edit'), t = document.getElementById('org-table'); box.hidden = false; t.textContent = '';
                 t.appendChild(el('thead', {}, el('tr', {}, el('th', { text: 'Team member' }), el('th', { text: 'Reports to' }), el('th', { text: '' }))));
                 var tb = el('tbody'); t.appendChild(tb);
@@ -2141,11 +2161,13 @@
                         OFL.toast ? OFL.toast(x.name + ' now reports to ' + (res.data.manager || 'you') + '.', 'success') : null; orgChart();
                     });
                     tb.appendChild(el('tr', {}, el('td', { text: x.name + (x.title ? ' · ' + x.title : '') }), el('td', {}, sel),
-                        el('td', {}, el('a', { class: 'ac-btn ac-btn--secondary ac-btn--sm', href: '/academy/staff/review/?as=' + x.id, text: 'View portal' }))));
+                        el('td', {}, el('a', { class: 'ac-btn ac-btn--secondary ac-btn--sm', href: '/academy/admin/?as=' + x.id, text: 'See their dashboard' }))));
                 });
             })();
             if (role !== 'owner') (async function myPerf() {
-                var r = await sb.rpc('staff_review_mine'); var d = r.data; if (r.error || !d) return;
+                var d = PREVIEW ? PREVIEW.review : null;
+                if (!PREVIEW) { var r = await sb.rpc('staff_review_mine'); if (r.error) return; d = r.data; }
+                if (!d) return;
                 var host = document.getElementById('overview-sec'); host = host && host.parentNode; if (!host) return;
                 var c = d.contract || {}, a = el('a', { class: 'my-perf', href: '/academy/staff/review/' });
                 if (d.active && d.status === 'active') a.append(el('span', { text: 'Your performance this fortnight' }), el('b', { text: d.score + ' / ' + d.max + ' (' + d.pct + '%)' }), el('span', { text: d.met ? 'Target met' : (d.target - d.score) + ' more to reach the target of ' + d.target }), el('span', { text: 'Submit an item \u2192' }));
