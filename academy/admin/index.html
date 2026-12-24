@@ -186,6 +186,12 @@
         .og-tags{display:flex;flex-wrap:wrap;gap:.35rem}.og-tag{font-size:.78rem;font-weight:600;padding:.2rem .55rem;border-radius:999px;background:#EEF2FB;color:#1B3A8A}
         .og-tag.is-warm{background:#FFF1DC;color:#8a5a00}.og-tag.is-good{background:#E4F4EA;color:#1f6b47}
         .og-private{border-top:1px dashed var(--line);padding-top:.5rem;font-size:.82rem;color:var(--ink-3,#5b6b84)}
+        .mvp-pod{display:flex;justify-content:center;align-items:flex-end;gap:1rem;flex-wrap:wrap;margin:.5rem 0 1.2rem}
+        .mvp-p{width:190px;display:flex;flex-direction:column;align-items:center;gap:.25rem;text-align:center}
+        .mvp-p small{color:var(--ink-3,#5b6b84);font-size:.8rem}.mvp-medal{font-size:1.6rem}
+        .mvp-step{width:100%;margin-top:.5rem;border-radius:12px 12px 0 0;color:#fff;font-weight:800;font-size:1.3rem;display:grid;place-items:center}
+        .mvp-p1 .mvp-step{height:90px;background:linear-gradient(180deg,#F0B429,#C98A00)}.mvp-p2 .mvp-step{height:64px;background:linear-gradient(180deg,#A8B3C7,#7C8AA5)}.mvp-p3 .mvp-step{height:46px;background:linear-gradient(180deg,#D9925B,#A8622E)}
+        .mvp-p1 .og-av{width:80px;height:80px;box-shadow:0 0 0 3px #fff,0 0 0 6px #F0B429}
         .og-filters{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1rem}.og-filters input{flex:1;min-width:220px}
         .og-filters input,.og-filters select{padding:.6rem .8rem;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
         .og-card .og-acts a{padding:.25rem .55rem}
@@ -541,6 +547,10 @@
                         </ul>
                     </details>
                 </section>
+                <section class="ac-admin__sec" id="mvp-sec" data-cap="track_progress">
+                    <div class="ac-admin__head"><h2 id="mvp-title">Cohort MVP</h2><p class="ac-muted">Who is leading this month on points (lessons and practice), the same points that decide the monthly MVP. Use it to celebrate learners in the group.</p></div>
+                    <div id="mvp-body"></div>
+                </section>
                 <section class="ac-admin__sec" id="photos-sec" data-cap="manage_learners">
                     <div class="ac-admin__head"><h2>Profile photos</h2><p class="ac-muted">Photos learners and staff have uploaded. A photo shows to others only after it is approved. Staff photos can only be approved by the owner.</p></div>
                     <div id="photos-list" class="mw-actions" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))"></div>
@@ -789,7 +799,7 @@
                     ['Home', '\uD83C\uDFE0', [['home-sec', 'My work'], ['link:/academy/staff/review/', 'Performance tracker'], ['link:/academy/staff/', 'Pay, earnings and leave'], ['attention-sec', 'Needs your attention'], ['overview-sec', 'Overview']]],
                     ['Company', '\uD83C\uDFE2', [['company-sec', 'CAC registration'], ['blocklist-sec', 'Blocked from roles'], ['link:/academy/admin/#doc-sec', 'Company documents', 'manage_roles']]],
                     ['Admissions', '\uD83D\uDCE5', [['link:/academy/admin/invites/', 'Cohort 2 invitations and applications', 'manage_invites'], ['link:/academy/admin/referrals/', 'Cohort 2 referrals', 'manage_invites'], ['app-sec', 'Founding Cohort applications'], ['inc-sec', 'Signed up, not applied']]],
-                    ['Learners', '\uD83C\uDF93', [['learners-sec', 'All learners'], ['photos-sec', 'Profile photos'], ['prog-sec', 'Cohort progress'], ['ext-sec', 'Cohort extension'], ['reviews-sec', 'Project reviews'], ['integ-sec', 'Academic integrity'], ['link:/academy/admin/meetings/', '1-to-1 meetings', 'manage_tutoring'], ['sch-sec', 'Scholarships']]],
+                    ['Learners', '\uD83C\uDF93', [['learners-sec', 'All learners'], ['mvp-sec', 'Cohort MVP'], ['photos-sec', 'Profile photos'], ['prog-sec', 'Cohort progress'], ['ext-sec', 'Cohort extension'], ['reviews-sec', 'Project reviews'], ['integ-sec', 'Academic integrity'], ['link:/academy/admin/meetings/', '1-to-1 meetings', 'manage_tutoring'], ['sch-sec', 'Scholarships']]],
                     ['Courses and content', '\uD83D\uDCDA', [['courses-sec', 'Courses and lessons'], ['doc-sec', 'Documents']]],
                     ['Hiring and team', '\uD83D\uDC65', [['roles-sec', 'Internship applications'], ['link:/academy/admin/positions/', 'Positions (careers page)', 'manage_applications'], ['staff-sec', 'Staff and roles'], ['link:/academy/admin/pay/', 'Staff pay and leave', 'pay_or_leave'], ['org-sec', 'Organogram'], ['sact-sec', 'Staff activity'], ['link:/academy/admin/rewards/', 'Rewards', 'manage_rewards'], ['link:/academy/team/', 'Team calendar']]],
                     ['Messages', '\u2709\uFE0F', [['link:/academy/admin/messages/', 'Email learners', 'send_messages'], ['link:/academy/chat/', 'Learner chat'], ['link:/newsletter/', 'Fraud Watch newsletter']]],
@@ -2436,6 +2446,28 @@
                     G.appendChild(card);
                 });
             }
+            if (can('track_progress')) (async function cohortMvp() {
+                var B = document.getElementById('mvp-body'); if (!B) return;
+                var r = await sb.rpc('cohort_mvp'); if (r.error) return; var d = r.data || {};
+                var scope = (d.scope || []).join(', '); if (scope) document.getElementById('mvp-title').textContent = scope + ' MVP';
+                function mon(m) { return new Date(m + 'T12:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); }
+                B.textContent = '';
+                var cur = (d.current && d.current.rows) || [];
+                B.appendChild(el('h3', { class: 'og-h', style: 'margin-top:0', text: 'Race for ' + mon(d.current.month) }));
+                if (!cur.length) B.appendChild(el('p', { class: 'ac-muted', text: 'No points yet this month. Standings appear as soon as learners pass lessons and solve practice.' }));
+                else {
+                    var pod = el('div', { class: 'mvp-pod' });
+                    [1, 0, 2].forEach(function (i) { var x = cur[i]; if (!x) return;
+                        pod.appendChild(el('div', { class: 'mvp-p mvp-p' + (i + 1) }, el('span', { class: 'mvp-medal', text: ['\uD83E\uDD47', '\uD83E\uDD48', '\uD83E\uDD49'][i] }), ogAv(x.name, x.photo), el('b', { text: x.name }), el('small', { text: x.points + ' points \u00b7 ' + x.lessons + ' lesson' + (x.lessons === 1 ? '' : 's') + ' \u00b7 ' + x.exercises + ' practice' }), el('div', { class: 'mvp-step', text: '#' + (i + 1) }))); });
+                    B.appendChild(pod);
+                    if (cur.length > 3) { var ul = el('ol', { class: 'mw-list', start: '4' }); cur.slice(3).forEach(function (x) { ul.appendChild(el('li', {}, el('span', {}, el('b', { text: '#' + x.rank + ' ' + x.name })), el('small', { class: 'ac-muted', text: x.points + ' points' }))); }); B.appendChild(ul); }
+                }
+                var prev = (d.previous && d.previous.rows) || [];
+                if (prev.length) { B.appendChild(el('h3', { class: 'og-h', text: 'Top of ' + mon(d.previous.month) }));
+                    var pl = el('div', { class: 'og-tags' }); prev.forEach(function (x) { pl.appendChild(el('span', { class: 'og-tag' + (x.rank === 1 ? ' is-warm' : ''), style: 'font-size:.85rem;padding:.35rem .8rem', text: '#' + x.rank + ' ' + x.name + ' \u00b7 ' + x.points + ' pts' })); }); B.appendChild(pl); }
+                if ((d.winners || []).length) { B.appendChild(el('h3', { class: 'og-h', text: 'MVP winners' }));
+                    var wl = el('div', { class: 'og-tags' }); d.winners.forEach(function (w) { wl.appendChild(el('span', { class: 'og-tag is-good', style: 'font-size:.85rem;padding:.35rem .8rem', text: '\uD83C\uDFC6 ' + mon(w.month) + ': ' + w.name })); }); B.appendChild(wl); }
+            })();
             (async function orgChart() {
                 var r = await sb.rpc('org_chart'); var tree = document.getElementById('org-tree'); if (!tree) return;
                 if (r.error) { document.getElementById('org-sec').hidden = true; return; }
@@ -2563,6 +2595,7 @@
                  ['#prog-sec', 'Cohort progress', 'Who is on track and who to contact', 'track_progress'],
                  ['#learners-sec', 'All learners', 'Find a learner and their details', 'view_people'],
                  ['#analysis-sec', 'Learning analysis', 'Pass rate, hours and top learners', 'track_progress'],
+                 ['#mvp-sec', 'Cohort MVP', 'Who is leading this month', 'track_progress'],
                  ['/academy/staff/review/#followup', 'Log a learner follow-up', 'Who you contacted, how, and what they need', null],
                  ['/academy/team/', 'Organise a meeting', 'Book a team or cohort meeting on the calendar', 'organise_meetings'],
                  ['/academy/team/', 'Team calendar', 'Meetings and cohort sessions', null],
