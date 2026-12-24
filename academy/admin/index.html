@@ -781,7 +781,7 @@
                             if (t.closest('#adm-rail') && !t.closest('[data-owner-action]')) return;
                             if (ev === 'click' && !t.closest('button, input[type=submit], input[type=checkbox], [role=button]')) return;
                             if (ev === 'change' && !t.closest('select, input')) return;
-                            if (ev === 'click' && t.closest('.ofl-tab, [role=tab], summary, .adm-find')) return;
+                            if (ev === 'click' && t.closest('.ofl-tab, [role=tab], summary, .adm-find, .og-tab, .og-click, .lp-x, #lp-dlg a[href^="https://wa.me"]')) return;
                             e.preventDefault(); e.stopImmediatePropagation(); OFL.toast && OFL.toast('Preview only: actions are switched off.');
                         }, true);
                     });
