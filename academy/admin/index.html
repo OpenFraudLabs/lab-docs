@@ -206,6 +206,7 @@
                         <div class="org-card"><h2 class="mw-h">Pay and earnings</h2><div id="mw-pay"></div></div>
                     </div>
                     <div class="org-card" id="mw-about"><h2 class="mw-h">About you</h2><div id="mw-about-body"></div></div>
+                    <p class="ac-muted ac-small" style="margin:.5rem 0 0">For security and performance reviews, sign-ins and the pages you visit on the staff portal are recorded and visible to the founder.</p>
                 </section>
                 <section class="ac-admin__sec" id="overview-sec" data-cap="view_stats">
                     <div class="ac-admin__head"><h2>Overview</h2><p class="ac-muted">Where the Academy stands today, and what needs a decision from the team.</p></div>
@@ -510,6 +511,11 @@
                     <div class="ac-admin__head"><h2>Profile photos</h2><p class="ac-muted">Photos learners and staff have uploaded. A photo shows to others only after it is approved. Staff photos can only be approved by the owner.</p></div>
                     <div id="photos-list" class="mw-actions" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))"></div>
                 </section>
+                <section class="ac-admin__sec" id="sact-sec" data-cap="manage_roles">
+                    <div class="ac-admin__head"><h2>Staff activity</h2><p class="ac-muted">Sign-ins and pages visited on the staff portal by each team member. A new sign-in is counted after 30 minutes away. Only you can see this.</p></div>
+                    <div class="ofl-actions" style="margin-bottom:.8rem"><select id="sact-days" aria-label="Period"><option value="7">Last 7 days</option><option value="14" selected>Last 14 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></div>
+                    <div id="sact-list"></div>
+                </section>
                 <section class="ac-admin__sec" id="org-sec">
                     <div class="ac-admin__head"><h2>Organogram</h2><p class="ac-muted" id="org-note">Who reports to whom. Managers can see the performance tracker of everyone below them.</p></div>
                     <div id="org-tree" class="org-tree"></div>
@@ -746,7 +752,7 @@
                     ['Admissions', '\uD83D\uDCE5', [['link:/academy/admin/invites/', 'Cohort 2 invitations and applications', 'manage_invites'], ['link:/academy/admin/referrals/', 'Cohort 2 referrals', 'manage_invites'], ['app-sec', 'Founding Cohort applications'], ['inc-sec', 'Signed up, not applied']]],
                     ['Learners', '\uD83C\uDF93', [['learners-sec', 'All learners'], ['photos-sec', 'Profile photos'], ['prog-sec', 'Cohort progress'], ['ext-sec', 'Cohort extension'], ['reviews-sec', 'Project reviews'], ['integ-sec', 'Academic integrity'], ['link:/academy/admin/meetings/', '1-to-1 meetings', 'manage_tutoring'], ['sch-sec', 'Scholarships']]],
                     ['Courses and content', '\uD83D\uDCDA', [['courses-sec', 'Courses and lessons'], ['doc-sec', 'Documents']]],
-                    ['Hiring and team', '\uD83D\uDC65', [['roles-sec', 'Internship applications'], ['link:/academy/admin/positions/', 'Positions (careers page)', 'manage_applications'], ['staff-sec', 'Staff and roles'], ['link:/academy/admin/pay/', 'Staff pay and leave', 'pay_or_leave'], ['org-sec', 'Organogram'], ['link:/academy/admin/rewards/', 'Rewards', 'manage_rewards'], ['link:/academy/team/', 'Team calendar']]],
+                    ['Hiring and team', '\uD83D\uDC65', [['roles-sec', 'Internship applications'], ['link:/academy/admin/positions/', 'Positions (careers page)', 'manage_applications'], ['staff-sec', 'Staff and roles'], ['link:/academy/admin/pay/', 'Staff pay and leave', 'pay_or_leave'], ['org-sec', 'Organogram'], ['sact-sec', 'Staff activity'], ['link:/academy/admin/rewards/', 'Rewards', 'manage_rewards'], ['link:/academy/team/', 'Team calendar']]],
                     ['Messages', '\u2709\uFE0F', [['link:/academy/admin/messages/', 'Email learners', 'send_messages'], ['link:/academy/chat/', 'Learner chat'], ['link:/newsletter/', 'Fraud Watch newsletter']]],
                     ['Sponsors', '\uD83E\uDD1D', [['partners-sec', 'Sponsor enquiries'], ['link:/academy/partners/', 'Sponsor learners page', 'manage_learners']]],
                     ['Reports and money', '\uD83D\uDCCA', [['analysis-sec', 'Learning analysis'], ['funnel-sec', 'Lesson funnel'], ['who-sec', 'Who is learning'], ['finance-sec', 'Finance'], ['waitlist-sec', 'Payment waitlist'], ['nlstats-sec', 'Fraud Watch readers']]],
@@ -2258,6 +2264,34 @@
                     box.appendChild(card);
                 });
             })();
+            if (role !== 'owner' && !PREVIEW) {
+                var logSec = function () { var id = (location.hash || '#home-sec').slice(1), h = document.querySelector('#' + id + ' h2'); try { sb.rpc('staff_log_visit', { p_path: '/academy/admin/#' + id, p_title: 'Staff dashboard: ' + (h ? h.textContent.trim() : id) }); } catch (e) {} };
+                setTimeout(logSec, 1500); window.addEventListener('hashchange', logSec);
+            }
+            if (can('manage_roles') && !PREVIEW) (async function staffActivity() {
+                var box = document.getElementById('sact-list'), sel = document.getElementById('sact-days'); if (!box) return;
+                function ago(t) { if (!t) return 'never'; var m = Math.round((Date.now() - new Date(t)) / 60000); return m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : new Date(t).toLocaleString('en-GB', { timeZone: 'Africa/Lagos', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+                async function load() {
+                    var r = await sb.rpc('staff_activity_report', { p_days: Number(sel.value) }); if (r.error) return;
+                    box.textContent = '';
+                    if (!(r.data || []).length) return box.appendChild(el('p', { class: 'ac-muted', text: 'No staff yet.' }));
+                    r.data.forEach(function (x) {
+                        var recent = el('ul', { class: 'mw-list' });
+                        (x.recent || []).slice(0, 12).forEach(function (v) { recent.appendChild(el('li', {}, el('span', {}, v.login ? el('b', { style: 'color:#1f6b47', text: 'Signed in \u00b7 ' }) : null, v.page), el('small', { class: 'ac-muted', text: ago(v.at) }))); });
+                        box.appendChild(el('div', { class: 'org-card' },
+                            el('div', { class: 'mw-kv' }, el('b', { style: 'font-size:1.05rem', text: x.name }), el('span', { text: ROLE_NAME[x.role] || x.role || '' })),
+                            el('div', { class: 'ac-kpis ac-kpis--sm' },
+                                el('div', { class: 'ac-kpi' }, el('strong', { text: ago(x.last_sign_in) }), el('span', { text: 'Last sign-in' })),
+                                el('div', { class: 'ac-kpi' }, el('strong', { text: ago(x.last_seen) }), el('span', { text: 'Last seen on the portal' })),
+                                el('div', { class: 'ac-kpi' }, el('strong', { text: String(x.logins) }), el('span', { text: 'Sign-ins' })),
+                                el('div', { class: 'ac-kpi' }, el('strong', { text: String(x.days_active) }), el('span', { text: 'Days active' })),
+                                el('div', { class: 'ac-kpi' }, el('strong', { text: String(x.visits) }), el('span', { text: 'Pages visited' }))),
+                            (x.top_pages || []).length ? el('p', { class: 'ac-small', text: 'Most visited: ' + x.top_pages.map(function (t) { return t.page + ' (' + t.n + ')'; }).join(', ') }) : null,
+                            (x.recent || []).length ? el('details', {}, el('summary', { style: 'cursor:pointer;font-weight:700', text: 'Recent activity' }), recent) : el('p', { class: 'ac-muted ac-small', text: 'No visits recorded yet.' })));
+                    });
+                }
+                sel.addEventListener('change', load); load();
+            })();
             if (role === 'owner' && !PREVIEW) (async function pendingStrip() {
                 var r = await sb.rpc('owner_pending_counts'); if (r.error || !r.data) return; var d = r.data;
                 var items = [['photos', 'profile photo', '#photos-sec'], ['attention', 'flagged item', '#attention-sec'], ['staff_profiles', 'staff profile to approve', '#roles-sec'], ['payments_due', 'staff payment due', '/academy/admin/pay/'], ['leave', 'leave request', '/academy/admin/pay/'], ['tutor', 'tutor request', '/academy/admin/meetings/']]
@@ -2332,6 +2366,7 @@
                     if (x.can_view && !x.me && !PREVIEW) { if (role === 'owner') n.appendChild(el('a', { class: 'ac-btn ac-btn--ghost ac-btn--sm', href: '/academy/admin/?as=' + x.id, text: 'See their dashboard' })); n.appendChild(el('a', { class: 'ac-btn ac-btn--ghost ac-btn--sm', href: '/academy/staff/review/?as=' + x.id, text: 'Performance' })); }
                     if (x.role !== 'owner' && !x.reports_to && role === 'owner') n.appendChild(el('small', { text: '(no manager set)' }));
                     li.appendChild(n);
+                    if (x.cohort && x.cohort.learners) { var cu = el('ul'); cu.appendChild(el('li', {}, el('div', { class: 'org-node', style: 'background:#F6F8FC' }, el('b', { text: (x.cohort.cohorts || []).join(', ') + ' learners' }), el('small', { text: x.cohort.learners + ' learners \u00b7 ' + x.cohort.graduates + ' graduated' })))); li.appendChild(cu); }
                     if (kids[x.id] && depth < 15) { var ul = el('ul'); kids[x.id].forEach(function (k) { ul.appendChild(node(k, depth + 1)); }); li.appendChild(ul); }
                     return li;
                 }
@@ -2387,7 +2422,8 @@
                     tile('Performance this fortnight', rv.pct + '%', rv.score + ' of ' + rv.max + ' points \u00b7 target 90% \u00b7 extra work counts above 100%', rv.met ? 'is-good' : (rv.pct < 50 ? 'is-warn' : ''));
                     tile('Daily duties done today', doneToday + ' / 2', social ? 'Published post and check-in' : 'WhatsApp post and check-in', doneToday === 2 ? 'is-good' : 'is-warn');
                     tile(social ? 'Content calendars' : 'Portal messages', rv.portal + ' / ' + rv.portal_max, 'This fortnight' + (social ? '' : ', counted automatically'));
-                } else tile('Performance tracker starts', c.start_on ? d8(c.start_on) : 'Soon', c.start_on ? 'On your first day, one fortnight at a time' : 'Your manager will start it');
+                } else if (false) {} else tile('Performance tracker starts', c.start_on ? d8(c.start_on) : 'Soon', c.start_on ? 'On your first day, one fortnight at a time' : 'Your manager will start it');
+                if (rv.outcome) tile((rv.outcome.cohorts || []).join(', ') + ' graduates', rv.outcome.graduates + ' / ' + rv.outcome.learners, 'Certificates earned by ' + (rv.outcome.deadline ? d8(rv.outcome.deadline, { day: 'numeric', month: 'short', year: 'numeric' }) : 'the end of your contract'), rv.outcome.graduates ? 'is-good' : '');
                 if (!active) document.querySelector('#mw-today .mw-h').textContent = 'Your daily duties' + (c.start_on ? ' from ' + d8(c.start_on) : '');
                 // Today
                 var tl = document.getElementById('mw-today-list'); tl.textContent = '';

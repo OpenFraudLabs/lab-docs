@@ -118,7 +118,7 @@
         <script src="/assets/js/vendor/supabase-2.117.2.js"></script>
     <script src="/assets/js/learn.js?v=20261016b"></script>
     <script src="/assets/js/academy.js?v=20261224a"></script>
-    <script src="/assets/js/staffbar.js?v=20261224e"></script>
+    <script src="/assets/js/staffbar.js?v=20261224f"></script>
     <script>
         (async function () {
             var sb = OFL.sb, el = OFL.el, app = document.getElementById('app'), msg = document.getElementById('msg');
@@ -202,6 +202,13 @@
                     app.appendChild(el('div', { class: 'rv-card' }, el('h2', { text: 'Submissions' }), itemList(s.items, true, loadAdmin)));
                 });
             }
+            function outcomeCard(s, who) {
+                var o = s.outcome; if (!o) return null;
+                var pc = o.learners ? Math.round(100 * o.graduates / o.learners) : 0;
+                return el('div', { class: 'rv-card' }, el('h2', { text: (o.cohorts || []).join(', ') + ' graduates' }),
+                    el('p', { style: 'font-size:1.6rem;font-weight:700;margin:.2rem 0', text: o.graduates + ' of ' + o.learners + ' (' + pc + '%)' }),
+                    el('p', { class: 'ac-muted ac-small', text: 'Learners in ' + (who ? who + '\u2019s' : 'your') + ' cohort who have earned their certificate' + (o.deadline ? ' by ' + new Date(o.deadline + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '') + '. This is part of ' + (who ? 'their' : 'your') + ' performance: every learner you help to finish counts.' }));
+            }
             function historyCard(s) {
                 if (!(s.history || []).length) return null;
                 var ul = el('ul', { class: 'rv-help' });
@@ -225,6 +232,7 @@
                     el('div', { class: 'mvp-cta', style: 'display:flex;gap:.5rem;margin-top:.6rem' }, el('a', { class: 'ac-btn ac-btn--sm', href: '/academy/staff/review/', text: 'Back to all staff' }), el('a', { class: 'ac-btn ac-btn--sm ac-btn--ghost', href: '/academy/admin/#org-sec', text: 'Organogram' }))));
                 if (!s.active) { app.appendChild(notStarted(s, first)); var hc0 = historyCard(s); if (hc0) app.appendChild(hc0); return; }
                 scoreBlock(s).forEach(function (n) { app.appendChild(n); });
+                var oc1 = outcomeCard(s, first); if (oc1) app.appendChild(oc1);
                 app.appendChild(el('div', { class: 'rv-card' }, el('h2', { text: first + '\u2019s submissions' }), itemList(s.items, false)));
                 var hc = historyCard(s); if (hc) app.appendChild(hc);
                 var st = d.staff || {};
@@ -293,6 +301,7 @@
                 var s = r.data || {}; app.textContent = '';
                 if (!s.active) { app.appendChild(notStarted(s)); await workCards(loadMine); var h0 = historyCard(s); if (h0) app.appendChild(h0); return loadTeam(); }
                 scoreBlock(s).forEach(function (n) { app.appendChild(n); });
+                var oc0 = outcomeCard(s); if (oc0) app.appendChild(oc0);
                 await workCards(loadMine);
                 var f = el('form', { class: 'rv-form', novalidate: true },
                     el('label', {}, el('span', { text: 'What are you submitting?' }),

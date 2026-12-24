@@ -29,6 +29,7 @@
         var role = null, mine = [];
         try { role = (await OFL.sb.rpc('my_staff_role')).data; } catch (e) {}
         if (!role) return;
+        try { if (role !== 'owner') OFL.sb.rpc('staff_log_visit', { p_path: location.pathname, p_title: (document.title || '').split('|')[0].trim() }); } catch (e) {}
         try { var mc = await OFL.sb.rpc('my_staff_caps'); if (!mc.error && Array.isArray(mc.data)) mine = mc.data; } catch (e) {}
         function can(c) { return !c || mine.indexOf(c) >= 0 || (CAPS[c] || []).indexOf(role) >= 0; }
         var el = OFL.el, here = location.pathname.replace(/index\.html$/, ''), at = null;
