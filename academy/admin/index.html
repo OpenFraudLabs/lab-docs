@@ -484,6 +484,10 @@
                         </ul>
                     </details>
                 </section>
+                <section class="ac-admin__sec" id="photos-sec" data-cap="manage_learners">
+                    <div class="ac-admin__head"><h2>Profile photos</h2><p class="ac-muted">Photos learners and staff have uploaded. A photo shows to others only after it is approved. Staff photos can only be approved by the owner.</p></div>
+                    <div id="photos-list" class="mw-actions" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))"></div>
+                </section>
                 <section class="ac-admin__sec" id="org-sec">
                     <div class="ac-admin__head"><h2>Organogram</h2><p class="ac-muted" id="org-note">Who reports to whom. Managers can see the performance tracker of everyone below them.</p></div>
                     <div id="org-tree" class="org-tree"></div>
@@ -552,7 +556,7 @@
     </footer>
     <script src="/assets/js/vendor/supabase-2.117.2.js"></script>
     <script src="/assets/js/learn.js?v=20261016b"></script>
-    <script src="/assets/js/academy.js?v=20261130f"></script>
+    <script src="/assets/js/academy.js?v=20261224a"></script>
     <script src="/assets/js/offerdoc.js?v=20261128b"></script>
     <script>
         (async function () {
@@ -628,6 +632,11 @@
             var ROLE_OPTS = [['admin', 'Admin'], ['instructor', 'Instructor'], ['reviewer', 'Reviewer'], ['scholarship', 'Scholarship officer'], ['finance', 'Finance'], ['hr', 'HR'], ['analyst', 'Analyst'], ['intern', 'Intern (limited)']];
             document.querySelectorAll('[data-cap]').forEach(function (sec) { sec.hidden = !can(sec.getAttribute('data-cap')); });
             document.getElementById('home-sec').hidden = role === 'owner';
+            var HIDDEN = [];
+            if (PREVIEW) HIDDEN = PREVIEW.hidden || [];
+            else if (role !== 'owner') { try { var hs = await sb.rpc('my_hidden_sections'); if (!hs.error && Array.isArray(hs.data)) HIDDEN = hs.data; } catch (e) {} }
+            HIDDEN.forEach(function (id) { var sx = id.indexOf('link:') === 0 ? null : document.getElementById(id); if (sx && id !== 'home-sec') sx.hidden = true; });
+            function isHidden(key) { return HIDDEN.indexOf(key) >= 0; }
             if (!can('manage_content') && role !== 'owner') { var cpv = document.querySelector('#adm-links a[href^="/verify/"]'); if (cpv) cpv.remove(); }
             if (role !== 'owner') { document.getElementById('company-sec').hidden = true; document.getElementById('blocklist-sec').hidden = true; }
             (function shell() {
@@ -638,9 +647,41 @@
                         el('b', { text: 'Preview: this is what ' + (PREVIEW.name || 'this staff member') + ' sees.' }), el('span', { text: 'Read-only. Buttons are switched off here, and this preview is logged.' }),
                         el('a', { class: 'ac-btn ac-btn--sm', href: '/academy/admin/#org-sec', text: 'Exit preview' }));
                     document.body.insertBefore(pb, document.body.firstChild);
+                    var hidList = el('span', { style: 'display:flex;gap:.4rem;flex-wrap:wrap;align-items:center' }); pb.appendChild(hidList);
+                    async function saveHidden(next, done) {
+                        var r = await sb.rpc('owner_set_hidden_sections', { p_user: PREVIEW.user_id, p_sections: next });
+                        if (r.error) return OFL.notice(msg, OFL.friendlyError(r.error), 'error');
+                        PREVIEW.hidden = next; if (done) done();
+                    }
+                    function drawHidden() {
+                        hidList.textContent = ''; var h = PREVIEW.hidden || [];
+                        if (!h.length) return;
+                        hidList.appendChild(el('b', { text: 'Hidden from ' + (PREVIEW.name || '').split(' ')[0] + ':' }));
+                        h.forEach(function (k) {
+                            var label = k; GROUPS.forEach(function (g) { g[2].forEach(function (it) { if (it[0] === k) label = it[1]; }); });
+                            hidList.appendChild(el('button', { type: 'button', class: 'ac-btn ac-btn--sm', 'data-owner-action': '1', text: label + ' \u21BA Show again', onclick: function () {
+                                saveHidden(h.filter(function (x) { return x !== k; }), function () { location.reload(); }); } }));
+                        });
+                    }
+                    setTimeout(function () {
+                        drawHidden();
+                        document.querySelectorAll('section.ac-admin__sec').forEach(function (sec) {
+                            if (sec.hidden || sec.id === 'home-sec' || sec.classList.contains('adm-embed')) return;
+                            var label = sec.id; GROUPS.forEach(function (g) { g[2].forEach(function (it) { if (it[0] === sec.id) label = it[1]; }); });
+                            sec.insertBefore(el('div', { style: 'display:flex;justify-content:flex-end;margin-bottom:.5rem' }, el('button', { type: 'button', class: 'ac-btn ac-btn--danger ac-btn--sm', 'data-owner-action': '1', text: 'Hide \u201C' + label + '\u201D from ' + (PREVIEW.name || 'them').split(' ')[0],
+                                onclick: function () { if (!window.confirm('Remove "' + label + '" from ' + PREVIEW.name + '\u2019s dashboard? You can show it again from this preview.')) return; saveHidden((PREVIEW.hidden || []).concat([sec.id]), function () { location.reload(); }); } })), sec.firstChild);
+                        });
+                        document.querySelectorAll('#adm-rail a.is-ext').forEach(function (a) {
+                            var key = 'link:' + a.getAttribute('href');
+                            var x = el('button', { type: 'button', 'data-owner-action': '1', title: 'Hide this link from ' + PREVIEW.name, style: 'margin-left:auto;background:none;border:0;color:#F28B82;cursor:pointer;font-weight:700', text: '\u00D7',
+                                onclick: function (e) { e.preventDefault(); e.stopPropagation(); if (!window.confirm('Remove "' + a.textContent.trim() + '" from ' + PREVIEW.name + '\u2019s menu?')) return; saveHidden((PREVIEW.hidden || []).concat([key]), function () { location.reload(); }); } });
+                            a.style.display = 'flex'; a.appendChild(x);
+                        });
+                    }, 1500);
                     ['click', 'submit', 'change'].forEach(function (ev) {
                         document.addEventListener(ev, function (e) {
-                            var t = e.target; if (!t || !t.closest || t.closest('#adm-rail') || pb.contains(t)) return;
+                            var t = e.target; if (!t || !t.closest || pb.contains(t) || t.closest('[data-owner-action]')) return;
+                            if (t.closest('#adm-rail') && !t.closest('[data-owner-action]')) return;
                             if (ev === 'click' && !t.closest('button, input[type=submit], input[type=checkbox], [role=button]')) return;
                             if (ev === 'change' && !t.closest('select, input')) return;
                             if (ev === 'click' && t.closest('.ofl-tab, [role=tab], summary, .adm-find')) return;
@@ -677,7 +718,7 @@
                     ['Home', '\uD83C\uDFE0', [['home-sec', 'My work'], ['overview-sec', 'Overview']]],
                     ['Company', '\uD83C\uDFE2', [['company-sec', 'CAC registration'], ['blocklist-sec', 'Blocked from roles'], ['link:/academy/admin/#doc-sec', 'Company documents', 'manage_roles']]],
                     ['Admissions', '\uD83D\uDCE5', [['link:/academy/admin/invites/', 'Cohort 2 invitations and applications', 'manage_invites'], ['link:/academy/admin/referrals/', 'Cohort 2 referrals', 'manage_invites'], ['app-sec', 'Founding Cohort applications'], ['inc-sec', 'Signed up, not applied']]],
-                    ['Learners', '\uD83C\uDF93', [['learners-sec', 'All learners'], ['prog-sec', 'Cohort progress'], ['ext-sec', 'Cohort extension'], ['reviews-sec', 'Project reviews'], ['integ-sec', 'Academic integrity'], ['link:/academy/admin/meetings/', '1-to-1 meetings', 'manage_tutoring'], ['sch-sec', 'Scholarships']]],
+                    ['Learners', '\uD83C\uDF93', [['learners-sec', 'All learners'], ['photos-sec', 'Profile photos'], ['prog-sec', 'Cohort progress'], ['ext-sec', 'Cohort extension'], ['reviews-sec', 'Project reviews'], ['integ-sec', 'Academic integrity'], ['link:/academy/admin/meetings/', '1-to-1 meetings', 'manage_tutoring'], ['sch-sec', 'Scholarships']]],
                     ['Courses and content', '\uD83D\uDCDA', [['courses-sec', 'Courses and lessons'], ['doc-sec', 'Documents']]],
                     ['Hiring and team', '\uD83D\uDC65', [['roles-sec', 'Internship applications'], ['link:/academy/admin/positions/', 'Positions (careers page)', 'manage_applications'], ['staff-sec', 'Staff and roles'], ['link:/academy/admin/pay/', 'Staff pay and leave', 'pay_or_leave'], ['org-sec', 'Organogram'], ['link:/academy/staff/review/', 'Performance tracker'], ['link:/academy/admin/rewards/', 'Rewards', 'manage_rewards'], ['link:/academy/team/', 'Team calendar']]],
                     ['Messages', '\u2709\uFE0F', [['link:/academy/admin/messages/', 'Email learners', 'send_messages'], ['link:/academy/chat/', 'Learner chat'], ['link:/newsletter/', 'Fraud Watch newsletter']]],
@@ -697,7 +738,7 @@
                 var jump = el('select', { class: 'adm-jump', 'aria-label': 'Go to a section' });
                 GROUPS.forEach(function (g) {
                     var items = g[2].filter(function (it) {
-                        if (it[0].indexOf('link:') === 0) return !it[2] || can(it[2]);
+                        if (it[0].indexOf('link:') === 0) return (!it[2] || can(it[2])) && !isHidden(it[0]);
                         var s = document.getElementById(it[0]); return s && !s.hidden;
                     });
                     if (!items.length) return;
@@ -2160,6 +2201,30 @@
                 });
             }
             loadSuspended();
+            if (can('manage_learners')) (async function photos() {
+                var box = document.getElementById('photos-list'); if (!box) return;
+                var r = await sb.rpc('photo_pending'); if (r.error) return;
+                box.textContent = '';
+                var pend = (r.data || []).filter(function (x) { return x.status === 'pending'; }).length;
+                var bdg = document.querySelector('[data-badge="photos-sec"]'); if (bdg && pend) { bdg.textContent = String(pend); bdg.hidden = false; }
+                if (!(r.data || []).length) return box.appendChild(el('p', { class: 'ac-muted', text: 'No photos waiting.' }));
+                (r.data || []).forEach(function (x) {
+                    var img = el('div', { style: 'width:100%;aspect-ratio:1;border-radius:12px;background:#eef2f8;overflow:hidden' });
+                    sb.storage.from('profile-photos').createSignedUrl(x.path, 600).then(function (u) { if (u.data) img.appendChild(el('img', { src: u.data.signedUrl, alt: 'Photo of ' + (x.name || ''), style: 'width:100%;height:100%;object-fit:cover' })); });
+                    var st = { pending: 'Pending', approved: 'Approved', rejected: 'Not approved' }[x.status];
+                    var card = el('div', { class: 'mw-act', style: 'gap:.5rem' }, img, el('b', { text: (x.name || x.email) + (x.staff ? ' (staff)' : '') }),
+                        el('small', { text: st + ' \u00b7 ' + new Date(x.submitted_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + (x.note ? ' \u00b7 ' + x.note : '') }));
+                    if (x.status === 'pending' && (!x.staff || role === 'owner')) {
+                        card.appendChild(el('div', { style: 'display:flex;gap:.4rem;flex-wrap:wrap' },
+                            el('button', { class: 'ac-btn ac-btn--primary ac-btn--sm', type: 'button', text: 'Approve', onclick: async function () {
+                                var q = await sb.rpc('photo_review', { p_user: x.user_id, p_approve: true, p_note: null }); if (q.error) return OFL.notice(msg, OFL.friendlyError(q.error), 'error'); OFL.toast && OFL.toast('Approved. They have been emailed.'); photos(); } }),
+                            el('button', { class: 'ac-btn ac-btn--secondary ac-btn--sm', type: 'button', text: 'Ask for another', onclick: async function () {
+                                var why = window.prompt('Why can\u2019t this photo be used? (sent to them)', 'Please use a clear photo of your face on its own.'); if (!why) return;
+                                var q = await sb.rpc('photo_review', { p_user: x.user_id, p_approve: false, p_note: why }); if (q.error) return OFL.notice(msg, OFL.friendlyError(q.error), 'error'); OFL.toast && OFL.toast('Sent back. They have been emailed.'); photos(); } })));
+                    }
+                    box.appendChild(card);
+                });
+            })();
             (async function orgChart() {
                 var r = await sb.rpc('org_chart'); var tree = document.getElementById('org-tree'); if (!tree) return;
                 if (r.error) { document.getElementById('org-sec').hidden = true; return; }
@@ -2282,6 +2347,7 @@
                  ['/newsletter/', 'Fraud Watch newsletter', 'Read every monthly issue', null],
                  ['/academy/staff/', 'Pay and leave', 'Stipend, payout details and leave', null]].forEach(function (a) {
                     if (a[3] && !can(a[3])) return;
+                    var key = a[0].charAt(0) === '#' ? a[0].slice(1) : 'link:' + a[0]; if (isHidden(key)) return;
                     A.appendChild(el('a', { class: 'mw-act', href: a[0] }, el('b', { text: a[1] }), el('small', { text: a[2] })));
                 });
                 // role
@@ -2302,10 +2368,13 @@
                 }
                 var nextPay = (st.payments || []).filter(function (x) { return x.status !== 'paid' && x.due_on; }).sort(function (a, b) { return a.due_on < b.due_on ? -1 : 1; })[0];
                 if (nextPay) kv(P, 'Next payment', nextPay.label + ', ' + naira(nextPay.amount_minor) + ' on ' + d8(nextPay.due_on));
+                var pays = st.payments || [], tot = 0, paid = 0; pays.forEach(function (x) { tot += x.amount_minor || 0; if (x.status === 'paid') paid += x.amount_minor || 0; });
+                if (pays.length) { kv(P, 'Total over the internship', naira(tot)); kv(P, 'Paid so far', naira(paid)); }
                 kv(P, 'Payout details', st.payout ? 'Given' : 'Not given yet');
-                if (st.leave_policy) kv(P, 'Leave used', String(st.leave_used || 0) + ' day' + (st.leave_used === 1 ? '' : 's'));
+                if (st.leave_policy) kv(P, 'Leave', (Number(st.leave_policy.days_entitled) - Number(st.leave_used || 0)) + ' of ' + Number(st.leave_policy.days_entitled) + ' days left' + (st.leave_pending ? ' (' + st.leave_pending + ' pending)' : ''));
+                else kv(P, 'Leave', 'Ask your manager');
                 if (!P.childNodes.length) P.appendChild(el('p', { class: 'ac-muted', text: 'Your pay details will show here.' }));
-                P.appendChild(el('div', { class: 'ofl-actions', style: 'margin-top:.7rem' }, go('/academy/staff/', st.payout ? 'Open pay and leave' : 'Add payout details', !st.payout)));
+                P.appendChild(el('div', { class: 'ofl-actions', style: 'margin-top:.7rem' }, go('/academy/staff/', st.payout ? 'Payments and earnings' : 'Add payout details', !st.payout), go('/academy/staff/#sp-leave-card', 'Request leave')));
             })();
             if (can('view_staff')) (async function staff() {
                 var r = await sb.rpc('admin_staff'), t = document.getElementById('staff-table');

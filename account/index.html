@@ -125,6 +125,17 @@
                             <a class="ac-btn ac-btn--primary" href="/academy/dashboard/">Go to My learning</a>
                             <a class="ac-btn ac-btn--secondary" href="/academy/#courses">Browse courses</a>
                         </div>
+                        <div class="au-form au-block" id="photo-card">
+                            <h2>Profile photo</h2>
+                            <div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap">
+                                <span class="au-me__avatar" id="photo-prev" style="width:84px;height:84px;font-size:1.4rem;overflow:hidden"></span>
+                                <div style="flex:1;min-width:200px">
+                                    <p id="photo-state" class="ac-small" style="margin:0 0 .5rem"></p>
+                                    <label class="ac-btn ac-btn--secondary" style="cursor:pointer">Choose a photo<input type="file" id="photo-file" accept="image/jpeg,image/png,image/webp,image/heic" hidden></label>
+                                    <p class="ac-muted ac-small" style="margin:.5rem 0 0">A clear, recent photo of your face, on its own. JPG, PNG or WEBP, up to 5 MB. It is checked by the Open Fraud Labs team before it shows to others.</p>
+                                </div>
+                            </div>
+                        </div>
                         <form id="profile-form" class="au-form au-block">
                             <h2>Name on your certificates</h2>
                             <label class="au-field"><span class="u-sr-only">Full name</span><input name="full_name" required maxlength="120" autocomplete="name"></label>
@@ -171,7 +182,7 @@
     </footer>
     <script src="/assets/js/vendor/supabase-2.117.2.js"></script>
     <script src="/assets/js/learn.js?v=20261016b"></script>
-    <script src="/assets/js/academy.js?v=20261130f"></script>
+    <script src="/assets/js/academy.js?v=20261224a"></script>
     <script>
         (async function () {
             var sb = OFL.sb, el = OFL.el, msg = document.getElementById('msg');
@@ -210,7 +221,30 @@
                 OFL.notice(msg, t, 'error'); i.focus();
                 return false;
             }
+            async function renderPhoto(user) {
+                var box = document.getElementById('photo-prev'), st = document.getElementById('photo-state'), f = document.getElementById('photo-file');
+                var r = await sb.rpc('photo_mine'); var d = (r && r.data) || {};
+                if (d.path) { var u = await sb.storage.from('profile-photos').createSignedUrl(d.path, 3600); if (u.data) { box.textContent = ''; box.appendChild(el('img', { src: u.data.signedUrl, alt: 'Your profile photo', style: 'width:100%;height:100%;object-fit:cover' })); } }
+                var T = { pending: ['\u23F3 Pending approval. Only you can see it until the team approves it.', '#8a5a00'], approved: ['\u2713 Approved and showing on your account.', '#1f6b47'], rejected: ['Not approved: ' + (d.note || '') + ' Please choose another photo.', '#a1261b'] };
+                var t = T[d.status] || ['No photo yet.', ''];
+                st.textContent = t[0]; st.style.color = t[1]; st.style.fontWeight = d.status ? '700' : '';
+                f.onchange = async function () {
+                    var file = f.files[0]; if (!file) return;
+                    if (file.size > 5242880) return OFL.notice(msg, 'That photo is larger than 5 MB.', 'error');
+                    if (!/^image\//.test(file.type)) return OFL.notice(msg, 'Choose an image file.', 'error');
+                    st.textContent = 'Uploading\u2026'; st.style.color = '';
+                    var ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'jpg';
+                    var path = user.id + '/photo-' + Date.now() + '.' + ext;
+                    var up = await sb.storage.from('profile-photos').upload(path, file, { contentType: file.type, upsert: false });
+                    if (up.error) { st.textContent = ''; return OFL.notice(msg, 'Could not upload the photo. Please try again.', 'error'); }
+                    var sres = await sb.rpc('photo_submit', { p_path: path });
+                    if (sres.error) return OFL.notice(msg, OFL.friendlyError(sres.error), 'error');
+                    OFL.notice(msg, 'Photo uploaded. It shows as pending until the team approves it.', 'success');
+                    f.value = ''; renderPhoto(user);
+                };
+            }
             async function renderProfile(user) {
+                renderPhoto(user);
                 authBox.hidden = true; profileBox.hidden = false;
                 document.getElementById('me-email').textContent = user.email;
                 sb.rpc('my_enrollment_no').then(function (r) { var d = r.data; if (d && d.enrollment_no) document.getElementById('me-email').after(el('p', { class: 'ac-enrolno' }, el('span', { text: 'Enrollment number' }), el('b', { class: 'num', text: d.enrollment_no }))); });

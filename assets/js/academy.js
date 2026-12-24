@@ -185,6 +185,21 @@
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); } });
         slot.appendChild(el('div', { class: 'ac-menu' }, btn, panel));
         bell(slot, user);
+        try {
+            var ph = (await OFL.sb.rpc('photo_mine')).data;
+            if (ph && ph.path && ph.status !== 'rejected') {
+                var su = await OFL.sb.storage.from('profile-photos').createSignedUrl(ph.path, 3600);
+                if (su.data) {
+                    btn.textContent = ''; btn.style.padding = '0'; btn.style.overflow = 'visible'; btn.style.position = 'relative';
+                    btn.appendChild(el('img', { src: su.data.signedUrl, alt: '', style: 'width:100%;height:100%;border-radius:50%;object-fit:cover;display:block' }));
+                    if (ph.status === 'pending') {
+                        btn.appendChild(el('span', { title: 'Photo pending approval', style: 'position:absolute;right:-3px;bottom:-3px;width:14px;height:14px;border-radius:50%;background:#F0A500;border:2px solid #fff' }));
+                        btn.setAttribute('aria-label', 'Account menu (profile photo pending approval)');
+                        var who = panel.querySelector('.ac-menu__who'); if (who) who.appendChild(el('span', { style: 'color:#8a5a00;font-weight:700', text: 'Photo pending approval' }));
+                    }
+                }
+            }
+        } catch (e) {}
     }
 
     // Messages: enrolment, project reviews, course completion and certificates.
