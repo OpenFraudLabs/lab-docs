@@ -225,7 +225,7 @@
                 <a href="/academy/leaderboard/">Leaderboard</a>
                 <a href="/academy/tutor/">1-to-1 tutor</a>
                 <a href="/careers/">Careers</a>
-                <a href="/verify/">Verify</a>
+                <a href="/verify/">Verify</a><a href="/checkam/">CheckAm</a>
             </nav>
             <div class="ac-account" id="ac-account"></div>
             <button class="ac-burger" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
@@ -821,7 +821,7 @@
                     ['Messages', '\u2709\uFE0F', [['link:/academy/admin/messages/', 'Email learners', 'send_messages'], ['link:/academy/chat/', 'Learner chat'], ['link:/newsletter/', 'Fraud Watch newsletter']]],
                     ['Sponsors', '\uD83E\uDD1D', [['partners-sec', 'Sponsor enquiries'], ['link:/academy/partners/', 'Sponsor learners page', 'manage_learners']]],
                     ['Reports and money', '\uD83D\uDCCA', [['analysis-sec', 'Learning analysis'], ['funnel-sec', 'Lesson funnel'], ['who-sec', 'Who is learning'], ['finance-sec', 'Finance'], ['waitlist-sec', 'Payment waitlist'], ['nlstats-sec', 'Fraud Watch readers']]],
-                    ['Products', '\uD83D\uDEE1\uFE0F', [['link:/checkam/admin/', 'CheckAm scam checker', 'manage_roles']]]];
+                    ['Products', '\uD83D\uDEE1\uFE0F', [['link:/checkam/', 'CheckAm: check a scam'], ['link:/checkam/admin/', 'CheckAm admin', 'manage_roles']]]];
                 var act = document.getElementById('activity-sec'), ovs = document.getElementById('overview-sec');
                 if (act && ovs && !act.hidden) { ovs.appendChild(act); act.classList.add('adm-embed'); }
                 ['mail-sec', 'pay-sec'].forEach(function (id) { var s = document.getElementById(id); if (s) s.hidden = true; });
