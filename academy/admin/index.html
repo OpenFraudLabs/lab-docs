@@ -2440,10 +2440,10 @@
                 function dt(t, o) { return t ? new Date(t).toLocaleDateString('en-GB', o || { day: 'numeric', month: 'short', year: 'numeric' }) : '-'; }
                 var done = (d.lessons || []).filter(function (l) { return l.completed_at; }).length, tot = (d.course && d.course.total) || (d.lessons || []).length;
                 var head = el('div', { class: 'lp-head' }, ogAv(d.name, d.photo), el('div', {}, el('h2', { style: 'margin:0', text: d.name }),
-                    el('div', { class: 'og-tags', style: 'margin-top:.35rem' }, d.course ? el('span', { class: 'og-tag', text: '\uD83D\uDCDA ' + d.course.title }) : null,
-                        (d.cohorts || []).map(function (c) { return el('span', { class: 'og-tag', text: c.cohort }); }), d.extended ? el('span', { class: 'og-tag is-warm', text: 'Extended from Founding Cohort' }) : null,
+                    el.apply(null, ['div', { class: 'og-tags', style: 'margin-top:.35rem' }, d.course ? el('span', { class: 'og-tag', text: '\uD83D\uDCDA ' + d.course.title }) : null].concat(
+                        (d.cohorts || []).map(function (c) { return el('span', { class: 'og-tag', text: c.cohort }); })).concat([d.extended ? el('span', { class: 'og-tag is-warm', text: 'Extended from Founding Cohort' }) : null,
                         d.enrollment_no ? el('span', { class: 'og-tag is-good', text: d.enrollment_no }) : el('span', { class: 'og-tag is-warm', text: 'No enrollment number yet' }),
-                        (d.certificates || []).length ? el('span', { class: 'og-tag is-good', text: '\uD83C\uDF93 Graduated' }) : null)));
+                        (d.certificates || []).length ? el('span', { class: 'og-tag is-good', text: '\uD83C\uDF93 Graduated' }) : null]))));
                 B.appendChild(head);
                 var k = el('div', { class: 'ac-kpis ac-kpis--sm' });
                 [[done + ' / ' + tot, 'Lessons passed'], [String(d.practice_solved || 0), 'Practice solved'], [Math.round((d.minutes_total || 0) / 60 * 10) / 10 + ' h', 'Time learning'], [String(d.days_active || 0), 'Days active'], [dt(d.last_active, { day: 'numeric', month: 'short' }), 'Last active']]
