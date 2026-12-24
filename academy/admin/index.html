@@ -1426,9 +1426,24 @@
                         var rsel = el('select', { 'aria-label': 'Staff role to assign' });
                         [['intern', 'Intern (limited: own dashboard; HR interns also see the learner list)'], ['hr', 'HR (full: applications, staff list, email all learners)'], ['none', 'No dashboard access'], ['instructor', 'Instructor'], ['reviewer', 'Reviewer'], ['scholarship', 'Scholarship officer'], ['analyst', 'Analyst']].forEach(function (o) { rsel.appendChild(el('option', { value: o[0], text: o[1] })); });
                         var pnote = el('textarea', { rows: '2', maxlength: '1000', class: 'app-note', placeholder: 'Note to them (required if you ask for changes)' });
-                        var ap = el('div', { class: 'app-card' }, el('h3', { text: 'Approve and assign a role' }), el('label', { class: 'app-note-wrap' }, el('span', { text: 'Role' }), rsel), el('label', { class: 'app-note-wrap' }, el('span', { text: 'Note' }), pnote));
+                        var capBox = el('div', { style: 'display:flex;flex-wrap:wrap;gap:.35rem .9rem;margin:.3rem 0 .6rem' }), capChecks = {};
+                        var isHrRole = r.track === 'hr' || /(^|-)hr(-|$)|human resources/i.test((r.slug || '') + ' ' + (r.title || ''));
+                        (async function () {
+                            var rr = await sb.rpc('owner_staff_rights'); if (rr.error) return;
+                            (rr.data.caps || []).forEach(function (cc) {
+                                var cb = el('input', { type: 'checkbox' }); if (isHrRole && cc.cap === 'send_messages') cb.checked = true; capChecks[cc.cap] = cb;
+                                capBox.appendChild(el('label', { style: 'display:flex;gap:.35rem;align-items:center;font-size:.9rem;white-space:nowrap' }, cb, cc.label));
+                            });
+                        })();
+                        var ap = el('div', { class: 'app-card' }, el('h3', { text: 'Approve and assign a role' }), el('label', { class: 'app-note-wrap' }, el('span', { text: 'Role' }), rsel),
+                            el('div', {}, el('span', { class: 'ac-small', text: 'Extra rights on top of the role (optional). You can change these later under Staff and roles.' }), capBox),
+                            el('label', { class: 'app-note-wrap' }, el('span', { text: 'Note' }), pnote));
                         var pa = el('div', { class: 'ofl-actions' });
-                        pa.appendChild(el('button', { class: 'ac-btn ac-btn--primary ac-btn--sm', type: 'button', text: 'Approve and assign', onclick: function () { profileReview(a, true, rsel.value, pnote.value); } }));
+                        pa.appendChild(el('button', { class: 'ac-btn ac-btn--primary ac-btn--sm', type: 'button', text: 'Approve and assign', onclick: function () {
+                            var caps = Object.keys(capChecks).filter(function (k) { return capChecks[k].checked; });
+                            if (caps.length && rsel.value === 'none') return OFL.notice(document.getElementById('role-dlg-msg'), 'Choose a role to give extra rights, or untick them.', 'error');
+                            profileReview(a, true, rsel.value, pnote.value, caps);
+                        } }));
                         pa.appendChild(el('button', { class: 'ac-btn ac-btn--secondary ac-btn--sm', type: 'button', text: 'Ask for changes', onclick: function () { profileReview(a, false, null, pnote.value); } }));
                         ap.appendChild(pa); b.appendChild(ap);
                         if (a.staff_profile_status === 'submitted') { ap.style.outline = '2px solid var(--blue)'; setTimeout(function () { ap.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 200); }
@@ -1585,11 +1600,15 @@
                 if (mode === 'book') { var ib = Array.prototype.filter.call(acts.querySelectorAll('button'), function (x) { return /interview/i.test(x.textContent); })[0]; if (ib) ib.click(); }
                 if (mode === 'score') { var ic = document.getElementById('iv-card'); if (ic) ic.scrollIntoView({ block: 'start' }); }
             }
-            async function profileReview(a, approve, role, note) {
-                var who = a.full_name || a.email;
-                if (!window.confirm(approve ? 'Approve ' + who + '’s staff profile' + (role && role !== 'none' ? ' and give them the ' + (ROLE_NAME[role] || role) + ' role' : '') + '? They’ll be emailed.' : 'Send the profile back to ' + who + ' with your note?')) return;
+            async function profileReview(a, approve, role, note, caps) {
+                var who = a.full_name || a.email; caps = caps || [];
+                if (!window.confirm(approve ? 'Approve ' + who + '’s staff profile' + (role && role !== 'none' ? ' and give them the ' + (ROLE_NAME[role] || role) + ' role' : '') + (caps.length ? ' plus ' + caps.length + ' extra right' + (caps.length > 1 ? 's' : '') : '') + '? They’ll be emailed.' : 'Send the profile back to ' + who + ' with your note?')) return;
                 var res = await sb.rpc('staff_profile_review', { p_app: a.id, p_approve: approve, p_role: role, p_note: note || null });
                 if (res.error) return OFL.notice(document.getElementById('role-dlg-msg'), OFL.friendlyError(res.error), 'error');
+                if (approve && caps.length && a.user_id) {
+                    var gr = await sb.rpc('owner_grant_rights', { p_user: a.user_id, p_caps: caps });
+                    if (gr.error) OFL.notice(msg, 'Approved, but the extra rights were not saved: ' + OFL.friendlyError(gr.error) + ' Add them under Staff and roles.', 'error');
+                }
                 roleDlg.close(); OFL.notice(msg, approve ? who + ' is approved and on the team.' : 'Sent back to ' + who + '.', 'success'); loadRoleApps();
             }
             var roleBusy = false;
