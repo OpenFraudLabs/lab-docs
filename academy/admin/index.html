@@ -2247,7 +2247,7 @@
                 // learners
                 var lb = document.getElementById('mw-learners-body');
                 if (can('track_progress') || can('view_people')) {
-                    var m = (await sb.rpc('cohort_monitor', { p_cohort: null })).data;
+                    var m = (await sb.rpc('cohort_monitor', { p_cohort: PREVIEW && PREVIEW.scope_cohorts ? PREVIEW.scope_cohorts[0] : null })).data;
                     if (!m) lb.textContent = 'No cohort data yet.';
                     else {
                         var open = m.cohort && m.cohort.lessons_open_at ? new Date(m.cohort.lessons_open_at) : null, cnt = { on: 0, behind: 0, none: 0, quiet: 0 }, list = [];
