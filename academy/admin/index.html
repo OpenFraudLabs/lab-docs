@@ -1547,14 +1547,17 @@
                                 capBox.appendChild(el('label', { style: 'display:flex;gap:.35rem;align-items:center;font-size:.9rem;white-space:nowrap' }, cb, cc.label));
                             });
                         })();
+                        var lim = el('select', { 'aria-label': 'Learners they can see' }, el('option', { value: '', text: 'All learners' }));
+                        (async function () { var cr = await sb.from('cohorts').select('id, title').order('id'); (cr.data || []).forEach(function (co) { lim.appendChild(el('option', { value: String(co.id), text: co.title + ' only (plus learners who extended into it)' })); }); })();
                         var ap = el('div', { class: 'app-card' }, el('h3', { text: 'Approve and assign a role' }), el('label', { class: 'app-note-wrap' }, el('span', { text: 'Role' }), rsel),
+                            el('label', { class: 'app-note-wrap' }, el('span', { text: 'Learners they see' }), lim),
                             el('div', {}, el('span', { class: 'ac-small', text: 'Extra rights on top of the role (optional). You can change these later under Staff and roles.' }), capBox),
                             el('label', { class: 'app-note-wrap' }, el('span', { text: 'Note' }), pnote));
                         var pa = el('div', { class: 'ofl-actions' });
                         pa.appendChild(el('button', { class: 'ac-btn ac-btn--primary ac-btn--sm', type: 'button', text: 'Approve and assign', onclick: function () {
                             var caps = Object.keys(capChecks).filter(function (k) { return capChecks[k].checked; });
                             if (caps.length && rsel.value === 'none') return OFL.notice(document.getElementById('role-dlg-msg'), 'Choose a role to give extra rights, or untick them.', 'error');
-                            profileReview(a, true, rsel.value, pnote.value, caps);
+                            profileReview(a, true, rsel.value, pnote.value, caps, lim.value ? [Number(lim.value)] : null);
                         } }));
                         pa.appendChild(el('button', { class: 'ac-btn ac-btn--secondary ac-btn--sm', type: 'button', text: 'Ask for changes', onclick: function () { profileReview(a, false, null, pnote.value); } }));
                         ap.appendChild(pa); b.appendChild(ap);
@@ -1712,7 +1715,7 @@
                 if (mode === 'book') { var ib = Array.prototype.filter.call(acts.querySelectorAll('button'), function (x) { return /interview/i.test(x.textContent); })[0]; if (ib) ib.click(); }
                 if (mode === 'score') { var ic = document.getElementById('iv-card'); if (ic) ic.scrollIntoView({ block: 'start' }); }
             }
-            async function profileReview(a, approve, role, note, caps) {
+            async function profileReview(a, approve, role, note, caps, scope) {
                 var who = a.full_name || a.email; caps = caps || [];
                 if (!window.confirm(approve ? 'Approve ' + who + '’s staff profile' + (role && role !== 'none' ? ' and give them the ' + (ROLE_NAME[role] || role) + ' role' : '') + (caps.length ? ' plus ' + caps.length + ' extra right' + (caps.length > 1 ? 's' : '') : '') + '? They’ll be emailed.' : 'Send the profile back to ' + who + ' with your note?')) return;
                 var res = await sb.rpc('staff_profile_review', { p_app: a.id, p_approve: approve, p_role: role, p_note: note || null });
@@ -1720,6 +1723,10 @@
                 if (approve && caps.length && a.user_id) {
                     var gr = await sb.rpc('owner_grant_rights', { p_user: a.user_id, p_caps: caps });
                     if (gr.error) OFL.notice(msg, 'Approved, but the extra rights were not saved: ' + OFL.friendlyError(gr.error) + ' Add them under Staff and roles.', 'error');
+                }
+                if (approve && scope && a.user_id && role !== 'none') {
+                    var sr = await sb.rpc('owner_set_learner_scope', { p_user: a.user_id, p_cohorts: scope });
+                    if (sr.error) OFL.notice(msg, 'Approved, but the learner limit was not saved: ' + OFL.friendlyError(sr.error), 'error');
                 }
                 roleDlg.close(); OFL.notice(msg, approve ? who + ' is approved and on the team.' : 'Sent back to ' + who + '.', 'success'); loadRoleApps();
             }
@@ -2496,18 +2503,25 @@
                         wrap.appendChild(el('label', { style: 'display:flex;gap:.35rem;align-items:center;font-size:.9rem;white-space:nowrap' }, cb, RN[c] || c));
                     });
                     cell.appendChild(wrap);
-                    var scSel = el('select', { 'aria-label': 'Learners ' + (x.name || 'this person') + ' can see' }, el('option', { value: '', text: 'All learners' }));
-                    (r.data.cohorts || []).forEach(function (co) { scSel.appendChild(el('option', { value: String(co.id), text: co.title + ' only (plus learners who extended into it)' })); });
-                    var cur = Array.isArray(x.scope) && x.scope.length ? String(x.scope[0]) : ''; scSel.value = cur;
-                    if (x.role === 'owner') scSel.disabled = true;
-                    scSel.addEventListener('change', async function () {
-                        var v = scSel.value, lbl = scSel.options[scSel.selectedIndex].text;
-                        if (!window.confirm((x.name || 'This staff member') + ' will see: ' + lbl + '. This applies to the learner list, cohort progress, mailing lists, reminders, analysis and integrity. Continue?')) { scSel.value = cur; return; }
-                        var res = await sb.rpc('owner_set_learner_scope', { p_user: x.user_id, p_cohorts: v ? [Number(v)] : null });
-                        if (res.error) { scSel.value = cur; return OFL.notice(msg, OFL.friendlyError(res.error), 'error'); }
-                        cur = v; OFL.notice(msg, (x.name || 'Staff member') + ' now sees: ' + lbl + '.', 'success');
-                    });
-                    tb.appendChild(el('tr', {}, el('td', { text: x.name || '-' }), el('td', { text: ROLE_NAME[x.role] || x.role }), el('td', {}, scSel), cell));
+                    var cur = Array.isArray(x.scope) ? x.scope.map(Number) : [], scBox = el('div', { style: 'display:grid;gap:.25rem;min-width:190px' });
+                    var allCb = el('input', { type: 'checkbox', checked: cur.length ? null : 'checked' }), coCbs = [];
+                    scBox.appendChild(el('label', { style: 'display:flex;gap:.35rem;align-items:center;font-size:.9rem' }, allCb, 'All learners'));
+                    (r.data.cohorts || []).forEach(function (co) { var cb = el('input', { type: 'checkbox', value: String(co.id), checked: cur.indexOf(co.id) >= 0 ? 'checked' : null }); coCbs.push(cb);
+                        scBox.appendChild(el('label', { style: 'display:flex;gap:.35rem;align-items:center;font-size:.9rem' }, cb, co.title + ' only')); });
+                    if (x.role === 'owner') scBox.querySelectorAll('input').forEach(function (q) { q.disabled = true; });
+                    async function saveScope(ids) {
+                        var lbl = ids.length ? (r.data.cohorts || []).filter(function (co) { return ids.indexOf(co.id) >= 0; }).map(function (co) { return co.title; }).join(' and ') + ' (plus learners who extended into it)' : 'all learners';
+                        if (!window.confirm((x.name || 'This staff member') + ' will see ' + lbl + ': learner list, cohort progress, follow-ups, mailing lists, reminders, chat, calendar, analysis and integrity. Continue?')) return false;
+                        var res = await sb.rpc('owner_set_learner_scope', { p_user: x.user_id, p_cohorts: ids.length ? ids : null });
+                        if (res.error) { OFL.notice(msg, OFL.friendlyError(res.error), 'error'); return false; }
+                        cur = ids; OFL.notice(msg, (x.name || 'Staff member') + ' now sees ' + lbl + '.', 'success'); return true;
+                    }
+                    function reset() { allCb.checked = !cur.length; coCbs.forEach(function (cb) { cb.checked = cur.indexOf(Number(cb.value)) >= 0; }); }
+                    allCb.addEventListener('change', async function () { if (!allCb.checked) { allCb.checked = true; return; } if (!(await saveScope([]))) reset(); else reset(); });
+                    coCbs.forEach(function (cb) { cb.addEventListener('change', async function () {
+                        var ids = coCbs.filter(function (q) { return q.checked; }).map(function (q) { return Number(q.value); });
+                        if (!(await saveScope(ids))) reset(); else reset(); }); });
+                    tb.appendChild(el('tr', {}, el('td', { text: x.name || '-' }), el('td', { text: ROLE_NAME[x.role] || x.role }), el('td', {}, scBox), cell));
                 });
             })();
             if (can('view_finance')) (async function finance() {
