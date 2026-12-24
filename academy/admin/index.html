@@ -125,6 +125,20 @@
         .org-node.is-me{outline:2px solid var(--blue, #2453E6)}
         .my-perf{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;padding:.9rem 1.1rem;margin:0 0 1rem;border-radius:12px;background:#0E1A2B;color:#fff;text-decoration:none}
         .my-perf:hover{color:#fff;background:#18294A}.my-perf b{font-size:1.25rem}.my-perf span{opacity:.85}
+        .mw-hero{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;align-items:center;padding:1.3rem 1.4rem;border-radius:16px;background:linear-gradient(135deg,#0E1A2B,#1B3A8A);color:#fff;margin-bottom:.2rem}
+        .mw-hero h2{margin:0;font-size:1.35rem;color:#fff}.mw-hero p{margin:.25rem 0 0;color:#C9D4EA}
+        .mw-hero .mw-pill{display:inline-block;padding:.3rem .7rem;border-radius:999px;background:rgba(255,255,255,.14);font-weight:600;font-size:.85rem}
+        .mw-prog{height:8px;border-radius:99px;background:rgba(255,255,255,.18);margin-top:.6rem;min-width:220px}.mw-prog i{display:block;height:100%;border-radius:99px;background:#8FD3A8}
+        .mw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.2rem}
+        .mw-h{font-size:1.05rem;margin:0 0 .7rem}
+        .mw-list{list-style:none;margin:0;padding:0}.mw-list li{display:flex;gap:.7rem;align-items:center;justify-content:space-between;padding:.6rem 0;border-top:1px solid var(--line)}
+        .mw-list li:first-child{border-top:0}.mw-list .mw-ok{color:#1f6b47;font-weight:700}.mw-list .mw-due{color:#8a5a00;font-weight:700}
+        .mw-list .mw-t{display:flex;gap:.6rem;align-items:center}.mw-dot{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:.8rem;flex:none;border:2px solid var(--line)}
+        .mw-dot.ok{background:#1f6b47;border-color:#1f6b47;color:#fff}
+        .mw-actions{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.7rem}
+        .mw-act{display:flex;flex-direction:column;gap:.2rem;padding:.85rem 1rem;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit;background:#fff;transition:border-color .15s,transform .15s}
+        .mw-act:hover{border-color:var(--blue,#2453E6);transform:translateY(-1px)}.mw-act b{font-size:.95rem}.mw-act small{color:var(--ink-3,#5b6b84)}
+        .mw-kv{display:flex;justify-content:space-between;gap:1rem;padding:.4rem 0;border-top:1px solid var(--line)}.mw-kv:first-child{border-top:0}.mw-kv span{color:var(--ink-3,#5b6b84)}
     </style>
 </head>
 <body>
@@ -158,6 +172,19 @@
                 <div id="msg"></div>
             </div>
             <div id="admin-body" hidden>
+                <section class="ac-admin__sec" id="home-sec" hidden>
+                    <div class="mw-hero" id="mw-hero"></div>
+                    <div class="ac-kpis" id="mw-kpis"></div>
+                    <div class="mw-grid">
+                        <div class="org-card" id="mw-today"><h2 class="mw-h">Today</h2><ul class="mw-list" id="mw-today-list"><li class="ac-muted">Loading…</li></ul></div>
+                        <div class="org-card" id="mw-learners"><h2 class="mw-h">Learners needing attention</h2><div id="mw-learners-body" class="ac-muted">Loading…</div></div>
+                    </div>
+                    <div class="org-card"><h2 class="mw-h">Quick actions</h2><div class="mw-actions" id="mw-actions"></div></div>
+                    <div class="mw-grid">
+                        <div class="org-card"><h2 class="mw-h">Your role</h2><div id="mw-role"></div></div>
+                        <div class="org-card"><h2 class="mw-h">Pay and leave</h2><div id="mw-pay"></div></div>
+                    </div>
+                </section>
                 <section class="ac-admin__sec" id="overview-sec" data-cap="view_stats">
                     <div class="ac-admin__head"><h2>Overview</h2><p class="ac-muted">Where the Academy stands today, and what needs a decision from the team.</p></div>
                     <div class="adm-ov">
@@ -600,6 +627,8 @@
             var ROLE_NAME = { owner: 'Owner', admin: 'Admin', reviewer: 'Reviewer', analyst: 'Analyst', finance: 'Finance', hr: 'HR', scholarship: 'Scholarship officer', instructor: 'Instructor', intern: 'Intern' };
             var ROLE_OPTS = [['admin', 'Admin'], ['instructor', 'Instructor'], ['reviewer', 'Reviewer'], ['scholarship', 'Scholarship officer'], ['finance', 'Finance'], ['hr', 'HR'], ['analyst', 'Analyst'], ['intern', 'Intern (limited)']];
             document.querySelectorAll('[data-cap]').forEach(function (sec) { sec.hidden = !can(sec.getAttribute('data-cap')); });
+            document.getElementById('home-sec').hidden = role === 'owner';
+            if (!can('manage_content') && role !== 'owner') { var cpv = document.querySelector('#adm-links a[href^="/verify/"]'); if (cpv) cpv.remove(); }
             if (role !== 'owner') { document.getElementById('company-sec').hidden = true; document.getElementById('blocklist-sec').hidden = true; }
             (function shell() {
                 var rail = document.getElementById('adm-rail'), shellEl = document.getElementById('adm-shell');
@@ -622,7 +651,7 @@
                 (async function overviewExtras() {
                     var hr = +new Date().toLocaleString('en-GB', { timeZone: 'Africa/Lagos', hour: '2-digit', hour12: false });
                     var nm = ((await sb.from('profiles').select('full_name').eq('id', user.id).maybeSingle()).data || {}).full_name || '';
-                    var t = document.getElementById('adm-title'); t.textContent = (hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening') + (nm ? ', ' + nm.split(' ')[0] : '');
+                    if (PREVIEW) nm = PREVIEW.name || nm; var t = document.getElementById('adm-title'); t.textContent = (hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening') + (nm ? ', ' + nm.split(' ')[0] : '');
                     var sub = document.getElementById('admin-sub'); var dl = el('span', { class: 'adm-date', text: new Date().toLocaleDateString('en-GB', { timeZone: 'Africa/Lagos', weekday: 'long', day: 'numeric', month: 'long' }) + ' · Lagos time' });
                     var plain = [].slice.call(sub.childNodes).filter(function (n) { return n.nodeType === 3; }); plain.forEach(function (n) { n.remove(); }); sub.appendChild(dl);
                     var Q = [['CheckAm admin', '/checkam/admin/', 'manage_roles'], ['1-to-1 meetings', '/academy/admin/meetings/', 'manage_tutoring'], ['Add a position', '/academy/admin/positions/', 'manage_applications'], ['Staff checklists', '/academy/staff/review/', 'manage_checklists'], ['Rewards', '/academy/admin/rewards/', 'manage_rewards'], ['Cohort 2 invitations', '/academy/admin/invites/', 'manage_invites'], ['Referrals', '/academy/admin/referrals/', 'manage_invites'], ['Email learners', '/academy/admin/messages/', 'send_messages'], ['Post in learner chat', '/academy/chat/', 'send_messages'], ['Take attendance', '/academy/team/', 'manage_applications'],
@@ -645,7 +674,7 @@
                     } catch (x) { nx.textContent = ''; }
                 })();
                 var GROUPS = [
-                    ['Home', '\uD83C\uDFE0', [['overview-sec', 'Overview']]],
+                    ['Home', '\uD83C\uDFE0', [['home-sec', 'My work'], ['overview-sec', 'Overview']]],
                     ['Company', '\uD83C\uDFE2', [['company-sec', 'CAC registration'], ['blocklist-sec', 'Blocked from roles'], ['link:/academy/admin/#doc-sec', 'Company documents', 'manage_roles']]],
                     ['Admissions', '\uD83D\uDCE5', [['link:/academy/admin/invites/', 'Cohort 2 invitations and applications', 'manage_invites'], ['link:/academy/admin/referrals/', 'Cohort 2 referrals', 'manage_invites'], ['app-sec', 'Founding Cohort applications'], ['inc-sec', 'Signed up, not applied']]],
                     ['Learners', '\uD83C\uDF93', [['learners-sec', 'All learners'], ['prog-sec', 'Cohort progress'], ['ext-sec', 'Cohort extension'], ['reviews-sec', 'Project reviews'], ['integ-sec', 'Academic integrity'], ['link:/academy/admin/meetings/', '1-to-1 meetings', 'manage_tutoring'], ['sch-sec', 'Scholarships']]],
@@ -2164,16 +2193,111 @@
                         el('td', {}, el('a', { class: 'ac-btn ac-btn--secondary ac-btn--sm', href: '/academy/admin/?as=' + x.id, text: 'See their dashboard' }))));
                 });
             })();
-            if (role !== 'owner') (async function myPerf() {
-                var d = PREVIEW ? PREVIEW.review : null;
-                if (!PREVIEW) { var r = await sb.rpc('staff_review_mine'); if (r.error) return; d = r.data; }
-                if (!d) return;
-                var host = document.getElementById('overview-sec'); host = host && host.parentNode; if (!host) return;
-                var c = d.contract || {}, a = el('a', { class: 'my-perf', href: '/academy/staff/review/' });
-                if (d.active && d.status === 'active') a.append(el('span', { text: 'Your performance this fortnight' }), el('b', { text: d.score + ' / ' + d.max + ' (' + d.pct + '%)' }), el('span', { text: d.met ? 'Target met' : (d.target - d.score) + ' more to reach the target of ' + d.target }), el('span', { text: 'Submit an item \u2192' }));
-                else if (c.start_on) a.append(el('span', { text: 'Your performance tracker' }), el('b', { text: new Date(c.start_on) > new Date() ? 'starts ' + new Date(c.start_on + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : 'opens on your next working day' }), el('span', { text: 'See what counts \u2192' }));
-                else return;
-                host.insertBefore(a, host.firstChild);
+            if (role !== 'owner') (async function myWork() {
+                var CAPL = { send_messages: 'Email learners and post in chat', track_progress: 'Track learner progress and remind learners', view_people: 'See learners', manage_applications: 'Run applications and cohorts', view_staff: 'See the staff list', manage_learners: 'Manage learner accounts', review: 'Grade projects', manage_content: 'Edit courses and lessons', manage_scholarships: 'Give scholarships', view_stats: 'See stats', view_finance: 'See finance', manage_plans: 'Manage plans and prices', manage_payroll: 'Manage staff pay', manage_leave: 'Approve leave', manage_tutoring: 'Handle 1-to-1 tutor meetings', manage_checklists: 'Assign and review staff checklists', manage_rewards: 'See and process learner rewards', manage_invites: 'Invite people to a new cohort' };
+                function d8(x, o) { return new Date(String(x).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-GB', o || { weekday: 'short', day: 'numeric', month: 'short' }); }
+                function naira(m) { return '\u20A6' + Math.round((m || 0) / 100).toLocaleString('en-NG'); }
+                var today = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' });
+                var rv = PREVIEW ? PREVIEW.review : ((await sb.rpc('staff_review_mine')).data || {});
+                var st = PREVIEW ? PREVIEW.staff : ((await sb.rpc('staff_mine')).data || {});
+                var org = (await sb.rpc('org_chart')).data || [], meId = PREVIEW ? PREVIEW.user_id : user.id;
+                var me = org.filter(function (x) { return x.id === meId; })[0] || {}, boss = org.filter(function (x) { return x.id === me.reports_to; })[0] || org.filter(function (x) { return x.role === 'owner'; })[0];
+                var c = (rv && rv.contract) || {}, nm = (PREVIEW ? PREVIEW.name : st.name) || '', first = nm.split(' ')[0];
+                rv = rv || {}; st = st || {};
+                // hero
+                var hero = document.getElementById('mw-hero'); hero.textContent = '';
+                var right = el('div', { style: 'min-width:240px' });
+                if (c.start_on) {
+                    var s0 = new Date(c.start_on + 'T00:00:00'), e0 = c.end_on ? new Date(c.end_on + 'T00:00:00') : null, now = new Date(today + 'T00:00:00');
+                    var total = e0 ? Math.round((e0 - s0) / 864e5) + 1 : null, dayN = Math.round((now - s0) / 864e5) + 1;
+                    if (dayN < 1) right.append(el('span', { class: 'mw-pill', text: 'Starts ' + d8(c.start_on, { weekday: 'long', day: 'numeric', month: 'long' }) + ' \u00b7 in ' + (1 - dayN) + ' day' + (dayN === 0 ? '' : 's') }));
+                    else if (total && dayN > total) right.append(el('span', { class: 'mw-pill', text: 'Internship completed ' + d8(c.end_on) }));
+                    else { right.append(el('span', { class: 'mw-pill', text: 'Day ' + dayN + (total ? ' of ' + total : '') + (c.end_on ? ' \u00b7 ends ' + d8(c.end_on) : '') })); if (total) right.append(el('div', { class: 'mw-prog' }, el('i', { style: 'width:' + Math.min(100, Math.round(100 * dayN / total)) + '%' }))); }
+                }
+                hero.append(el('div', {}, el('h2', { text: 'Welcome' + (first ? ', ' + first : '') }), el('p', { text: (me.title || ROLE_NAME[role] || 'Staff') + (boss && boss.id !== meId ? ' \u00b7 Reports to ' + boss.name : '') })), right);
+                // KPIs
+                var active = rv.active && rv.status === 'active', items = (rv.items || []).filter(function (i) { return !i.rejected; });
+                var todayKinds = {}; items.forEach(function (i) { if (i.day === today) todayKinds[i.kind] = true; });
+                var social = rv.track === 'social', dailyA = social ? 'social_post' : 'whatsapp';
+                var doneToday = (todayKinds[dailyA] ? 1 : 0) + (todayKinds.checkin ? 1 : 0);
+                var K = document.getElementById('mw-kpis'); K.textContent = '';
+                function tile(label, val, sub, cls) { K.appendChild(el('div', { class: 'ac-kpi' + (cls ? ' ' + cls : '') }, el('strong', { class: 'num', text: val }), el('span', { text: label }), sub ? el('small', { text: sub }) : null)); }
+                if (active) {
+                    tile('Performance this fortnight', rv.score + ' / ' + rv.max, rv.pct + '% \u00b7 target ' + rv.target + ' (90%)', rv.met ? 'is-good' : (rv.pct < 50 ? 'is-warn' : ''));
+                    tile('Daily duties done today', doneToday + ' / 2', social ? 'Published post and check-in' : 'WhatsApp post and check-in', doneToday === 2 ? 'is-good' : 'is-warn');
+                    tile(social ? 'Content calendars' : 'Portal messages', rv.portal + ' / ' + rv.portal_max, 'This fortnight' + (social ? '' : ', counted automatically'));
+                } else tile('Performance tracker', c.start_on ? d8(c.start_on) : 'Not started', c.start_on ? 'Starts on your first day, one fortnight at a time' : 'Your manager will start it');
+                // Today
+                var tl = document.getElementById('mw-today-list'); tl.textContent = '';
+                function row(done, label, sub, btn) { tl.appendChild(el('li', {}, el('span', { class: 'mw-t' }, el('span', { class: 'mw-dot' + (done ? ' ok' : ''), text: done ? '\u2713' : '' }), el('span', {}, el('b', { text: label }), sub ? el('small', { class: 'ac-muted', style: 'display:block', text: sub }) : null)), btn || null)); }
+                function go(href, t, primary) { return el('a', { class: 'ac-btn ac-btn--' + (primary ? 'primary' : 'secondary') + ' ac-btn--sm', href: href, text: t }); }
+                if (active) {
+                    row(todayKinds[dailyA], social ? 'Publish and log a post' : 'Post in the cohort WhatsApp group', todayKinds[dailyA] ? 'Logged for today' : 'Log it once it is up', todayKinds[dailyA] ? null : go('/academy/staff/review/', 'Log it', true));
+                    if (!social) row(rv.portal >= rv.portal_max, 'Send a cohort message from the portal', 'At least every two days \u00b7 ' + rv.portal + ' of ' + rv.portal_max + ' so far', can('send_messages') ? go('/academy/admin/messages/', 'Write one') : null);
+                    else row(rv.portal >= rv.portal_max, 'Weekly content calendar', rv.portal + ' of ' + rv.portal_max + ' this fortnight', go('/academy/staff/review/', 'Submit'));
+                    row(rv.followup >= 1, social ? 'Results report' : 'Learner follow-up list', rv.followup >= 1 ? 'Submitted' : 'Due ' + d8(rv.followup_due), rv.followup >= 1 ? null : go('/academy/staff/review/', 'Submit'));
+                    row(todayKinds.checkin, 'Evening check-in', todayKinds.checkin ? 'Done for today' : 'What you did today and what you need', todayKinds.checkin ? null : go('/academy/staff/review/', 'Check in'));
+                } else {
+                    row(false, social ? 'A published post every day' : 'A WhatsApp group post every day', 'Counts from ' + (c.start_on ? d8(c.start_on) : 'your first day'));
+                    row(false, social ? 'A content calendar every week' : 'A portal message at least every two days', social ? 'Submitted on the tracker' : 'Counted automatically');
+                    row(false, social ? 'A results report each fortnight' : 'A learner follow-up list each fortnight', 'Who you contacted, how, and their reply');
+                    row(false, 'An evening check-in every day', 'Target: 90% each fortnight', go('/academy/staff/review/', 'See tracker'));
+                }
+                // learners
+                var lb = document.getElementById('mw-learners-body');
+                if (can('track_progress') || can('view_people')) {
+                    var m = (await sb.rpc('cohort_monitor', { p_cohort: null })).data;
+                    if (!m) lb.textContent = 'No cohort data yet.';
+                    else {
+                        var open = m.cohort && m.cohort.lessons_open_at ? new Date(m.cohort.lessons_open_at) : null, cnt = { on: 0, behind: 0, none: 0, quiet: 0 }, list = [];
+                        (m.learners || []).filter(function (x) { return !x.revoked_at && !x.is_staff; }).forEach(function (x) {
+                            var la = x.last_active ? new Date(x.last_active) : null, exp = x.expected != null ? x.expected : m.expected;
+                            var k = (!la || (open && la < open)) ? 'quiet' : x.lessons_passed === 0 ? 'none' : (exp && x.lessons_passed < exp) ? 'behind' : 'on';
+                            cnt[k]++; if (k !== 'on') list.push([x, k]);
+                        });
+                        lb.textContent = ''; lb.classList.remove('ac-muted');
+                        var g = el('div', { class: 'ac-kpis ac-kpis--sm', style: 'grid-template-columns:repeat(2,1fr)' });
+                        [['On track', cnt.on, 'is-good'], ['Behind schedule', cnt.behind, 'is-warn'], ['No lesson passed', cnt.none, 'is-warn'], ['Not active', cnt.quiet, 'is-warn']].forEach(function (q) { g.appendChild(el('div', { class: 'ac-kpi' + (q[1] ? ' ' + q[2] : '') }, el('strong', { text: String(q[1]) }), el('span', { text: q[0] }))); });
+                        lb.appendChild(g);
+                        var L = { behind: 'behind', none: 'no lesson yet', quiet: 'not active' }, ul = el('ul', { class: 'mw-list' });
+                        list.sort(function (a, b) { return a[0].lessons_passed - b[0].lessons_passed; }).slice(0, 5).forEach(function (q) {
+                            var x = q[0]; ul.appendChild(el('li', {}, el('span', {}, el('b', { text: x.name }), el('small', { class: 'ac-muted', style: 'display:block', text: x.lessons_passed + ' lesson' + (x.lessons_passed === 1 ? '' : 's') + ' passed \u00b7 ' + L[q[1]] + (x.reminded_at ? ' \u00b7 reminded ' + d8(x.reminded_at) : '') })))); });
+                        if (list.length) lb.appendChild(ul); else lb.appendChild(el('p', { class: 'ac-muted', text: 'Everyone is on track.' }));
+                        if (can('track_progress')) lb.appendChild(el('div', { class: 'ofl-actions', style: 'margin-top:.6rem' }, go('#prog-sec', 'Open cohort progress and remind', true)));
+                    }
+                } else document.getElementById('mw-learners').hidden = true;
+                // quick actions
+                var A = document.getElementById('mw-actions'); A.textContent = '';
+                [['/academy/staff/review/', 'Performance tracker', 'Log today\u2019s work and see your score', null],
+                 ['/academy/admin/messages/', 'Email learners', 'Write to a cohort or a list', 'send_messages'],
+                 ['/academy/chat/', 'Learner chat', 'Post updates and answer questions', 'send_messages'],
+                 ['#prog-sec', 'Cohort progress', 'Who is on track and who to contact', 'track_progress'],
+                 ['#learners-sec', 'All learners', 'Find a learner and their details', 'view_people'],
+                 ['#analysis-sec', 'Learning analysis', 'Pass rate, hours and top learners', 'track_progress'],
+                 ['/academy/team/', 'Team calendar', 'Meetings and cohort sessions', null],
+                 ['#org-sec', 'Organogram', 'Who reports to whom', null],
+                 ['/academy/staff/', 'Pay and leave', 'Stipend, payout details and leave', null]].forEach(function (a) {
+                    if (a[3] && !can(a[3])) return;
+                    A.appendChild(el('a', { class: 'mw-act', href: a[0] }, el('b', { text: a[1] }), el('small', { text: a[2] })));
+                });
+                // role
+                var R = document.getElementById('mw-role'); R.textContent = '';
+                function kv(box, k, v) { box.appendChild(el('div', { class: 'mw-kv' }, el('span', { text: k }), el('b', { text: v }))); }
+                kv(R, 'Position', me.title || ROLE_NAME[role] || '-'); kv(R, 'Staff role', ROLE_NAME[role] || role);
+                if (boss && boss.id !== meId) kv(R, 'Reports to', boss.name);
+                if (c.start_on) kv(R, 'Dates', d8(c.start_on) + (c.end_on ? ' to ' + d8(c.end_on, { day: 'numeric', month: 'short', year: 'numeric' }) : ''));
+                var caps = (PREVIEW ? PREVIEW.caps : MYCAPS) || [];
+                R.appendChild(el('p', { class: 'ac-small ac-muted', style: 'margin:.7rem 0 .3rem', text: 'What you can do on the portal' }));
+                var cu = el('ul', { class: 'ac-small', style: 'margin:0;padding-left:1.1rem' }); caps.forEach(function (k) { cu.appendChild(el('li', { text: CAPL[k] || k })); }); R.appendChild(cu);
+                // pay
+                var P = document.getElementById('mw-pay'); P.textContent = '';
+                (st.comp || []).forEach(function (x) { kv(P, x.label, naira(x.amount_minor) + ' a month'); });
+                var nextPay = (st.payments || []).filter(function (x) { return x.status !== 'paid' && x.due_on; }).sort(function (a, b) { return a.due_on < b.due_on ? -1 : 1; })[0];
+                if (nextPay) kv(P, 'Next payment', nextPay.label + ', ' + naira(nextPay.amount_minor) + ' on ' + d8(nextPay.due_on));
+                kv(P, 'Payout details', st.payout ? 'Given' : 'Not given yet');
+                if (st.leave_policy) kv(P, 'Leave used', String(st.leave_used || 0) + ' day' + (st.leave_used === 1 ? '' : 's'));
+                if (!P.childNodes.length) P.appendChild(el('p', { class: 'ac-muted', text: 'Your pay details will show here.' }));
+                P.appendChild(el('div', { class: 'ofl-actions', style: 'margin-top:.7rem' }, go('/academy/staff/', st.payout ? 'Open pay and leave' : 'Add payout details', !st.payout)));
             })();
             if (can('view_staff')) (async function staff() {
                 var r = await sb.rpc('admin_staff'), t = document.getElementById('staff-table');
