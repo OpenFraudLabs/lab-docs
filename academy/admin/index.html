@@ -571,7 +571,6 @@
                         <h3 class="og-h">Meet the team</h3><div id="org-dir" class="og-grid"></div>
                         <div id="org-edit" hidden><h3 class="og-h">Reporting lines</h3><p class="ac-muted ac-small">Choose who each person reports to. Anyone without a manager is shown under you. Only you can change this; the manager gets an email.</p><div class="ac-table-wrap"><table class="ac-table" id="org-table"></table></div></div></div>
                     <div id="og-learners" hidden>
-                        <div id="og-coord" class="og-coord"></div>
                         <div class="og-filters"><input type="search" id="og-q" placeholder="Search learners by name, country or hobby" aria-label="Search learners"><select id="og-cohort" aria-label="Cohort"></select><select id="og-country" aria-label="Country"></select></div>
                         
                         <div id="og-lstats" class="og-lstats"></div>
@@ -2424,7 +2423,7 @@
                     D.appendChild(card);
                 });
             })();
-            var LDIR = null, CC = { NG: 'Nigeria', GH: 'Ghana', KE: 'Kenya', ZA: 'South Africa', US: 'United States', GB: 'United Kingdom', UK: 'United Kingdom', CA: 'Canada', CM: 'Cameroon', RW: 'Rwanda', UG: 'Uganda', TZ: 'Tanzania', ET: 'Ethiopia', EG: 'Egypt', BJ: 'Benin', TG: 'Togo', SN: 'Senegal', CI: "C\u00f4te d'Ivoire" };
+            var COORD = null, LDIR = null, CC = { NG: 'Nigeria', GH: 'Ghana', KE: 'Kenya', ZA: 'South Africa', US: 'United States', GB: 'United Kingdom', UK: 'United Kingdom', CA: 'Canada', CM: 'Cameroon', RW: 'Rwanda', UG: 'Uganda', TZ: 'Tanzania', ET: 'Ethiopia', EG: 'Egypt', BJ: 'Benin', TG: 'Togo', SN: 'Senegal', CI: "C\u00f4te d'Ivoire" };
             function cname(c) { return c ? (CC[String(c).toUpperCase()] || c) : c; }
             function human(g) { return g ? String(g).replace(/_/g, ' ').replace(/^./, function (m) { return m.toUpperCase(); }) : g; }
             async function learnerDir() {
@@ -2436,25 +2435,27 @@
                     Array.from(new Set(LDIR.map(function (x) { return x.country; }).filter(Boolean))).sort().forEach(function (v) { ct.appendChild(el('option', { value: v, text: cname(v) })); });
                     ['og-q', 'og-cohort', 'og-country'].forEach(function (id) { document.getElementById(id).addEventListener('input', learnerDir); document.getElementById(id).addEventListener('change', learnerDir); });
                 }
-                (async function coord() {
-                    var C = document.getElementById('og-coord'); if (C.dataset.done) return; C.dataset.done = '1';
-                    var oc = (await sb.rpc('org_chart')).data || [], dir = await getDir(), ph = {}; dir.forEach(function (d) { ph[d.id] = d; });
-                    var co = oc.filter(function (x) { return x.cohort && x.cohort.learners; });
-                    if (!co.length) return;
-                    var row = el('div', { class: 'og-coord-row' });
-                    co.forEach(function (x) { var d = ph[x.id] || {};
-                        row.appendChild(el('div', { class: 'og-card is-top' + (x.me ? ' is-me' : '') }, ogAv(x.name, d.photo), el('b', { text: x.name + (x.me ? ' (you)' : '') }),
-                            el('small', { text: x.title || '' }), el('small', { style: 'font-weight:700;color:#fff', text: 'Coordinator, ' + (x.cohort.cohorts || []).join(', ') }), el('small', { text: x.cohort.learners + ' learners report to ' + (x.me ? 'you' : x.name.split(' ')[0]) }))); });
-                    C.append(row, el('div', { class: 'og-coord-line' }));
-                })();
                 var q = document.getElementById('og-q').value.trim().toLowerCase(), fc = document.getElementById('og-cohort').value, fn = document.getElementById('og-country').value;
                 var rows = LDIR.filter(function (x) { return (!fc || x.cohort === fc) && (!fn || x.country === fn) && (!q || [x.name, cname(x.country), x.city, x.hobbies].join(' ').toLowerCase().indexOf(q) >= 0); });
                 var st = document.getElementById('og-lstats'); st.textContent = '';
                 var countries = new Set(rows.map(function (x) { return x.country; }).filter(Boolean)).size, grads = rows.filter(function (x) { return x.graduated; }).length, withPhoto = rows.filter(function (x) { return x.photo; }).length;
                 [[rows.length + ' learners', ''], [countries + ' countries', ''], [grads + ' graduated', 'is-good'], [withPhoto + ' with a photo', '']].forEach(function (t) { st.appendChild(el('span', { class: 'og-tag ' + t[1], style: 'font-size:.85rem;padding:.35rem .8rem', text: t[0] })); });
-                G.textContent = '';
+                G.textContent = ''; G.className = '';
                 if (!rows.length) return G.appendChild(el('p', { class: 'ac-muted', text: 'No learners match.' }));
-                rows.forEach(function (x) {
+                if (!COORD) { var oc = (await sb.rpc('org_chart')).data || [], dd = await getDir(), ph = {}; dd.forEach(function (d) { ph[d.id] = d; }); COORD = oc.filter(function (x) { return x.cohort && x.cohort.learners; }).map(function (x) { x._photo = (ph[x.id] || {}).photo; return x; }); }
+                var groups = {}; rows.forEach(function (x) { var k = x.cohort || 'Other'; (groups[k] = groups[k] || []).push(x); });
+                Object.keys(groups).sort(function (a, b) { var ca = COORD.some(function (c) { return (c.cohort.cohorts || []).indexOf(a) >= 0; }), cb = COORD.some(function (c) { return (c.cohort.cohorts || []).indexOf(b) >= 0; }); return (cb - ca) || (a < b ? 1 : -1); }).forEach(function (gk) {
+                    var leads = COORD.filter(function (c) { return (c.cohort.cohorts || []).indexOf(gk) >= 0; });
+                    var head = el('div', { class: 'og-coord' }), crow = el('div', { class: 'og-coord-row' });
+                    if (leads.length) leads.forEach(function (x) {
+                        crow.appendChild(el('div', { class: 'og-card is-top' + (x.me ? ' is-me' : '') }, ogAv(x.name, x._photo), el('b', { text: x.name + (x.me ? ' (you)' : '') }), el('small', { text: x.title || '' }),
+                            el('small', { style: 'font-weight:700;color:#fff', text: 'Coordinator, ' + gk }), el('small', { text: groups[gk].length + ' learners report to ' + (x.me ? 'you' : x.name.split(' ')[0]) })));
+                    });
+                    else crow.appendChild(el('div', { class: 'og-card is-group' }, el('b', { text: gk }), el('small', { text: 'No coordinator assigned' })));
+                    head.append(crow, el('div', { class: 'og-coord-line' }));
+                    var grid = el('div', { class: 'og-grid og-grid--l' });
+                    G.append(el('h3', { class: 'og-h', style: 'text-align:center;margin-top:1rem', text: gk + ' \u00b7 ' + groups[gk].length + ' learners' }), head, grid);
+                    groups[gk].forEach(function (x) {
                     var tags = el('div', { class: 'og-tags' });
                     if (x.country) tags.appendChild(el('span', { class: 'og-tag', text: '\uD83D\uDCCD ' + (x.city ? x.city + ', ' : '') + cname(x.country) }));
                     (x.hobbies || '').split(/[,;]+/).map(function (h) { return h.trim(); }).filter(Boolean).slice(0, 4).forEach(function (h) { tags.appendChild(el('span', { class: 'og-tag is-warm', text: h })); });
@@ -2469,7 +2470,8 @@
                             x.phone ? el('div', {}, 'WhatsApp: ', el('a', { href: 'https://wa.me/' + wa, target: '_blank', rel: 'noopener', text: x.phone })) : null,
                             x.email ? el('div', {}, el('a', { href: 'mailto:' + x.email, text: x.email })) : null));
                     }
-                    G.appendChild(card);
+                    grid.appendChild(card);
+                    });
                 });
             }
             if (can('track_progress')) (async function cohortMvp() {
