@@ -187,6 +187,7 @@
                 app.textContent = '';
                 app.appendChild(await assignCard());
                 if (!(r.data || []).length) return app.appendChild(el('p', { class: 'ac-muted', text: 'No checklists yet.' }));
+                var owner = (await sb.rpc('my_staff_role')).data === 'owner', targetShown = {};
                 r.data.forEach(function (s) {
                     app.appendChild(el('h2', { text: s.name }, ' ', el('a', { class: 'ac-btn ac-btn--ghost ac-btn--sm', href: '/academy/staff/review/?as=' + s.user_id, text: 'View portal' })));
                     scoreBlock(s).forEach(function (n) { app.appendChild(n); });
@@ -199,6 +200,7 @@
                             if (x.error) return OFL.notice(msg, OFL.friendlyError(x.error), 'error'); loadAdmin(); } }));
                     });
                     app.appendChild(acts);
+                    if (!targetShown[s.user_id]) { targetShown[s.user_id] = true; var oca = outcomeCard(s, s.name.split(' ')[0], owner); if (oca) app.appendChild(oca); }
                     app.appendChild(el('div', { class: 'rv-card' }, el('h2', { text: 'Submissions' }), itemList(s.items, true, loadAdmin)));
                     if ((s.followups || []).length) {
                         var fl = el('ul', { class: 'rv-items' });
@@ -222,12 +224,41 @@
                 return el('div', { class: 'rv-card', style: 'border:2px solid #F0C24B;background:#FFFBEF' }, el('h2', { text: 'Onboarding' + (left ? ': ' + left + ' to do' : ': complete') }),
                     el('p', { class: 'ac-muted ac-small', text: (ob.start_on ? 'From ' + when(ob.start_on) : 'Your first days') + ' are for onboarding: your onboarding call and documents.' + (ob.scored_from ? ' Scored duties start on ' + when(ob.scored_from) + ', counted Monday to Friday.' : '') }), ul);
             }
-            function outcomeCard(s, who) {
+            function targetText(o) {
+                var left = o.target_count - o.graduates;
+                return 'Target: ' + o.target_pct + '% (' + o.target_count + ' of ' + o.learners + ')' + (left > 0 ? ' \u00b7 ' + left + ' more to go' : ' \u00b7 target met');
+            }
+            // Owner only: set, change or remove a staff member's graduation target
+            function targetForm(s) {
+                var o = s.outcome;
+                var inp = el('input', { type: 'number', name: 'pct', min: 1, max: 100, step: 1, required: true, value: o.target_pct || '', style: 'width:6rem' });
+                async function save(pct, b) {
+                    b.disabled = true; msg.textContent = '';
+                    var r = await sb.rpc('owner_set_outcome_target', { p_user: s.user_id, p_pct: pct }); b.disabled = false;
+                    if (r.error) return OFL.notice(msg, OFL.friendlyError(r.error), 'error');
+                    await loadAdmin();
+                    OFL.notice(msg, pct ? 'Target saved: ' + r.data.target_pct + '% of ' + (r.data.cohorts || []).join(', ') + ' (' + r.data.target_count + ' of ' + r.data.learners + ' learners).' : 'Target removed.', 'success');
+                }
+                var f = el('form', { class: 'rv-form', novalidate: true, style: 'margin-top:.8rem' },
+                    el('label', {}, el('span', { text: 'Graduation target (% of the cohort)' }), inp),
+                    el('div', { style: 'display:flex;gap:.5rem;flex-wrap:wrap' },
+                        el('button', { class: 'ac-btn ac-btn--primary ac-btn--sm', type: 'submit', text: o.target_pct ? 'Change target' : 'Set target' }),
+                        o.target_pct ? el('button', { class: 'ac-btn ac-btn--ghost ac-btn--sm', type: 'button', text: 'Remove target', onclick: function (e) { if (confirm('Remove the graduation target for ' + s.name + '?')) save(null, e.currentTarget); } }) : null));
+                f.addEventListener('submit', function (e) {
+                    e.preventDefault(); var v = Number(inp.value);
+                    if (!Number.isInteger(v) || v < 1 || v > 100) return OFL.notice(msg, 'Enter a whole number from 1 to 100.', 'error');
+                    save(v, f.querySelector('button'));
+                });
+                return f;
+            }
+            function outcomeCard(s, who, editable) {
                 var o = s.outcome; if (!o) return null;
                 var pc = o.learners ? Math.round(100 * o.graduates / o.learners) : 0;
                 return el('div', { class: 'rv-card' }, el('h2', { text: (o.cohorts || []).join(', ') + ' graduates' }),
                     el('p', { style: 'font-size:1.6rem;font-weight:700;margin:.2rem 0', text: o.graduates + ' of ' + o.learners + ' (' + pc + '%)' }),
-                    el('p', { class: 'ac-muted ac-small', text: 'Learners in ' + (who ? who + '\u2019s' : 'your') + ' cohort who have earned their certificate' + (o.deadline ? ' by ' + new Date(o.deadline + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '') + '. This is part of ' + (who ? 'their' : 'your') + ' performance: every learner you help to finish counts.' }));
+                    o.target_pct ? el('p', { style: 'font-weight:700;margin:.2rem 0', text: targetText(o) }) : null,
+                    el('p', { class: 'ac-muted ac-small', text: 'Learners in ' + (who ? who + '\u2019s' : 'your') + ' cohort who have earned their certificate' + (o.deadline ? ' by ' + new Date(o.deadline + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '') + '. This is part of ' + (who ? 'their' : 'your') + ' performance: every learner you help to finish counts.' }),
+                    editable ? targetForm(s) : null);
             }
             function historyCard(s) {
                 if (!(s.history || []).length) return null;
@@ -378,6 +409,7 @@
                 app.textContent = ''; app.appendChild(el('a', { class: 'ac-btn ac-btn--sm', href: '/academy/staff/review/', text: '\u2190 My performance' }));
                 if (!x) return app.appendChild(el('p', { class: 'ac-muted', text: 'No active checklist for this person yet.' }));
                 app.appendChild(el('h2', { text: x.name })); scoreBlock(x).forEach(function (n) { app.appendChild(n); });
+                var oct = outcomeCard(x, x.name.split(' ')[0]); if (oct) app.appendChild(oct);
                 app.appendChild(el('div', { class: 'rv-card' }, el('h2', { text: 'Submissions' }), itemList(x.items || [], false)));
             }
         })();
